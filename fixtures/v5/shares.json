@@ -1,0 +1,144 @@
+{
+  "profiles": {
+    "personal": {
+      "snapshot": "permissions",
+      "share_writes": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "owner": "owner@example.test",
+        "owner_upper": "OWNER@EXAMPLE.TEST",
+        "reader": "reader@example.test",
+        "guest": "guest@example.test",
+        "missing": "missing@example.test"
+      },
+      "steps": [
+        {"name": "sent-all-with-duplicate-repo", "request": ["seafile_list_share_repos", "$owner", "from_email", -1, -1]},
+        {"name": "received-start-and-limit", "request": ["seafile_list_share_repos", "$reader", "to_email", 2, 1]},
+        {"name": "received-last-page", "request": ["seafile_list_share_repos", "$reader", "to_email", 3, 1]},
+        {"name": "empty-page", "request": ["seafile_list_share_repos", "$owner", "from_email", 0, 0]},
+        {"name": "no-shares", "request": ["seafile_list_share_repos", "$missing", "to_email", -1, -1]},
+        {"name": "uppercase-lookup-is-exact", "request": ["seafile_list_share_repos", "$owner_upper", "from_email", -1, -1]},
+        {"name": "invalid-direction", "request": ["seafile_list_share_repos", "$owner", "permission", -1, -1]},
+        {"name": "virtual-recipients-newest-first", "request": ["seafile_list_repo_shared_to", "$owner", "$virtual"]},
+        {"name": "virtual-recipients-by-repo", "request": ["get_shared_users_by_repo", "$virtual"]},
+        {"name": "empty-recipients", "request": ["seafile_list_repo_shared_to", "$owner", "$repo"]},
+        {"name": "invalid-repo", "request": ["seafile_list_repo_shared_to", "$owner", "bad"]},
+        {"name": "nonowner-filter", "request": ["seafile_list_repo_shared_to", "$reader", "$virtual"]},
+        {"name": "v3-add-share", "request": ["seafile_add_share", "$repo", "$owner_upper", "$reader", "r"]},
+        {"name": "read-new-share", "request": ["seafile_list_share_repos", "$reader", "to_email", 0, 1]},
+        {"name": "v3-change-permission", "request": ["set_share_permission", "$repo", "$owner", "$reader", "rw"]},
+        {"name": "read-changed-permission", "request": ["seafile_list_repo_shared_to", "$owner", "$repo"]},
+        {"name": "has-personal-share", "request": ["repo_has_been_shared", "$repo", 0]},
+        {"name": "v3-add-second-recipient", "request": ["seafile_add_share", "$repo", "$owner", "$guest", "r"]},
+        {"name": "v3-remove-share", "request": ["seafile_remove_share", "$repo", "$owner", "$reader"]},
+        {"name": "list-after-removal", "request": ["get_shared_users_by_repo", "$repo"]}
+      ],
+      "after_restart": [
+        {"name": "remaining-recipient-after-restart", "request": ["seafile_list_repo_shared_to", "$owner", "$repo"]}
+      ],
+      "after_c_handoff": [
+        {"name": "remaining-recipient-in-c", "request": ["get_shared_users_by_repo", "$repo"]}
+      ]
+    },
+    "group": {
+      "snapshot": "permissions",
+      "share_writes": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "shared": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+        "owner": "owner@example.test",
+        "owner_upper": "OWNER@EXAMPLE.TEST",
+        "member": "member@example.test",
+        "missing": "missing@example.test",
+        "parent": 1,
+        "child": 2
+      },
+      "steps": [
+        {"name": "group-ids-with-newlines", "request": ["seafile_get_shared_groups_by_repo", "$shared"]},
+        {"name": "group-ids-empty", "request": ["seafile_get_shared_groups_by_repo", "$repo"]},
+        {"name": "group-ids-invalid-repo", "request": ["seafile_get_shared_groups_by_repo", "bad"]},
+        {"name": "existing-groups-and-permissions", "request": ["seafile_list_repo_shared_group", "$owner", "$shared"]},
+        {"name": "repo-ids-by-group", "request": ["seafile_get_group_repoids", "$parent"]},
+        {"name": "repo-ids-empty", "request": ["seafile_get_group_repoids", 0]},
+        {"name": "repos-by-owner", "request": ["get_group_repos_by_owner", "$owner"]},
+        {"name": "member-repos-and-ancestor", "request": ["get_group_repos_by_user", "$member"]},
+        {"name": "no-group-memberships", "request": ["get_group_repos_by_user", "$missing"]},
+        {"name": "repos-by-group", "request": ["seafile_get_repos_by_group", "$child"]},
+        {"name": "invalid-group-id", "request": ["seafile_get_repos_by_group", -1]},
+        {"name": "owner-empty", "request": ["get_group_repo_owner", "$repo"]},
+        {"name": "v3-add-child-first", "request": ["seafile_group_share_repo", "$repo", "$child", "$owner_upper", "r"]},
+        {"name": "v3-add-parent-second", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner_upper", "rw"]},
+        {"name": "group-ids-in-insertion-order", "request": ["seafile_get_shared_groups_by_repo", "$repo"]},
+        {"name": "group-share-owner-lowercased", "request": ["get_group_repo_owner", "$repo"]},
+        {"name": "groups-excluded-by-default", "request": ["repo_has_been_shared", "$repo", 0]},
+        {"name": "groups-included-on-request", "request": ["repo_has_been_shared", "$repo", 1]},
+        {"name": "v3-update-group", "request": ["set_group_repo_permission", "$child", "$repo", "rw"]},
+        {"name": "group-permissions-after-update", "request": ["seafile_list_repo_shared_group", "$owner_upper", "$repo"]},
+        {"name": "v3-remove-parent", "request": ["seafile_group_unshare_repo", "$repo", "$parent", "$owner"]},
+        {"name": "group-ids-after-removal", "request": ["seafile_get_shared_groups_by_repo", "$repo"]}
+      ],
+      "after_restart": [
+        {"name": "remaining-group-after-restart", "request": ["seafile_list_repo_shared_group", "$owner_upper", "$repo"]}
+      ],
+      "after_c_handoff": [
+        {"name": "remaining-group-in-c", "request": ["seafile_get_shared_groups_by_repo", "$repo"]}
+      ]
+    },
+    "public": {
+      "snapshot": "permissions",
+      "share_writes": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "public": "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+        "priority": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+        "owner": "owner@example.test",
+        "guest": "guest@example.test"
+      },
+      "steps": [
+        {"name": "initial-public-list", "request": ["list_inner_pub_repos"]},
+        {"name": "initial-count", "request": ["count_inner_pub_repos"]},
+        {"name": "unknown-owner", "request": ["list_inner_pub_repos_by_owner", "$guest"]},
+        {"name": "missing-owner-argument", "request": ["list_inner_pub_repos_by_owner", null]},
+        {"name": "public-entry-exists", "request": ["is_inner_pub_repo", "$public"]},
+        {"name": "private-entry-absent", "request": ["is_inner_pub_repo", "$repo"]},
+        {"name": "invalid-id", "request": ["is_inner_pub_repo", "bad"]},
+        {"name": "v3-publish-with-null-permission", "request": ["set_inner_pub_repo", "$repo", null]},
+        {"name": "null-permission-entry-exists", "request": ["is_inner_pub_repo", "$repo"]},
+        {"name": "v3-publish-another", "request": ["set_inner_pub_repo", "$priority", "rw"]},
+        {"name": "v3-update-public-permission", "request": ["set_inner_pub_repo", "$public", "rw"]},
+        {"name": "public-list-and-order", "request": ["list_inner_pub_repos"]},
+        {"name": "public-list-by-owner", "request": ["list_inner_pub_repos_by_owner", "$owner"]},
+        {"name": "expanded-count", "request": ["count_inner_pub_repos"]},
+        {"name": "v3-unpublish", "request": ["unset_inner_pub_repo", "$repo"]},
+        {"name": "unpublished-entry-absent", "request": ["is_inner_pub_repo", "$repo"]},
+        {"name": "v3-remove-priority", "request": ["unset_inner_pub_repo", "$priority"]},
+        {"name": "v3-remove-public", "request": ["unset_inner_pub_repo", "$public"]},
+        {"name": "empty-public-list", "request": ["list_inner_pub_repos"]},
+        {"name": "zero-count", "request": ["count_inner_pub_repos"]},
+        {"name": "v3-publish-for-handoff", "request": ["set_inner_pub_repo", "$personal", "r"]}
+      ],
+      "after_restart": [
+        {"name": "public-repo-after-restart", "request": ["list_inner_pub_repos_by_owner", "$owner"]}
+      ],
+      "after_c_handoff": [
+        {"name": "public-repo-in-c", "request": ["list_inner_pub_repos"]}
+      ]
+    },
+    "default-read-only": {
+      "snapshot": "permissions",
+      "symbols": {
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {"name": "personal-list-without-write-switches", "request": ["seafile_list_share_repos", "$reader", "to_email", 0, 1]},
+        {"name": "recipients-without-write-switches", "request": ["seafile_list_repo_shared_to", "$owner", "$virtual"]},
+        {"name": "group-ids-without-write-switches", "request": ["seafile_get_shared_groups_by_repo", "$virtual"]},
+        {"name": "public-list-without-write-switches", "request": ["list_inner_pub_repos"]}
+      ]
+    }
+  }
+}
