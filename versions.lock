@@ -1,8 +1,23 @@
-# generated 2026-11-25T08:39:10Z
-# format: repo  branch  commit  date
-haiwen/seafile-server  master  6b13248efe65bf743883998050197dd80839843b  -
-haiwen/seahub  master  62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab  -
-haiwen/seafile  master  5826a1330038420204ddde57973f575cff9184ea  -
-haiwen/libsearpc  master  3a4548697a498c951bd421248bcbdb1873f7616d  -
-haiwen/ccnet-server  master  4ae8ea222fef2351517421b02f8dd0d259b28043  -
-haiwen/seafile-test-deploy  master  c22c1e17dfe9de228c3c58cd77f8794327a2af3f  -
+# 版本锁定
+
+规则：需要改动的仓库 fork 到 `llwsb001/`，不需要改动的只记上游 hash，直接用上游。
+
+| 仓库 | 处置 | 上游 commit | fork / 使用分支 |
+|---|---|---|---|
+| haiwen/seafile-server | 需要改动（重写目标 + sqlite CI 修补） | 6b13248efe65bf743883998050197dd80839843b（master） | `llwsb001/seafile-server` @ `baseline/sqlite` 363b0d71 |
+| haiwen/seahub | 不改动 | 62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab（master） | 直接用上游 |
+| haiwen/seafile | 不改动（客户端 daemon，兼容性测试对象） | 5826a1330038420204ddde57973f575cff9184ea（master） | 直接用上游 |
+| haiwen/libsearpc | 不改动 | 3a4548697a498c951bd421248bcbdb1873f7616d（master） | 直接用上游 |
+| haiwen/ccnet-server | 不改动 | 4ae8ea222fef2351517421b02f8dd0d259b28043（master） | 直接用上游 |
+| haiwen/seafile-test-deploy | 不改动（环境参照） | c22c1e17dfe9de228c3c58cd77f8794327a2af3f（master） | 直接用上游 |
+| haiwen/libevhtp | 不改动（按需编译，基线关 SSL） | 18c6492（master） | 直接用上游 |
+
+本仓库自身：`llwsb001/seafile-compat-tests`（私有）。
+
+## 为什么只有 seafile-server 需要 fork
+
+其他仓库在基线和后续重写中都不需要改代码：seahub 是消费者、seafile 是兼容性测试对象、libsearpc 与 ccnet-server 保持原样、libevhtp 只影响编译方式。只有 seafile-server 要承载重写实现和 sqlite CI 修补，所以只有它需要 fork。
+
+## 刷新
+
+`scripts/pin_sources.sh` 只刷新上游 hash；fork 分支的 commit 需单独记录，改动后手动更新本表。
