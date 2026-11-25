@@ -58,7 +58,7 @@ def capture(value, alias, symbols, aliases, pattern=None):
     aliases[value] = "$" + alias
 
 
-def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None):
+def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None, parents=None):
     storage = root / "data/storage"
     for identifier in (repo, store):
         if not re.fullmatch(r"[0-9a-f-]{36}", identifier):
@@ -82,6 +82,10 @@ def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None):
         return json.loads(data)["dirents"]
 
     commit = read_commit(repo, oid)
+    if parents is not None:
+        actual_parents = [commit[key] for key in ("parent_id", "second_parent_id")
+                          if commit.get(key) is not None]
+        check("提交的父提交", parents, actual_parents)
     root_id = commit["root_id"]
     if source_oid is not None:
         current_id = read_commit(store, source_oid)["root_id"]
