@@ -42,7 +42,8 @@
         {"name": "group-share-permission", "request": ["check_permission", "$virtual", "$member"]},
         {"name": "share-does-not-grant-origin-access", "request": ["check_permission", "$origin", "$reader"]},
         {"name": "sibling-remains-private", "request": ["get_shared_repo_by_path", "$origin", "/sibling", "$reader", 0]},
-        {"name": "group-member-can-list-nested-directory", "request": ["list_dir_with_perm", "$virtual", "/nested", "0000000000000000000000000000000000000000", "$member", 0, -1]},
+        {"name": "create-nested-virtual-view", "request": ["create_virtual_repo", "$virtual", "/nested", "nested", "nested", "$owner", ""], "capture": "nested"},
+        {"name": "group-share-inherits-to-nested-view", "request": ["check_permission", "$nested", "$member"]},
         {"name": "user-change", "request": ["update_share_subdir_perm_for_user", "$origin", "/team", "$owner", "$reader", "rw"]},
         {"name": "group-change", "request": ["update_share_subdir_perm_for_group", "$origin", "/team", "$owner", "$group", "r"]}
       ],
