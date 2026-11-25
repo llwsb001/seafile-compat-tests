@@ -1,0 +1,325 @@
+{
+  "nested-virtual-file-rpc": {
+    "c_setup": [
+      {
+        "name": "c-creates-origin",
+        "rpc": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "c-creates-nested-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-creates-neighbor",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "upload-token-seed_upload",
+        "rpc": {
+          "ret": "$seed_upload"
+        }
+      },
+      {
+        "name": "c-seeds-nonempty-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "seed.txt",
+              "id": "2947cb2d1c0af2bf5b1908bf8c6ea3ddcb7354ec",
+              "size": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "create-parent-virtual-library",
+        "rpc": {
+          "ret": "$team"
+        }
+      },
+      {
+        "name": "create-nested-virtual-library",
+        "rpc": {
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "share-parent-view-with-writer",
+        "rpc": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "nested-share-permission",
+        "rpc": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "make-directory-in-nested-view",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "new-directory-in-nested-view",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "ordinary-origin-sees-directory",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "parent-virtual-view-sees-directory",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "make-deep-directory-in-nested-view",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "deep-directory-in-nested-view",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "ordinary-origin-sees-deep-directory",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "create-empty-file-in-nested-view",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-sees-empty-file",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "parent-virtual-view-sees-empty-file",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "neighbor-does-not-see-empty-file",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "create-updates-three-library-stats",
+        "rpc": {
+          "ret": "owner@example.test"
+        }
+      },
+      {
+        "name": "rename-file-in-nested-view",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "ordinary-origin-sees-rename",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "old-name-removed-from-parent-view",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "move-file-within-nested-view",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "ordinary-origin-sees-move",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "parent-view-no-longer-sees-source",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "remove-nonempty-file-from-nested-view",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-sees-deletion-of-seeded-file",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "parent-view-sees-deletion-of-seeded-file",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "deletion-updates-three-library-stats",
+        "rpc": {
+          "ret": "owner@example.test"
+        }
+      },
+      {
+        "name": "base-commits-retain-origin-references",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "bases": [
+            [
+              "/team",
+              "$origin",
+              40
+            ],
+            [
+              "/team/nested",
+              "$origin",
+              40
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-moved-file-after-handoff",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "c-reads-origin-after-handoff",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "c-writes-to-the-same-virtual-library",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-write-merges-to-the-origin",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "source-file-rpc": {
+    "c_setup": [
+      {
+        "name": "c-creates-origin",
+        "rpc": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "c-creates-nested-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-creates-neighbor",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "upload-token-seed_upload",
+        "rpc": {
+          "ret": "$seed_upload"
+        }
+      },
+      {
+        "name": "c-seeds-nonempty-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "seed.txt",
+              "id": "2947cb2d1c0af2bf5b1908bf8c6ea3ddcb7354ec",
+              "size": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "create-only-virtual-view",
+        "rpc": {
+          "ret": "$nested"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "create-from-source-library",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "source-exposes-its-own-write",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "nested-view-sees-source-write",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "source-write-refreshes-both-library-stats",
+        "rpc": {
+          "ret": "owner@example.test"
+        }
+      }
+    ]
+  }
+}

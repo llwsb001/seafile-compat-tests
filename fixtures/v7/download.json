@@ -1,0 +1,891 @@
+{
+  "profiles": {
+    "browser-download": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "name": "报告 +@;=' 2026.txt",
+        "block": "cc49f55813b52a9db84cc8295863b42cb07f9b96",
+        "missing_block": "ffffffffffffffffffffffffffffffffffffffff",
+        "password": "synthetic-browser-repo-pass"
+      },
+      "inputs": {
+        "small_source": [
+          {
+            "text": "browser download fixture\n"
+          }
+        ],
+        "large_source": [
+          {
+            "text": "ABCDEFGH!",
+            "repeat": 1048576
+          },
+          {
+            "text": "tail\n"
+          }
+        ],
+        "empty_source": []
+      },
+      "seahub": [
+        {
+          "request": {
+            "repo": "$repo",
+            "file": "browser/报告 +@;=' 2026.txt",
+            "op": "download",
+            "token": "browser-fixture",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        },
+        {
+          "request": {
+            "repo": "$repo",
+            "file": "browser/empty.txt",
+            "op": "download",
+            "token": null,
+            "cookie": "sessionid=fixture-only"
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        },
+        {
+          "request": {
+            "repo": "$repo",
+            "file": "browser",
+            "op": "download",
+            "token": "browser-fixture",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        },
+        {
+          "request": {
+            "repo": "$repo",
+            "file": "browser/missing.txt",
+            "op": "download",
+            "token": "browser-fixture",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        },
+        {
+          "request": {
+            "repo": "$virtual",
+            "file": "报告 +@;=' 2026.txt",
+            "op": "download",
+            "token": "browser-fixture",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        },
+        {
+          "request": {
+            "repo": "$encrypted",
+            "file": "secret.txt",
+            "op": "download",
+            "token": "browser-fixture",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "user": "owner@example.test"
+          }
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "create-fixture-folder",
+          "rpc": ["seafile_post_dir", "$repo", "/", "browser", "$owner"]
+        },
+        {
+          "name": "store-small-file",
+          "rpc": ["seafile_post_file", "$repo", "$small_source", "/browser", "$name", "$owner"]
+        },
+        {
+          "name": "store-large-file",
+          "rpc": ["seafile_post_file", "$repo", "$large_source", "/browser", "large.bin", "$owner"]
+        },
+        {
+          "name": "store-empty-file",
+          "rpc": ["seafile_post_file", "$repo", "$empty_source", "/browser", "empty.txt", "$owner"]
+        },
+        {
+          "name": "create-virtual-repo",
+          "rpc": ["create_virtual_repo", "$repo", "/browser", "Browser View", "", "$owner", null],
+          "capture": "virtual",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "create-encrypted-repo",
+          "rpc": ["seafile_create_repo", "Encrypted Browser", "", "$owner", "$password", 2, null, null],
+          "capture": "encrypted",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "unlock-fixture-for-write",
+          "rpc": ["seafile_set_passwd", "$encrypted", "$owner", "$password"]
+        },
+        {
+          "name": "store-encrypted-file",
+          "rpc": ["seafile_post_file", "$encrypted", "$small_source", "/", "secret.txt", "$owner"]
+        },
+        {
+          "name": "lookup-small-file",
+          "rpc": ["seafile_get_file_id_by_path", "$repo", "/browser/报告 +@;=' 2026.txt"],
+          "capture": "small",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "lookup-large-file",
+          "rpc": ["seafile_get_file_id_by_path", "$repo", "/browser/large.bin"],
+          "capture": "large",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "confirm-large-file-chunks",
+          "rpc": ["seafile_list_file_blocks", "$repo", "$large", 0, 0]
+        },
+        {
+          "name": "lookup-empty-file",
+          "rpc": ["seafile_get_file_id_by_path", "$repo", "/browser/empty.txt"],
+          "capture": "empty",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "lookup-encrypted-file",
+          "rpc": ["seafile_get_file_id_by_path", "$encrypted", "/secret.txt"],
+          "capture": "secret",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "steps": [
+        {
+          "name": "sign-download-token",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$small", "download", "$owner", 0],
+          "capture": "download",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-view-token",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$small", "view", "$owner", 0],
+          "capture": "view",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-link-download",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$small", "download-link", "$owner", 0],
+          "capture": "link_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-block-token",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$small", "downloadblks", "$owner", 0],
+          "capture": "block_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-empty-download",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$empty", "download", "$owner", 0],
+          "capture": "empty_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-large-download",
+          "rpc": ["seafile_web_get_access_token", "$repo", "$large", "download", "$owner", 0],
+          "capture": "large_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-virtual-download",
+          "rpc": ["seafile_web_get_access_token", "$virtual", "$small", "download", "$owner", 0],
+          "capture": "virtual_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "sign-encrypted-download",
+          "rpc": ["seafile_web_get_access_token", "$encrypted", "$secret", "download", "$owner", 0],
+          "capture": "encrypted_token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "download-full-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "view-with-svg-sandbox",
+          "http": {
+            "method": "GET",
+            "path": "/files/{view}/sample.svg",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "link-token-range",
+          "http": {
+            "method": "GET",
+            "path": "/files/{link_token}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=0-3"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 206,
+              "headers": {
+                "etag": [
+                  "$small"
+                ],
+                "last-modified": [
+                  "<http-date>"
+                ],
+                "cache-control": [
+                  "max-age=3600"
+                ],
+                "content-type": [
+                  "text/plain; charset=gbk"
+                ],
+                "content-length": [
+                  "4"
+                ],
+                "content-disposition": [
+                  "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+                ],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [],
+                "content-range": [
+                  "bytes 0-3/25"
+                ],
+                "accept-ranges": [
+                  "bytes"
+                ],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 4,
+                "sha256": "54d1b453dc88244ef18fa83fc0e7e5f26d129b7aab221fba80617a327a7c9f21"
+              }
+            }
+          }
+        },
+        {
+          "name": "head-has-download-headers",
+          "http": {
+            "method": "HEAD",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "conditional-web-download",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "If-Modified-Since": "Tue, 21 Oct 2025 00:00:00 GMT"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 304,
+              "headers": {
+                "etag": [
+                  "$small"
+                ],
+                "last-modified": [],
+                "cache-control": [],
+                "content-type": [],
+                "content-length": [],
+                "content-disposition": [],
+                "x-content-type-options": [],
+                "access-control-allow-origin": [],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          }
+        },
+        {
+          "name": "closed-range",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=0-3"
+            }
+          }
+        },
+        {
+          "name": "open-ended-range",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=13-"
+            }
+          }
+        },
+        {
+          "name": "suffix-range",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=-5"
+            }
+          }
+        },
+        {
+          "name": "end-clamped-to-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=8-999999"
+            }
+          }
+        },
+        {
+          "name": "unsatisfiable-position",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=100-"
+            }
+          }
+        },
+        {
+          "name": "multiple-ranges-rejected",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=0-1,3-4"
+            }
+          }
+        },
+        {
+          "name": "reversed-range",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=4-2"
+            }
+          }
+        },
+        {
+          "name": "oversized-suffix",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=-100"
+            }
+          }
+        },
+        {
+          "name": "download-empty-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{empty_token}/empty.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "range-on-empty-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{empty_token}/empty.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=0-3"
+            }
+          }
+        },
+        {
+          "name": "download-large-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{large_token}/large.bin",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "range-across-large-file-chunks",
+          "http": {
+            "method": "GET",
+            "path": "/files/{large_token}/large.bin",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=8388603-8388613"
+            }
+          }
+        },
+        {
+          "name": "large-file-ends-at-exact-byte",
+          "http": {
+            "method": "GET",
+            "path": "/files/{large_token}/large.bin",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=9437188-9437188"
+            }
+          }
+        },
+        {
+          "name": "download-block",
+          "http": {
+            "method": "GET",
+            "path": "/blks/{block_token}/{block}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          },
+          "go_expected": {
+            "http": {
+              "status": 200,
+              "headers": {
+                "etag": [],
+                "last-modified": [
+                  "<http-date>"
+                ],
+                "cache-control": [
+                  "max-age=3600"
+                ],
+                "content-type": [
+                  "application/octet-stream"
+                ],
+                "content-length": [
+                  "25"
+                ],
+                "content-disposition": [
+                  "attachment;filename*=utf-8''cc49f55813b52a9db84cc8295863b42cb07f9b96;filename=\"cc49f55813b52a9db84cc8295863b42cb07f9b96\""
+                ],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [
+                  "*"
+                ],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 25,
+                "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+              }
+            }
+          }
+        },
+        {
+          "name": "download-block-firefox",
+          "http": {
+            "method": "GET",
+            "path": "/blks/{block_token}/{block}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "User-Agent": "Firefox fixture"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 200,
+              "headers": {
+                "etag": [],
+                "last-modified": [
+                  "<http-date>"
+                ],
+                "cache-control": [
+                  "max-age=3600"
+                ],
+                "content-type": [
+                  "application/octet-stream"
+                ],
+                "content-length": [
+                  "25"
+                ],
+                "content-disposition": [
+                  "attachment;filename*=utf-8''cc49f55813b52a9db84cc8295863b42cb07f9b96;filename=\"cc49f55813b52a9db84cc8295863b42cb07f9b96\""
+                ],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [
+                  "*"
+                ],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 25,
+                "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+              }
+            }
+          }
+        },
+        {
+          "name": "block-outside-file",
+          "http": {
+            "method": "GET",
+            "path": "/blks/{block_token}/{missing_block}",
+            "response_headers": ["Cache-Control", "Content-Length"]
+          }
+        },
+        {
+          "name": "download-through-virtual-store",
+          "http": {
+            "method": "GET",
+            "path": "/files/{virtual_token}/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "locked-encrypted-download",
+          "http": {
+            "method": "GET",
+            "path": "/files/{encrypted_token}/secret.txt",
+            "response_headers": ["ETag", "Cache-Control"]
+          }
+        },
+        {
+          "name": "unlock-for-http",
+          "rpc": ["seafile_set_passwd", "$encrypted", "$owner", "$password"]
+        },
+        {
+          "name": "download-decrypted-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{encrypted_token}/secret.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"]
+          }
+        },
+        {
+          "name": "encrypted-range-serves-whole-file",
+          "http": {
+            "method": "GET",
+            "path": "/files/{encrypted_token}/secret.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Range": "bytes=0-3"
+            }
+          }
+        },
+        {
+          "name": "seahub-token-download",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            },
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "seahub-token-preview-range",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture",
+              "Range": "bytes=0-3"
+            },
+            "query": {
+              "op": "view"
+            }
+          }
+        },
+        {
+          "name": "seahub-etag-conditional",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture",
+              "If-None-Match": "$small"
+            },
+            "query": {
+              "op": "download"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 304,
+              "headers": {
+                "etag": [],
+                "last-modified": [],
+                "cache-control": [],
+                "content-type": [],
+                "content-length": [],
+                "content-disposition": [],
+                "x-content-type-options": [],
+                "access-control-allow-origin": [],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          }
+        },
+        {
+          "name": "seahub-cookie-empty-file",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/empty.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Cookie": "sessionid=fixture-only"
+            },
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "seahub-virtual-download",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{virtual}/files/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            },
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "seahub-decrypted-download",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{encrypted}/files/secret.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            },
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "seahub-invalid-credentials",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/{name}",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token invalid"
+            },
+            "query": {
+              "op": "download"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 403,
+              "headers": {
+                "etag": [],
+                "last-modified": [],
+                "cache-control": [],
+                "content-type": [
+                  "text/plain; charset=utf-8"
+                ],
+                "content-length": [
+                  "14"
+                ],
+                "content-disposition": [],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 14,
+                "sha256": "c9531ea52588b3e252610146998bc2d0d36240d3b941e68a94eafe45232df113"
+              }
+            }
+          }
+        },
+        {
+          "name": "seahub-missing-file",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/missing.txt",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            },
+            "query": {
+              "op": "download"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 400,
+              "headers": {
+                "etag": [],
+                "last-modified": [],
+                "cache-control": [],
+                "content-type": [
+                  "text/plain; charset=utf-8"
+                ],
+                "content-length": [
+                  "19"
+                ],
+                "content-disposition": [],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 19,
+                "sha256": "b0ad1cdf1acfbc44ce1af157b29b153244b26de239271b0f0ad63a53eeda7ae7"
+              }
+            }
+          }
+        },
+        {
+          "name": "seahub-directory-is-not-file",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser",
+            "response_headers": ["ETag", "Last-Modified", "Cache-Control", "Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin", "Content-Range", "Accept-Ranges", "Content-Security-Policy"],
+            "response_http_dates": ["Last-Modified"],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            },
+            "query": {
+              "op": "download"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 400,
+              "headers": {
+                "etag": [],
+                "last-modified": [],
+                "cache-control": [],
+                "content-type": [
+                  "text/plain; charset=utf-8"
+                ],
+                "content-length": [
+                  "19"
+                ],
+                "content-disposition": [],
+                "x-content-type-options": [
+                  "nosniff"
+                ],
+                "access-control-allow-origin": [],
+                "content-range": [],
+                "accept-ranges": [],
+                "content-security-policy": []
+              },
+              "body": {
+                "size": 19,
+                "sha256": "b0ad1cdf1acfbc44ce1af157b29b153244b26de239271b0f0ad63a53eeda7ae7"
+              }
+            }
+          }
+        },
+        {
+          "name": "seahub-operation-required",
+          "http": {
+            "method": "GET",
+            "path": "/repos/{repo}/files/browser/{name}",
+            "response_headers": [],
+            "headers": {
+              "Authorization": "Token browser-fixture"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

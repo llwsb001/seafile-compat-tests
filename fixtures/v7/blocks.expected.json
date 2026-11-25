@@ -1,0 +1,359 @@
+{
+  "blocks-and-resume": {
+    "c_setup": [
+      {
+        "name": "c-creates-library",
+        "rpc": {
+          "ret": "$repo"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "issue-sync-token",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "capture-before-blocks",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$before_block"
+          }
+        }
+      },
+      {
+        "name": "issue-raw-block-token",
+        "rpc": {
+          "ret": "$raw"
+        }
+      },
+      {
+        "name": "issue-block-commit-token",
+        "rpc": {
+          "ret": "$blocks"
+        }
+      },
+      {
+        "name": "issue-block-update-token",
+        "rpc": {
+          "ret": "$update"
+        }
+      },
+      {
+        "name": "raw-block-upload-with-repeat",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": "OK"
+        }
+      },
+      {
+        "name": "commit-while-block-is-missing",
+        "http": {
+          "status": 443,
+          "headers": {},
+          "body": {
+            "size": 27,
+            "sha256": "0f09a91384562c260e7c0d2eea9c7e35a06003868d54f44af02743c22173e552"
+          }
+        }
+      },
+      {
+        "name": "uncommitted-block-does-not-change-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$before_block"
+          }
+        }
+      },
+      {
+        "name": "raw-second-block-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": "OK"
+        }
+      },
+      {
+        "name": "commit-existing-blocks",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "id": "5b80ae5f4697e7a1987e35a33b813d6777f5aa48"
+          }
+        }
+      },
+      {
+        "name": "update-requires-commitonly",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 36,
+            "sha256": "ed4322df964ee576045f748355e8a4d8626f6451175f822c94a2bb17045c80a7"
+          }
+        }
+      },
+      {
+        "name": "update-with-existing-block",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 40,
+            "sha256": "7954cf4a98c83955202163c16db5c81479cbf6ef85ab4d173a7b56f2d6058ab0"
+          }
+        }
+      },
+      {
+        "name": "updated-file-id",
+        "rpc": {
+          "ret": "233a930c8745160f6d5b036a512e17d0351898d9"
+        }
+      },
+      {
+        "name": "upload-progress-missing-id",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 34,
+            "sha256": "992a339cc3a657e7b0571102e945dcb98e139b84aba18d3116a1e4bbc8eb180d"
+          }
+        }
+      },
+      {
+        "name": "upload-progress-missing-callback",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 31,
+            "sha256": "035e38f1e1ba3d3c938894e531f464d4b965e5a6875ea2cae06274a946f29c26"
+          }
+        }
+      },
+      {
+        "name": "upload-progress-unknown-id",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 32,
+            "sha256": "0231af9ad8c618a25d9d1e18288b5d2e84bb827732f02795cb634a4408fb1b9b"
+          }
+        }
+      },
+      {
+        "name": "index-progress-missing-id",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 30,
+            "sha256": "732a32e067e27efaa76f8d4998f93934fcef426aff1dcc6c8f3d7013345a81f5"
+          }
+        }
+      },
+      {
+        "name": "index-progress-unknown-id",
+        "http": {
+          "status": 404,
+          "headers": {},
+          "body": {
+            "size": 41,
+            "sha256": "7d1a98e665fa0580c50f72afdb70df1680809c9dfb8021640c4c6743d138df84"
+          }
+        }
+      },
+      {
+        "name": "issue-resume-token",
+        "rpc": {
+          "ret": "$resume"
+        }
+      },
+      {
+        "name": "capture-before-resume",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$before_resume"
+          }
+        }
+      },
+      {
+        "name": "bad-range",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 42,
+            "sha256": "20c8a8e75f10fd20bcb94ac94ad6f2824eeeea2873ee0a8c08ec9d373ca331be"
+          }
+        }
+      },
+      {
+        "name": "bad-offset-with-no-session",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 39,
+            "sha256": "75387e60135413379504e62c8ba9cc3217f954a42221a01926d3378c68255497"
+          }
+        }
+      },
+      {
+        "name": "first-chunk-old-mtime",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "success": true
+          }
+        }
+      },
+      {
+        "name": "offset-known-mtime",
+        "rpc": {
+          "ret": 4
+        }
+      },
+      {
+        "name": "offset-resets-on-mtime-change",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "first-chunk-new-mtime",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "success": true
+          },
+          "progress": "partial"
+        }
+      },
+      {
+        "name": "completed-upload-progress-is-cleared",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 32,
+            "sha256": "0231af9ad8c618a25d9d1e18288b5d2e84bb827732f02795cb634a4408fb1b9b"
+          }
+        }
+      },
+      {
+        "name": "client-interrupts-last-chunk",
+        "http": {
+          "body": {
+            "client": "interrupted"
+          }
+        }
+      },
+      {
+        "name": "offset-after-client-interruption",
+        "rpc": {
+          "ret": 4
+        }
+      },
+      {
+        "name": "head-unchanged-while-upload-incomplete",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$before_resume"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "renew-resume-token",
+        "rpc": {
+          "ret": "$resume_new"
+        }
+      },
+      {
+        "name": "offset-survives-restart",
+        "rpc": {
+          "ret": 4
+        }
+      },
+      {
+        "name": "bad-offset-after-restart",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 39,
+            "sha256": "75387e60135413379504e62c8ba9cc3217f954a42221a01926d3378c68255497"
+          }
+        }
+      },
+      {
+        "name": "finish-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "resume.txt",
+              "id": "fc47eb5c4963ece11ff05166add1d8ff458b2460",
+              "size": 8
+            }
+          ]
+        }
+      },
+      {
+        "name": "offset-cleared-after-success",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "completed-file-id",
+        "rpc": {
+          "ret": "fc47eb5c4963ece11ff05166add1d8ff458b2460"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-sees-no-upload-temp-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-reads-completed-file-id",
+        "rpc": {
+          "ret": "fc47eb5c4963ece11ff05166add1d8ff458b2460"
+        }
+      },
+      {
+        "name": "c-reads-block-file-id",
+        "rpc": {
+          "ret": "233a930c8745160f6d5b036a512e17d0351898d9"
+        }
+      }
+    ]
+  }
+}
