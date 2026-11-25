@@ -2,6 +2,7 @@
 """Replay frozen SQLite v7 HTTP cases with real Seafile processes."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager
 from hashlib import sha256 as digest
@@ -12,12 +13,13 @@ import socket
 import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
+from threading import Barrier, BrokenBarrierError
 import time
 from urllib.parse import quote, urlencode
 
 from compare_permissions import call_raw, load_scenarios, prepare, read_json, sha256
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
-from compare_stage4 import capture, inspect_database, normalize, seed_databases
+from compare_stage4 import capture, inspect_database, normalize, restore_archive, seed_databases
 
 
 HOST = "127.0.0.1"
@@ -52,6 +54,28 @@ def configure(root: Path, port: int, *, go: bool, overrides: dict) -> None:
         config.write(output)
 
 
+def multipart_body(parts: list) -> tuple[str, bytes]:
+    boundary = "sqlite-v7-fixture-form-boundary"
+    delimiter = ("--" + boundary).encode("ascii")
+    buffers = []
+    for part in parts:
+        name = part["name"]
+        if not name or not name.isascii() or not name.replace("_", "").isalnum():
+            raise ValueError("multipart 字段名无效")
+        disposition = f'Content-Disposition: form-data; name="{name}"'
+        if "filename" in part:
+            filename = part["filename"]
+            if any(character in filename for character in ('\r', '\n', '"', "\\")):
+                raise ValueError("multipart 样本文件名含保留字符")
+            disposition += f'; filename="{filename}"\r\nContent-Type: application/octet-stream'
+        body = part["text"].encode("utf-8")
+        if delimiter in body:
+            raise ValueError("multipart 样本正文含分隔符")
+        buffers.extend((delimiter, b"\r\n", disposition.encode("utf-8"), b"\r\n\r\n", body, b"\r\n"))
+    buffers.extend((delimiter, b"--\r\n"))
+    return f"multipart/form-data; boundary={boundary}", b"".join(buffers)
+
+
 def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8) -> dict:
     path_values = {key: quote(str(value), safe="") for key, value in symbols.items()}
     path = request["path"].format_map(path_values)
@@ -61,15 +85,33 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
+    if len({"json", "body", "multipart"}.intersection(request)) > 1:
+        raise ValueError("HTTP 请求声明了多种正文格式")
     if "json" in request:
-        if "body" in request:
-            raise ValueError("HTTP 请求同时声明 json 与 body")
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
         if not any(key.lower() == "content-type" for key in headers):
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "multipart" in request:
+        content_type, body = multipart_body(request["multipart"])
+        if any(key.lower() == "content-type" for key in headers):
+            raise ValueError("multipart 由回放器设置 Content-Type")
+        headers["Content-Type"] = content_type
     with closing(HTTPConnection(HOST, port, timeout=timeout)) as connection:
+        if request.get("interrupt_multipart"):
+            if "multipart" not in request:
+                raise ValueError("中断场景需要 multipart 正文")
+            headers["Content-Length"] = str(len(body))
+            partial_body = body.rsplit(b"\r\n", 2)[0][:-1]
+            connection.request(request["method"], path, body=partial_body, headers=headers)
+            connection.sock.shutdown(socket.SHUT_WR)
+            try:
+                with connection.getresponse() as response:
+                    response.read()
+            except (ConnectionResetError, HTTPException):
+                pass
+            return {"http": {"body": {"client": "interrupted"}}}
         connection.request(request["method"], path, body=body, headers=headers)
         with connection.getresponse() as response:
             selected = {
@@ -136,11 +178,34 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
     observed = []
     started = int(time.time())
     for step in steps:
+        if seconds := step.get("wait_seconds"):
+            time.sleep(seconds)
         if ("http" in step) == ("rpc" in step):
             raise ValueError(f"{step['name']} 需要声明一个 http 或 rpc 请求")
         if "http" in step:
-            result = http_request(port, substitute(step["http"], symbols), symbols)
-            capture_source = result["http"]["body"]
+            request = substitute(step["http"], symbols)
+            concurrency = step.get("concurrency", 1)
+            if type(concurrency) is not int or concurrency < 1:
+                raise ValueError(f"{step['name']} 的并发数必须是正整数")
+            if concurrency == 1:
+                result = http_request(port, request, symbols)
+                capture_source = result["http"]["body"]
+            else:
+                if "capture" in step:
+                    raise ValueError(f"{step['name']} 的并发请求无法捕获单个响应")
+                ready = Barrier(concurrency)
+
+                def send(_):
+                    try:
+                        ready.wait(timeout=5)
+                    except BrokenBarrierError as error:
+                        raise ValueError(f"{step['name']} 的并发请求未同时就绪") from error
+                    return http_request(port, request, symbols)["http"]
+
+                with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                    responses = pool.map(send, range(concurrency))
+                    result = {"http": sorted(responses, key=lambda response: json.dumps(response, sort_keys=True))}
+                capture_source = None
         else:
             result = {"rpc": call_raw(client, substitute(step["rpc"], symbols))}
             capture_source = result["rpc"]
@@ -267,8 +332,10 @@ def main() -> int:
                 ports: set[int] = set()
                 with TemporaryDirectory(prefix="sf-v7-", dir="/tmp") as directory:
                     root = Path(directory)
-                    prepare(v2, snapshot, root / "c")
-                    prepare(v2, snapshot, root / "target")
+                    for role in ("c", "target"):
+                        prepare(v2, snapshot, root / role)
+                        if archive := profile.get("archive"):
+                            restore_archive(fixtures.parent, root / role, archive)
                     old = observe(root / "c", profile, baseline, ports)
                     if not args.record:
                         check(f"{path.stem}/{name} 冻结响应与 C", frozen[name], old)

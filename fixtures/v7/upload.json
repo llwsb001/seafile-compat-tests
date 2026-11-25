@@ -1,0 +1,370 @@
+{
+  "profiles": {
+    "multipart-upload-and-update": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test"
+      },
+      "c_setup": [
+        {
+          "name": "c-creates-library",
+          "rpc": [
+            "seafile_create_repo",
+            "v7 upload",
+            "transfer fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "repo"
+        }
+      ],
+      "steps": [
+        {
+          "name": "issue-sync-token",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$repo",
+            "$owner"
+          ],
+          "capture": "sync"
+        },
+        {
+          "name": "issue-upload-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "upload"
+        },
+        {
+          "name": "head-before-interrupted-upload",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          },
+          "capture": "initial_head",
+          "capture_key": "head_commit_id"
+        },
+        {
+          "name": "interrupt-first-upload-mid-body",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{upload}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "last_modify",
+                "text": "2023-09-27T18:18:25+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "memo.txt",
+                "text": "first payload\n"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            },
+            "interrupt_multipart": true
+          }
+        },
+        {
+          "name": "head-after-interrupted-upload",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "upload-first-file",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{upload}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "last_modify",
+                "text": "2023-09-27T18:18:25+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "memo.txt",
+                "text": "first payload\n"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            }
+          }
+        },
+        {
+          "name": "duplicate-file-is-renamed",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{upload}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "last_modify",
+                "text": "2023-09-27T18:18:27+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "memo.txt",
+                "text": "second payload\n"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            }
+          }
+        },
+        {
+          "name": "upload-empty-and-unicode-in-one-ajax-call",
+          "http": {
+            "method": "POST",
+            "path": "/upload-aj/{upload}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "last_modify_list",
+                "text": "2023-09-27T18:18:23+08:00, 2023-09-27T18:18:24+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "empty.txt",
+                "text": ""
+              },
+              {
+                "name": "file",
+                "filename": "中文.txt",
+                "text": "内容。\n"
+              }
+            ],
+            "response": "json"
+          }
+        },
+        {
+          "name": "issue-update-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "update",
+            "$owner",
+            0
+          ],
+          "capture": "update"
+        },
+        {
+          "name": "update-existing-file",
+          "http": {
+            "method": "POST",
+            "path": "/update-api/{update}",
+            "multipart": [
+              {
+                "name": "target_file",
+                "text": "/memo.txt"
+              },
+              {
+                "name": "last_modify",
+                "text": "2023-09-27T18:18:28+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "memo.txt",
+                "text": "updated ordinary\n"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ajax-updates-existing-empty-file",
+          "http": {
+            "method": "POST",
+            "path": "/update-aj/{update}",
+            "multipart": [
+              {
+                "name": "target_file",
+                "text": "/empty.txt"
+              },
+              {
+                "name": "last_modify",
+                "text": "2023-09-27T18:18:26+08:00"
+              },
+              {
+                "name": "file",
+                "filename": "empty.txt",
+                "text": "updated from ajax\n"
+              }
+            ],
+            "response": "json"
+          }
+        },
+        {
+          "name": "read-updated-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/memo.txt"
+          ],
+          "capture": "memo_file"
+        },
+        {
+          "name": "read-renamed-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/memo (1).txt"
+          ]
+        },
+        {
+          "name": "read-unicode-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/中文.txt"
+          ]
+        },
+        {
+          "name": "capture-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          },
+          "capture": "head",
+          "capture_key": "head_commit_id",
+          "inspect": {
+            "branch": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "file-mtimes-after-upload-and-update",
+          "rpc": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$head",
+            "/"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restart-reads-updated-empty-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/empty.txt"
+          ]
+        },
+        {
+          "name": "issue-download-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$memo_file",
+            "download",
+            "$owner",
+            0
+          ],
+          "capture": "download"
+        },
+        {
+          "name": "download-modified-content",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/memo.txt"
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-go-written-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/中文.txt"
+          ]
+        },
+        {
+          "name": "issue-update-token-in-c",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "update",
+            "$owner",
+            0
+          ],
+          "capture": "c_update"
+        },
+        {
+          "name": "c-updates-same-file",
+          "http": {
+            "method": "POST",
+            "path": "/update-api/{c_update}",
+            "multipart": [
+              {
+                "name": "target_file",
+                "text": "/memo.txt"
+              },
+              {
+                "name": "file",
+                "filename": "memo.txt",
+                "text": "updated again by C\n"
+              }
+            ]
+          }
+        },
+        {
+          "name": "read-c-update",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/memo.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

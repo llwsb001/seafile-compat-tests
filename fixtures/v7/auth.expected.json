@@ -1,0 +1,727 @@
+{
+  "sync-permissions-and-peer-revocation": {
+    "steps": [
+      {
+        "name": "issue-owner_token",
+        "rpc": {
+          "ret": "$owner_token"
+        }
+      },
+      {
+        "name": "owner-can-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-guest_token",
+        "rpc": {
+          "ret": "$guest_token"
+        }
+      },
+      {
+        "name": "private-library-denies-unshared-account",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "missing-sync-token",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "token-bound-to-issuing-library",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-reader_token",
+        "rpc": {
+          "ret": "$reader_token"
+        }
+      },
+      {
+        "name": "personal-read-grant-wins-over-group-write",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "register-reader-device",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "sqlite": {
+          "peer": [
+            [
+              "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "fixture-device",
+              "9.0.0"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "issue-member_token",
+        "rpc": {
+          "ret": "$member_token"
+        }
+      },
+      {
+        "name": "strongest-direct-group-grant-allows-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-ancestor_token",
+        "rpc": {
+          "ret": "$ancestor_token"
+        }
+      },
+      {
+        "name": "ancestor-group-grant-allows-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "ancestor-read-grant-denies-upload",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-public_token",
+        "rpc": {
+          "ret": "$public_token"
+        }
+      },
+      {
+        "name": "public-grant-allows-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "public-read-grant-denies-upload",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-nested_token",
+        "rpc": {
+          "ret": "$nested_token"
+        }
+      },
+      {
+        "name": "virtual-library-inherits-ancestor-write",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-sibling_token",
+        "rpc": {
+          "ret": "$sibling_token"
+        }
+      },
+      {
+        "name": "virtual-grant-does-not-cross-sibling-path",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "other-account-cannot-revoke-device",
+        "rpc": {
+          "ret": 0
+        },
+        "sqlite": {
+          "peer": [
+            [
+              "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "fixture-device",
+              "9.0.0"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "warm-reader-token",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+          }
+        }
+      },
+      {
+        "name": "revoke-reader-device-in-core",
+        "rpc": {
+          "ret": 0
+        },
+        "sqlite": {
+          "peer": [],
+          "token": []
+        }
+      },
+      {
+        "name": "next-head-request-rejects-revoked-device",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "other-account-token-remains-valid",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "revoked-device-stays-rejected",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "owner-token-survives-restart",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-rejects-revoked-device",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "c-accepts-persisted-owner-token",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+          }
+        }
+      }
+    ]
+  },
+  "sync-live-share-and-origin-status": {
+    "steps": [
+      {
+        "name": "issue-origin_token",
+        "rpc": {
+          "ret": "$origin_token"
+        }
+      },
+      {
+        "name": "origin-readonly-allows-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "origin-readonly-denies-upload",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-virtual_token",
+        "rpc": {
+          "ret": "$virtual_token"
+        }
+      },
+      {
+        "name": "virtual-readonly-allows-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "virtual-inherits-origin-readonly",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "issue-shared_token",
+        "rpc": {
+          "ret": "$shared_token"
+        }
+      },
+      {
+        "name": "unshared-reader-denied",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "core-grants-read",
+        "rpc": {
+          "ret": 0
+        },
+        "sqlite": {
+          "grant": [
+            [
+              "r"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "next-request-sees-grant",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "core-removes-read",
+        "rpc": {
+          "ret": 0
+        },
+        "sqlite": {
+          "grant": []
+        }
+      },
+      {
+        "name": "next-request-sees-revocation",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ]
+  },
+  "sync-cloud-public-restricted": {
+    "steps": [
+      {
+        "name": "issue-public_token",
+        "rpc": {
+          "ret": "$public_token"
+        }
+      },
+      {
+        "name": "cloud-disables-public-grant",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ]
+  },
+  "web-token-lifecycle": {
+    "steps": [
+      {
+        "name": "lookup-synthetic-encrypted-file",
+        "rpc": {
+          "ret": "$object"
+        }
+      },
+      {
+        "name": "unlock-owner",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "issue-download_token",
+        "rpc": {
+          "ret": "$download_token"
+        }
+      },
+      {
+        "name": "reusable-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 47,
+            "sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+          }
+        }
+      },
+      {
+        "name": "reusable-download-again",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 47,
+            "sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+          }
+        }
+      },
+      {
+        "name": "issue-upload_token",
+        "rpc": {
+          "ret": "$upload_token"
+        }
+      },
+      {
+        "name": "upload-token-cannot-download",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 39,
+            "sha256": "dd799cb125faf96546b542e27639433da1b3b986d759405446557bf602ca3232"
+          }
+        }
+      },
+      {
+        "name": "issue-single_token",
+        "rpc": {
+          "ret": "$single_token"
+        }
+      },
+      {
+        "name": "eight-concurrent-requests-consume-one-token-once",
+        "http": [
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 403,
+            "headers": {},
+            "body": {
+              "size": 23,
+              "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+            }
+          },
+          {
+            "status": 200,
+            "headers": {},
+            "body": {
+              "size": 47,
+              "sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+            }
+          }
+        ]
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-clears-web-token",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 23,
+            "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+          }
+        }
+      }
+    ]
+  },
+  "web-token-expiry": {
+    "steps": [
+      {
+        "name": "issue-short_token",
+        "rpc": {
+          "ret": "$short_token"
+        }
+      },
+      {
+        "name": "expired-token-denied",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 23,
+            "sha256": "04637609ded0cd2e62ddcd811b8ccca99baf240ef5747faf6f7426ad69d3dd56"
+          }
+        }
+      }
+    ]
+  },
+  "web-encrypted-account-scope": {
+    "steps": [
+      {
+        "name": "lookup-synthetic-encrypted-file",
+        "rpc": {
+          "ret": "$object"
+        }
+      },
+      {
+        "name": "issue-owner_web",
+        "rpc": {
+          "ret": "$owner_web"
+        }
+      },
+      {
+        "name": "issue-reader_web",
+        "rpc": {
+          "ret": "$reader_web"
+        }
+      },
+      {
+        "name": "locked-owner-cannot-read",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 55,
+            "sha256": "e16fd8d7df9b32a77789d48b5e243e88c1db34b70f46a45c114dfbc205b879b4"
+          }
+        }
+      },
+      {
+        "name": "unlock-owner",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "owner-downloads-decrypted-content",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 47,
+            "sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+          }
+        }
+      },
+      {
+        "name": "owner-key-does-not-unlock-other-account",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 55,
+            "sha256": "e16fd8d7df9b32a77789d48b5e243e88c1db34b70f46a45c114dfbc205b879b4"
+          }
+        }
+      },
+      {
+        "name": "clear-owner-password",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "next-request-sees-cleared-password",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 55,
+            "sha256": "e16fd8d7df9b32a77789d48b5e243e88c1db34b70f46a45c114dfbc205b879b4"
+          }
+        }
+      },
+      {
+        "name": "unlock-owner-before-restart",
+        "rpc": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "issue-owner_web_after_restart",
+        "rpc": {
+          "ret": "$owner_web_after_restart"
+        }
+      },
+      {
+        "name": "restart-clears-encryption-key",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 55,
+            "sha256": "e16fd8d7df9b32a77789d48b5e243e88c1db34b70f46a45c114dfbc205b879b4"
+          }
+        }
+      }
+    ]
+  }
+}
