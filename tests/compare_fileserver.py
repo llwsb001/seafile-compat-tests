@@ -259,7 +259,7 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
                     process.wait()
 
 
-def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict) -> list:
+def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict, *, go=False) -> list:
     observed = []
     started = int(time.time())
     for step in steps:
@@ -301,11 +301,13 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             request = substitute(step["rpc"], symbols)
             result = {"rpc": call_raw(client, request)}
             if "await_ret" in step:
+                expected = substitute(step["await_ret"], symbols)
                 deadline = time.monotonic() + 3
-                while (result["rpc"].get("ret") != step["await_ret"]
+                while (result["rpc"].get("ret") != expected
                        and time.monotonic() < deadline):
                     time.sleep(0.05)
                     result = {"rpc": call_raw(client, request)}
+                check(step["name"], expected, result["rpc"].get("ret"))
             capture_source = result["rpc"]
         if alias := step.get("capture"):
             key = step.get("capture_key", "ret")
@@ -313,8 +315,16 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                 raise ValueError(f"{step['name']} 的响应缺少捕获字段 {key}")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
-        if queries := step.get("inspect"):
-            result["sqlite"] = inspect_database(root, substitute(queries, symbols))
+        if queries := (step.get("go_inspect") if go else None) or step.get("inspect"):
+            queries = substitute(queries, symbols)
+            result["sqlite"] = inspect_database(root, queries)
+            if "await_sqlite" in step:
+                expected = substitute(step["await_sqlite"], symbols)
+                deadline = time.monotonic() + 5
+                while result["sqlite"] != expected and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    result["sqlite"] = inspect_database(root, queries)
+                check(step["name"], expected, result["sqlite"])
         fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
         observed.append(normalize({"name": step["name"], **result}, aliases, fields, started, int(time.time())))
     return observed
@@ -364,7 +374,7 @@ def observe(
                     "SEAFILE_LOG_TO_STDOUT": "true", **env,
                 }
                 with running_fileserver(go_http, root, socket_path.parent, port, http_env):
-                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases)
+                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases, go=True)
             else:
                 try:
                     await_http(port)

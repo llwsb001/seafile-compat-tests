@@ -94,3 +94,5 @@ make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
 | `/upload-api/<token>`、`/upload-aj/<token>`、`/update-api/<token>`、`/update-aj/<token>` | POST | Seahub、浏览器和 API 客户端的上传与更新。 |
 | `/upload-blks-api/<token>`、`/upload-raw-blks-api/<token>` | POST | 客户端的分块上传。 |
 | `/update-blks-api/<token>`、`/upload_progress`、`/idx_progress` | POST 更新块，GET 查询进度 | C 注册的块更新和进度入口，当前 Go 待接入。 |
+
+`virtual-write` 通过目录计数 RPC 比对 C 与 Go 的实际文件树，再用 `go_inspect` 检查 Go 持久化的大小、文件数与当前 head。锁定 C 的后台统计可能在 SQLite 提交碰到写锁后保留旧缓存，目录计数从对象树直接读取。
