@@ -1,0 +1,348 @@
+{
+  "issue-list-restart-and-revoke-peer": {
+    "steps": [
+      {
+        "name": "list-device-from-old-database",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "owner@example.test",
+              "email": "reader@example.test",
+              "token": {
+                "length": 40
+              },
+              "peer-id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer-ip": "192.0.2.3",
+              "peer-name": "fixture-device",
+              "sync-time": 123456,
+              "client-ver": "9.0.0"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": "9.0.0",
+              "email": "reader@example.test",
+              "peer_id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer_ip": "192.0.2.3",
+              "peer_name": "fixture-device",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "owner@example.test",
+              "sync_time": 123456,
+              "token": {
+                "length": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "list-device-by-email",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "owner@example.test",
+              "email": "reader@example.test",
+              "token": {
+                "length": 40
+              },
+              "peer-id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer-ip": "192.0.2.3",
+              "peer-name": "fixture-device",
+              "sync-time": 123456,
+              "client-ver": "9.0.0"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": "9.0.0",
+              "email": "reader@example.test",
+              "peer_id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer_ip": "192.0.2.3",
+              "peer_name": "fixture-device",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "owner@example.test",
+              "sync_time": 123456,
+              "token": {
+                "length": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "owner-cannot-revoke-another-user-token",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Permission denied"
+        },
+        "python": {
+          "error": "Permission denied"
+        }
+      },
+      {
+        "name": "reject-invalid-peer",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "invalid peer id"
+        },
+        "python": {
+          "error": "invalid peer id"
+        }
+      },
+      {
+        "name": "different-account-preserves-peer",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "issue-new-token",
+        "raw": {
+          "ret": "$fresh"
+        },
+        "python": {
+          "ret": "$fresh"
+        }
+      },
+      {
+        "name": "list-new-token-without-peer",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-owner": "owner@example.test",
+              "email": "owner@example.test",
+              "token": "$fresh",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "owner@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$fresh"
+            }
+          ]
+        },
+        "sqlite": {
+          "new_token": [
+            [
+              40,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "null-argument",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Arguments should not be empty"
+        },
+        "python": null
+      },
+      {
+        "name": "unknown-library",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "fresh-token-survives-restart",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-owner": "owner@example.test",
+              "email": "owner@example.test",
+              "token": "$fresh",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "owner@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$fresh"
+            }
+          ]
+        }
+      },
+      {
+        "name": "revoke-device-removes-user-and-peer",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "legacy_token": [
+            [
+              0
+            ]
+          ],
+          "legacy_device": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "peer-revoke-can-be-retried",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-sees-revoked-device",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "C-reads-Go-issued-token",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-owner": "owner@example.test",
+              "email": "owner@example.test",
+              "token": "$fresh",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "owner@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$fresh"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "c-sqlite-revocation-differences": {
+    "steps": [
+      {
+        "name": "C-single-revoke-rejects-sqlite-multi-table-delete",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "DB error"
+        },
+        "python": {
+          "error": "DB error"
+        },
+        "sqlite": {
+          "token": [
+            [
+              1
+            ]
+          ],
+          "device": [
+            [
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-account-revoke-rejects-sqlite-multi-table-delete",
+        "raw": {
+          "ret": -1,
+          "err_code": 504,
+          "err_msg": "DB error"
+        },
+        "python": {
+          "error": "DB error"
+        },
+        "sqlite": {
+          "token": [
+            [
+              1
+            ]
+          ],
+          "device": [
+            [
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

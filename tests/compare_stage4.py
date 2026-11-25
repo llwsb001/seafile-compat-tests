@@ -2,7 +2,7 @@
 """Replay isolated SQLite stage-4 RPC cases on C and Go."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, ExitStack
 import json
 from pathlib import Path
 import socket
@@ -49,6 +49,18 @@ def inspect_database(root, queries):
     return results
 
 
+def seed_databases(root, statements):
+    with ExitStack() as transactions:
+        connections = {}
+        for statement in statements:
+            database = root / DATABASES[statement.get("database", "seafile.db")]
+            if database not in connections:
+                connection = transactions.enter_context(closing(sqlite3.connect(database.as_uri() + "?mode=rw", uri=True)))
+                transactions.enter_context(connection)
+                connections[database] = connection
+            connections[database].execute(statement["sql"], statement.get("params", []))
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
@@ -85,6 +97,7 @@ def observe(binary, c_binary, root, profile, *, go):
         with (root / "seafile.conf").open("a", encoding="utf-8") as settings:
             settings.write("\n" + config + "\n")
     symbols = profile.get("symbols", {}).copy()
+    seed_databases(root, substitute(profile.get("seed", []), symbols))
     aliases = {}
     earliest = int(time.time())
     output = {}
@@ -149,12 +162,14 @@ def main():
                     for role in ("baseline", "target"):
                         prepare(v2, scenario, root / role)
                     old = observe(baseline, baseline, root / "baseline", profile, go=False)
-                    new = observe(target, baseline, root / "target", profile, go=target_go)
+                    compare_go = target_go and not profile.get("c_only", False)
+                    new = observe(target if compare_go else baseline, baseline, root / "target", profile, go=compare_go)
                     if not args.record:
                         check(f"{name} 冻结响应与 C", expected[name], old)
                     check(f"{name} C 与待测实例", old, new)
                     count = sum(map(len, new.values()))
-                    print(f"{path.stem}/{name}：{count} 个步骤零差异")
+                    implementation = "C/Go" if compare_go else "C/C"
+                    print(f"{path.stem}/{name}：{implementation} {count} 个步骤零差异")
                     recorded[name] = old
             if args.record:
                 with args.record.open("x", encoding="utf-8") as output:

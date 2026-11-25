@@ -1,0 +1,82 @@
+{
+  "profiles": {
+    "issue-list-restart-and-revoke-peer": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "fresh_repo": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "owner": "owner@example.test",
+        "legacy_user": "reader@example.test",
+        "peer": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+        "legacy": "1111111111111111111111111111111111111111"
+      },
+      "seed": [
+        {"sql": "INSERT INTO RepoUserToken (repo_id,email,token) VALUES (?, ?, ?)", "params": ["$repo", "$legacy_user", "$legacy"]},
+        {"sql": "INSERT INTO RepoTokenPeerInfo (token,peer_id,peer_ip,peer_name,sync_time,client_ver) VALUES (?, ?, ?, ?, ?, ?)", "params": ["$legacy", "$peer", "192.0.2.3", "fixture-device", 123456, "9.0.0"]}
+      ],
+      "steps": [
+        {"name": "list-device-from-old-database", "request": ["seafile_list_repo_tokens", "$repo"]},
+        {"name": "list-device-by-email", "request": ["seafile_list_repo_tokens_by_email", "$legacy_user"]},
+        {"name": "owner-cannot-revoke-another-user-token", "request": ["seafile_delete_repo_token", "$repo", "$legacy", "$owner"]},
+        {"name": "reject-invalid-peer", "request": ["seafile_delete_repo_tokens_by_peer_id", "$legacy_user", "invalid"]},
+        {"name": "different-account-preserves-peer", "request": ["seafile_delete_repo_tokens_by_peer_id", "$owner", "$peer"]},
+        {"name": "issue-new-token", "request": ["seafile_generate_repo_token", "$fresh_repo", "$owner"], "capture": "fresh"},
+        {
+          "name": "list-new-token-without-peer",
+          "request": ["seafile_list_repo_tokens", "$fresh_repo"],
+          "inspect": {"new_token": {"sql": "SELECT length(token), token GLOB '*[^0-9a-f]*' FROM RepoUserToken WHERE repo_id = ? AND email = ? AND token = ?", "params": ["$fresh_repo", "$owner", "$fresh"]}}
+        },
+        {"name": "null-argument", "request": ["seafile_generate_repo_token", "$repo", null], "raw_only": true},
+        {"name": "unknown-library", "request": ["seafile_list_repo_tokens", "00000000-0000-0000-0000-000000000000"]}
+      ],
+      "after_restart": [
+        {"name": "fresh-token-survives-restart", "request": ["seafile_list_repo_tokens_by_email", "$owner"]},
+        {
+          "name": "revoke-device-removes-user-and-peer",
+          "request": ["seafile_delete_repo_tokens_by_peer_id", "$legacy_user", "$peer"],
+          "inspect": {
+            "legacy_token": {"sql": "SELECT count(*) FROM RepoUserToken WHERE repo_id = ? AND token = ?", "params": ["$repo", "$legacy"]},
+            "legacy_device": {"sql": "SELECT count(*) FROM RepoTokenPeerInfo WHERE token = ?", "params": ["$legacy"]}
+          }
+        },
+        {"name": "peer-revoke-can-be-retried", "request": ["seafile_delete_repo_tokens_by_peer_id", "$legacy_user", "$peer"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-sees-revoked-device", "request": ["seafile_list_repo_tokens_by_email", "$legacy_user"]},
+        {"name": "C-reads-Go-issued-token", "request": ["seafile_list_repo_tokens_by_email", "$owner"]}
+      ]
+    },
+    "c-sqlite-revocation-differences": {
+      "snapshot": "permissions",
+      "c_only": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "user": "reader@example.test",
+        "token": "1111111111111111111111111111111111111111"
+      },
+      "seed": [
+        {"sql": "INSERT INTO RepoUserToken (repo_id,email,token) VALUES (?, ?, ?)", "params": ["$repo", "$user", "$token"]},
+        {"sql": "INSERT INTO RepoTokenPeerInfo (token,peer_id) VALUES (?, ?)", "params": ["$token", "abcdefghijklmnopqrstuvwxyz0123456789abcd"]}
+      ],
+      "steps": [
+        {
+          "name": "C-single-revoke-rejects-sqlite-multi-table-delete",
+          "request": ["seafile_delete_repo_token", "$repo", "$token", "$user"],
+          "inspect": {
+            "token": {"sql": "SELECT count(*) FROM RepoUserToken WHERE repo_id = ? AND token = ?", "params": ["$repo", "$token"]},
+            "device": {"sql": "SELECT count(*) FROM RepoTokenPeerInfo WHERE token = ?", "params": ["$token"]}
+          }
+        },
+        {
+          "name": "C-account-revoke-rejects-sqlite-multi-table-delete",
+          "request": ["delete_repo_tokens_by_email", "$user"],
+          "inspect": {
+            "token": {"sql": "SELECT count(*) FROM RepoUserToken WHERE repo_id = ? AND token = ?", "params": ["$repo", "$token"]},
+            "device": {"sql": "SELECT count(*) FROM RepoTokenPeerInfo WHERE token = ?", "params": ["$token"]}
+          }
+        }
+      ]
+    }
+  }
+}
