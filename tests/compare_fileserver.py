@@ -167,7 +167,7 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
                 await_http(port, process)
             except (ValueError, OSError) as error:
                 raise ValueError(f"Go fileserver 启动失败：{error}\n{log.read_text()[-4000:]}") from error
-            yield
+            yield process
         finally:
             if process.poll() is None:
                 process.terminate()

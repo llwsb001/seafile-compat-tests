@@ -79,6 +79,26 @@ make test-fileserver-notification FIXTURES_DIR=fixtures/v7 \
   SEAFILE_NOTIFICATION_SERVER_BIN="$SEAFILE_NOTIFICATION_SERVER_BIN"
 ```
 
+## 真实 Seahub 与双客户端切换
+
+`make test-fileserver-seahub-clients` 创建临时 SQLite 实例和两套客户端目录。真实 Seahub 先连接锁定 C 核心并上传文件，随后连接 Go 核心及独立 fileserver。锁定客户端从 Seahub 获取各自的设备令牌和克隆信息，验证 WebSocket、双向增量、同名冲突、断线重连，以及通过 Seahub 撤销和重新签发一个设备的同步令牌。
+
+回放重启 Go，检查主分支和统计，再让 C 接管同一份 SQLite 与对象目录。C 验证此前所有文件、继续接收 Web 和桌面写入，并更新 `RepoSize` 和 `RepoFileCount`。每阶段输出一次约 12 MiB 传输的耗时、吞吐和 HTTP 进程 RSS。 [客户端与 Seahub 版本](../../versions.lock) · [回放记录](../../results/sqlite-v7-seahub-clients.md)
+
+在隔离的 Linux 环境运行。脚本使用回环端口 `6379`、`8000`、`8082`、`8083`，需要 Redis、时区数据、支持 WebSocket 的锁定 `seaf-daemon`、锁定 C 及 Go 核心、Go fileserver 和支持 SQLite 群组库的 Go notification-server。让 `PYTHONPATH` 包含锁定的 `pysearpc`，动态库搜索路径包含 C 和客户端依赖。Seahub 使用 Python 3.12.12 和本目录的依赖锁定文件，安装 LDAP、SASL、MySQL 客户端及 Cairo 对应的系统库。
+
+```sh
+uv pip sync --python "$SEAHUB_PYTHON" --target "$SEAHUB_DEPS" fixtures/v7/seahub-requirements.lock
+
+make test-fileserver-seahub-clients FIXTURES_DIR=fixtures/v7 \
+  SEAHUB_DIR="$SEAHUB_DIR" SEAHUB_PYTHON="$SEAHUB_PYTHON" SEAHUB_DEPS="$SEAHUB_DEPS" \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_CORE_BIN="$SEAFILE_TARGET_CORE_BIN" SEAFILE_TARGET_FILESERVER_BIN="$SEAFILE_TARGET_FILESERVER_BIN" \
+  SEAFILE_NOTIFICATION_SERVER_BIN="$SEAFILE_NOTIFICATION_SERVER_BIN" SEAFILE_SYNC_CLIENT_BIN="$SEAFILE_SYNC_CLIENT_BIN"
+```
+
+回放默认运行 Seahub 的 Django SQLite 迁移。`SEAHUB_SQLITE_TEMPLATE` 可指定已迁移的测试数据库，脚本将它备份到临时目录后使用。
+
 ## 路由与调用方
 
 下表按 C 和当前 Go 的实际注册入口归类。方法列给出对应调用方的主要请求方向。每项的状态码及响应由后续场景逐步冻结。 [C 同步入口](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/http-server.c#L3084) · [C 文件下载](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/access-file.c#L2405) · [C 文件上传](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/upload-file.c#L3024) · [Go 路由](https://github.com/llwsb001/seafile-server/blob/47c0a8c/fileserver/fileserver.go#L350)
