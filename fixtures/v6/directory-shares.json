@@ -42,16 +42,20 @@
         {"name": "group-share-permission", "request": ["check_permission", "$virtual", "$member"]},
         {"name": "share-does-not-grant-origin-access", "request": ["check_permission", "$origin", "$reader"]},
         {"name": "sibling-remains-private", "request": ["get_shared_repo_by_path", "$origin", "/sibling", "$reader", 0]},
-        {"name": "group-member-can-list-nested-directory", "request": ["list_dir_with_perm", "$virtual", "/nested", "0000000000000000000000000000000000000000", "$member", 0, -1]},
+        {"name": "create-nested-virtual-view", "request": ["create_virtual_repo", "$virtual", "/nested", "nested", "nested", "$owner", ""], "capture": "nested"},
+        {"name": "group-share-inherits-to-nested-view", "request": ["check_permission", "$nested", "$member"]},
         {"name": "user-change", "request": ["update_share_subdir_perm_for_user", "$origin", "/team", "$owner", "$reader", "rw"]},
-        {"name": "group-change", "request": ["update_share_subdir_perm_for_group", "$origin", "/team", "$owner", "$group", "r"]}
+        {"name": "group-change", "request": ["update_share_subdir_perm_for_group", "$origin", "/team", "$owner", "$group", "r"]},
+        {"name": "nested-inherits-updated-group-permission", "request": ["check_permission", "$nested", "$member"]}
       ],
       "after_restart": [
         {"name": "user-restart", "request": ["check_permission", "$virtual", "$reader"]},
         {"name": "group-restart", "request": ["check_permission", "$virtual", "$member"]},
+        {"name": "nested-inherits-group-permission-after-restart", "request": ["check_permission", "$nested", "$member"]},
         {"name": "user-revoke", "request": ["unshare_subdir_for_user", "$origin", "/team", "$owner", "$reader"]},
         {"name": "inherits-group-after-user-revoke", "request": ["check_permission", "$virtual", "$reader"]},
-        {"name": "group-revoke", "request": ["unshare_subdir_for_group", "$origin", "/team", "$owner", "$group"]}
+        {"name": "group-revoke", "request": ["unshare_subdir_for_group", "$origin", "/team", "$owner", "$group"]},
+        {"name": "nested-loses-group-permission-after-revocation", "request": ["check_permission", "$nested", "$member"]}
       ],
       "after_c_handoff": [
         {
@@ -62,7 +66,8 @@
             "group_shares": {"sql": "SELECT group_id, permission FROM RepoGroup WHERE repo_id = ?", "params": ["$virtual"]},
             "mapping": {"sql": "SELECT repo_id, origin_repo, path, base_commit FROM VirtualRepo WHERE origin_repo = ? ORDER BY path", "params": ["$origin"]}
           }
-        }
+        },
+        {"name": "C-sees-nested-revocation", "request": ["check_permission", "$nested", "$member"]}
       ]
     }
   }

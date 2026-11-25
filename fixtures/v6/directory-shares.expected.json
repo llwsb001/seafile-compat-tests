@@ -140,12 +140,21 @@
         }
       },
       {
-        "name": "group-member-can-list-nested-directory",
+        "name": "create-nested-virtual-view",
         "raw": {
-          "ret": null
+          "ret": "$nested"
         },
         "python": {
-          "ret": []
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "group-share-inherits-to-nested-view",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
         }
       },
       {
@@ -165,6 +174,15 @@
         "python": {
           "ret": 0
         }
+      },
+      {
+        "name": "nested-inherits-updated-group-permission",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
       }
     ],
     "after_restart": [
@@ -179,6 +197,15 @@
       },
       {
         "name": "group-restart",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "nested-inherits-group-permission-after-restart",
         "raw": {
           "ret": "r"
         },
@@ -212,6 +239,15 @@
         "python": {
           "ret": 0
         }
+      },
+      {
+        "name": "nested-loses-group-permission-after-revocation",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
       }
     ],
     "after_c_handoff": [
@@ -232,8 +268,23 @@
               "$origin",
               "/team",
               "$origin_head"
+            ],
+            [
+              "$nested",
+              "$origin",
+              "/team/nested",
+              "$origin_head"
             ]
           ]
+        }
+      },
+      {
+        "name": "C-sees-nested-revocation",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
         }
       }
     ]

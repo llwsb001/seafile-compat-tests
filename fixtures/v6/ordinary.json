@@ -21,7 +21,7 @@
             "info": {"sql": "SELECT name, version, is_encrypted, last_modifier, status, type FROM RepoInfo WHERE repo_id = ?", "params": ["$repo"]},
             "virtual": {"sql": "SELECT origin_repo, path FROM VirtualRepo WHERE repo_id = ?", "params": ["$repo"]}
           },
-          "commits": {"initial": {"repo": "$repo", "store": "$repo", "oid": "$head"}},
+          "commits": {"initial": {"repo": "$repo", "store": "$repo", "oid": "$head", "parents": []}},
           "time_fields": ["ctime"]
         },
         {"name": "creation-does-not-publish-update", "request": ["pop_event", "seaf_server.event"]}
@@ -36,7 +36,7 @@
           "name": "C-publishes-next-commit",
           "request": ["seafile_get_repo_owner", "$repo"],
           "inspect": {"head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$repo"], "capture": "new_head"}},
-          "commits": {"after_write": {"repo": "$repo", "store": "$repo", "oid": "$new_head"}},
+          "commits": {"after_write": {"repo": "$repo", "store": "$repo", "oid": "$new_head", "parents": ["$head"]}},
           "time_fields": ["ctime"]
         }
       ]
