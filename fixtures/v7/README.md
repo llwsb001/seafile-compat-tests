@@ -20,6 +20,21 @@ Linux 测试容器的 C ZIP 可用原始 UTF-8 字节记录名称。回放在 ZI
 
 ## 运行
 
+### CI 容器回放
+
+有 Docker 的环境可在兼容仓库根目录执行 `make test-fileserver-ci`，用锁定 Go 候选对拍当前目录的所有 v7 场景。GitHub Actions 还单独检出锁定的 v7 场景提交，在该副本上跑全量 C/C 与 C/Go。当前提交自带的场景另跑 C/C，便于在各功能 PR 合并期间继续校验基线。
+
+```sh
+SQLITE_CI_COMPAT_DIR="$SCENARIO_CHECKOUT" SQLITE_CI_GO_REVISION="$CANDIDATE_COMMIT" \
+  SQLITE_CI_GO_SUITE=all make test-fileserver-ci
+```
+
+默认服务端和场景候选、C 源码及 C 库的完整 Git 提交记录在 `ci/sqlite-fileserver.lock`。PR 和 main 推送使用本次检出的样本运行 C/C、C/Go。复现定时任务时，在单独的 worktree 检出 `SQLITE_DEFAULT_COMPAT_REVISION` 并设为 `SQLITE_CI_COMPAT_DIR`。手动运行 Actions 可覆盖两个候选提交和 Go 场景组。
+
+Dockerfile 固定 Linux amd64 使用的 Ubuntu 软件包快照和 Ubuntu、Go、uv 镜像摘要。Go 编译按候选自带的模块锁校验依赖。构建需要访问镜像、依赖和服务端公开源码。回放阶段只使用容器内的 loopback 和 Unix socket。 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/)
+
+### 已构建的二进制
+
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
 
 ```sh

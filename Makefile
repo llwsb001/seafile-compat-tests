@@ -80,6 +80,11 @@ SEAFILE_TARGET_FILESERVER_BIN ?=
 test-fileserver:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_fileserver.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
 
+.PHONY: test-fileserver-ci
+
+test-fileserver-ci:
+	bash ci/test-sqlite-fileserver.sh
+
 .PHONY: test-fileserver-sync-client
 SEAFILE_SYNC_CLIENT_BIN ?=
 
