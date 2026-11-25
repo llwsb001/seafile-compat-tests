@@ -23,9 +23,10 @@ def normalize(value, aliases, time_fields, earliest, latest):
         result = {}
         for key, item in value.items():
             if key in time_fields:
-                if type(item) is not int or not earliest <= item <= latest:
-                    raise ValueError(f"{key} 不是回放期间生成的 Unix 秒")
-                result[key] = "<unix-seconds>"
+                unit, marker = time_fields[key]
+                if type(item) is not int or not earliest <= item // unit <= latest:
+                    raise ValueError(f"{key} 不在回放时间范围内")
+                result[key] = marker
             elif key.replace("_", "-") in SENSITIVE_FIELDS and isinstance(item, str) and item not in aliases:
                 result[key] = {"length": len(item)}
             else:
@@ -73,7 +74,10 @@ def replay(client, root, steps, symbols, aliases, earliest):
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
             observed["sqlite"] = inspect_database(root, queries)
-        yield normalize(observed, aliases, step.get("time_fields", []), earliest, int(time.time()))
+        time_fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
+        time_fields.update({name: (1_000_000, "<unix-microseconds>")
+                            for name in step.get("microsecond_fields", [])})
+        yield normalize(observed, aliases, time_fields, earliest, int(time.time()))
 
 
 def observe(binary, c_binary, root, profile, *, go):
