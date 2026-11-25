@@ -3,6 +3,8 @@
 IMPL ?= c-baseline
 FIXTURES_DIR ?= fixtures/v1
 SEAFILE_SERVER_DIR ?= ../seafile-server
+C_RPC_SOCKET ?=
+GO_RPC_SOCKET ?=
 
 pin:
 	scripts/pin_sources.sh versions.lock
@@ -34,5 +36,4 @@ test-data:
 endif
 
 test-api:
-	@echo 'API 对拍待接入真实服务' >&2
-	@exit 2
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_read_rpc.py "$(FIXTURES_DIR)" "$(C_RPC_SOCKET)" "$(GO_RPC_SOCKET)"
