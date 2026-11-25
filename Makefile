@@ -79,3 +79,9 @@ SEAFILE_TARGET_FILESERVER_BIN ?=
 
 test-fileserver:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_fileserver.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
+
+.PHONY: test-fileserver-objects
+SEAFILE_TARGET_OBJECT_TEST_BIN ?=
+
+test-fileserver-objects:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_objects.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_OBJECT_TEST_BIN)"

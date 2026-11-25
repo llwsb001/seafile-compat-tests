@@ -27,6 +27,19 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
   --record /tmp/seafile-v7-baseline.expected.json
 ```
 
+## 文件对象接管
+
+`make test-fileserver-objects` 在临时目录生成普通库和加密库，使用锁定的 C 基线加载 Go 写出的提交链和目录。C 通过 HTTP 返回两个文件块、普通文件和空文件，回放校验块 ID 并用 OpenSSL 解密合成数据里的加密块。Go 对象测试也会分别复算文件和目录的 ID。
+
+在运行锁定 C 二进制的 Linux 环境准备 OpenSSL，并将 `SEAFILE_TARGET_OBJECT_TEST_BIN` 设为绝对路径。用包含 `TestSQLiteWriteFileObjects` 的服务端代码构建样本生成器。
+
+```sh
+go -C "$SEAFILE_SERVER_DIR/fileserver" test -c -o "$SEAFILE_TARGET_OBJECT_TEST_BIN" .
+make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_OBJECT_TEST_BIN="$SEAFILE_TARGET_OBJECT_TEST_BIN"
+```
+
 ## 场景格式
 
 每个 `<场景组>.json` 定义 `profiles`，各 profile 选择 v2 `snapshot` 并提供 `steps`。可选的 `c_setup`、`after_restart`、`after_c_handoff` 分别在 C 准备阶段、待测实现重启后、同数据的 C 接管阶段运行。所有阶段共用当前副本和捕获的符号。可通过 `management` 和 `share_writes` 为 Go 核心打开对应 RPC。
