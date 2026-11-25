@@ -12,6 +12,10 @@ Web 令牌场景验证用途、过期及重启。八个客户端同时请求单�
 
 下载场景冻结八步响应头差异。Go 的链接令牌 Range 返回 `attachment`，304 省略 `Content-Length`。块响应使用统一编码的附件名、`application/octet-stream` 和 `nosniff`。路径接口的纯文本错误带 UTF-8 字符集和 `nosniff`。这些步骤的状态及内容摘要按相同预期校验。
 
+`zip` 场景通过现有 Python Searpc 请求签发 ZIP 令牌、轮询进度并取消，再通过真实 HTTP 下载 `/zip/<token>` 或请求 `/f/<token>/`。共 88 步，覆盖目录、多选重名、空目录、UTF-8 和 Windows GBK 文件名、加密库、大小限制、取消、短期令牌、无权限及过期分享链接。逐项校验归档路径和文件摘要，并核对 HTTP 长度等于实际 ZIP 长度。`/f` 使用相同的本地 Seahub 模拟服务核对内网 JWT 和 Cookie。
+
+Linux 测试容器的 C ZIP 可用原始 UTF-8 字节记录名称。回放在 ZIP 未设置 UTF-8 标志时按场景指定的编码读取。分享链接的 304 仍按 Go 省略 `Content-Length` 的已有预期验证。 [锁定 Seahub 的 ZIP 准备](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/api2/endpoints/zip_task.py) · [进度及取消调用](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/frontend/src/components/dialog/zip-download-dialog.js)
+
 ## 运行
 
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
@@ -48,6 +52,8 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
 `inputs` 在各数据副本生成由 UTF-8 文本及重复次数组成的合成文件，并把文件路径存为同名符号，可用于 `c_setup` 的 RPC 参数。`seahub` 声明内部鉴权请求和对应响应，未匹配的有效内部请求返回 403。`response_http_dates` 将选定响应头中的有效 UTC 时间校验后替换为固定标记。
 
 `capture` 可给 RPC 的 `ret` 或单个 HTTP JSON 响应字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
+
+`rpc` 参数中的 `{"json": ...}` 在替换符号后编码为 Searpc 字符串。`zip_progress` 通过 Python 客户端读取进度，`readiness: "ready"` 可轮询至就绪或失败。`response: "zip"` 验证 ZIP 目录和文件内容，可用 `zip_encoding` 指定无 UTF-8 标志的文件名编码。
 
 ## 路由与调用方
 

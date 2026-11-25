@@ -5,10 +5,11 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager, nullcontext
-from datetime import timedelta
+from datetime import date, timedelta
 from email.utils import parsedate_to_datetime
 from hashlib import sha256 as digest
 from http.client import HTTPConnection, HTTPException
+from io import BytesIO
 import json
 from pathlib import Path
 import socket
@@ -18,6 +19,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier, BrokenBarrierError
 import time
 from urllib.parse import quote, urlencode
+from zipfile import BadZipFile, ZipFile
 
 from compare_permissions import call_raw, load_scenarios, prepare, read_json, sha256
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
@@ -89,9 +91,21 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
                     if dt.utcoffset() != timedelta(0) or abs(time.time() - dt.timestamp()) > timeout + 1:
                         raise ValueError(f"{name} 不在回放时间范围内")
                 selected[name.lower()] = ["<http-date>"] * len(values)
+            if request.get("response_date_filename"):
+                today = date.today().isoformat()
+                names = selected["content-disposition"]
+                if len(names) != 1 or f"documents-export-{today}.zip" not in names[0]:
+                    raise ValueError("多文件 ZIP 下载名称的日期与回放日期不符")
+                selected["content-disposition"] = [names[0].replace(today, "<date>")]
             mode = request.get("response", "bytes")
             if mode == "json":
                 observed = json.loads(response.read())
+            elif mode == "zip":
+                data = response.read()
+                if selected.get("content-length") != [str(len(data))]:
+                    raise ValueError("ZIP 的 Content-Length 与实际响应大小不同")
+                selected["content-length"] = ["<archive-size>"]
+                observed = describe_zip(data, request.get("zip_encoding"))
             elif mode == "bytes":
                 checksum = digest()
                 size = 0
@@ -102,6 +116,34 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
             else:
                 raise ValueError(f"未知 HTTP 响应记录方式 {mode}")
             return {"http": {"status": response.status, "headers": selected, "body": observed}}
+
+
+def describe_zip(data, legacy_encoding):
+    entries = []
+    with ZipFile(BytesIO(data)) as archive:
+        for entry in archive.infolist():
+            name = entry.filename
+            if legacy_encoding and not entry.flag_bits & 0x800:
+                name = name.encode("cp437").decode(legacy_encoding)
+            if entry.is_dir():
+                entries.append({"directory": name})
+            else:
+                with archive.open(entry) as content:
+                    entries.append({"file": name, "size": entry.file_size, "sha256": digest(content.read()).hexdigest()})
+    return sorted(entries, key=lambda entry: entry.get("file", entry.get("directory")))
+
+
+def zip_progress(client, token, readiness):
+    deadline = time.monotonic() + START_TIMEOUT
+    while time.monotonic() < deadline:
+        raw = client.query_zip_progress(token)
+        progress = json.loads(raw) if raw is not None else None
+        if readiness == "once" or progress is None or progress["failed"] or progress["canceled"]:
+            return progress
+        if progress["zipped"] == progress["total"]:
+            return progress
+        time.sleep(0.03)
+    raise ValueError("ZIP 准备超时")
 
 
 def await_http(port: int, process=None) -> None:
@@ -151,8 +193,8 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
     for step in steps:
         if seconds := step.get("wait_seconds"):
             time.sleep(seconds)
-        if ("http" in step) == ("rpc" in step):
-            raise ValueError(f"{step['name']} 需要声明一个 http 或 rpc 请求")
+        if sum(key in step for key in ("http", "rpc", "zip_progress")) != 1:
+            raise ValueError(f"{step['name']} 需要声明一个 http、rpc 或 zip_progress 请求")
         if "http" in step:
             request = substitute(step["http"], symbols)
             concurrency = step.get("concurrency", 1)
@@ -177,8 +219,14 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                     responses = pool.map(send, range(concurrency))
                     result = {"http": sorted(responses, key=lambda response: json.dumps(response, sort_keys=True))}
                 capture_source = None
+        elif "rpc" in step:
+            request = substitute(step["rpc"], symbols)
+            args = [json.dumps(item["json"], ensure_ascii=False) if isinstance(item, dict) else item for item in request]
+            result = {"rpc": call_raw(client, args)}
+            capture_source = result["rpc"]
         else:
-            result = {"rpc": call_raw(client, substitute(step["rpc"], symbols))}
+            spec = substitute(step["zip_progress"], symbols)
+            result = {"rpc": {"ret": zip_progress(client, spec["token"], spec.get("readiness", "once"))}}
             capture_source = result["rpc"]
         if alias := step.get("capture"):
             key = step.get("capture_key", "ret")
@@ -333,7 +381,7 @@ def main() -> int:
                     json.dump(recorded, output, ensure_ascii=False, indent=2)
                     output.write("\n")
         return 0
-    except (KeyError, ValueError, OSError, sqlite3.Error, HTTPException) as error:
+    except (KeyError, ValueError, OSError, sqlite3.Error, HTTPException, BadZipFile) as error:
         parser.exit(1, f"v7 对拍失败：{error}\n")
 
 

@@ -35,8 +35,11 @@ def serve_check_access(routes, secret):
     rules = []
     for route in routes:
         request = route["request"].copy()
-        repo = request.pop("repo")
-        request["path"] = f"/api/v2.1/internal/repos/{repo}/check-access/"
+        if "repo" in request:
+            repo = request.pop("repo")
+            request["path"] = f"/api/v2.1/internal/repos/{repo}/check-access/"
+        else:
+            request["path"] = "/api/v2.1/internal/check-share-link-access/?type=file"
         rules.append((request, route["status"], route["response"]))
 
     class Handler(BaseHTTPRequestHandler):
@@ -44,11 +47,12 @@ def serve_check_access(routes, secret):
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             request = {
                 "path": self.path,
-                "file": data["path"],
-                "op": data["op"],
                 "token": data.get("token"),
                 "cookie": self.headers.get("Cookie"),
             }
+            if "path" in data:
+                request["file"] = data["path"]
+                request["op"] = data["op"]
             if not internal_token(self.headers.get("Authorization", ""), secret):
                 status, response = 401, {"error_msg": "Invalid internal authorization"}
             else:
