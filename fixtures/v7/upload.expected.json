@@ -1,0 +1,289 @@
+{
+  "multipart-upload-and-update": {
+    "c_setup": [
+      {
+        "name": "c-creates-library",
+        "rpc": {
+          "ret": "$repo"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "issue-sync-token",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "issue-upload-token",
+        "rpc": {
+          "ret": "$upload"
+        }
+      },
+      {
+        "name": "head-before-interrupted-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$initial_head"
+          }
+        }
+      },
+      {
+        "name": "interrupt-first-upload-mid-body",
+        "http": {
+          "body": {
+            "client": "interrupted"
+          }
+        }
+      },
+      {
+        "name": "head-after-interrupted-upload",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$initial_head"
+          }
+        }
+      },
+      {
+        "name": "upload-first-file",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "memo.txt",
+              "id": "b8d321da1681d3c0d9eec2399b9cb90faea0cd8a",
+              "size": 14
+            }
+          ]
+        }
+      },
+      {
+        "name": "duplicate-file-is-renamed",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "memo (1).txt",
+              "id": "63c996ab2d8865695e68823b3074fbe106684fc2",
+              "size": 15
+            }
+          ]
+        }
+      },
+      {
+        "name": "upload-empty-and-unicode-in-one-ajax-call",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "中文.txt",
+              "id": "a7a0f88bd4ea07ea79cde1c98d880db56910be5a",
+              "size": 10
+            },
+            {
+              "name": "empty.txt",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "issue-update-token",
+        "rpc": {
+          "ret": "$update"
+        }
+      },
+      {
+        "name": "update-existing-file",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 40,
+            "sha256": "26914f2b5e0a0df428fdf802e384e51d2046dbfdee9a8fc361b03de29535e8eb"
+          }
+        }
+      },
+      {
+        "name": "ajax-updates-existing-empty-file",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "empty.txt",
+              "id": "ad7ab336119c34452f18d4e18a4c01386661e176",
+              "size": 18
+            }
+          ]
+        }
+      },
+      {
+        "name": "read-updated-file-id",
+        "rpc": {
+          "ret": "$memo_file"
+        }
+      },
+      {
+        "name": "read-renamed-file-id",
+        "rpc": {
+          "ret": "63c996ab2d8865695e68823b3074fbe106684fc2"
+        }
+      },
+      {
+        "name": "read-unicode-file-id",
+        "rpc": {
+          "ret": "a7a0f88bd4ea07ea79cde1c98d880db56910be5a"
+        }
+      },
+      {
+        "name": "capture-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$head"
+          }
+        },
+        "sqlite": {
+          "branch": [
+            [
+              "$head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "file-mtimes-after-upload-and-update",
+        "rpc": {
+          "ret": [
+            {
+              "obj-id": "a7a0f88bd4ea07ea79cde1c98d880db56910be5a",
+              "obj-name": "中文.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1695809904,
+              "size": 10,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "$memo_file",
+              "obj-name": "memo.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1695809908,
+              "size": 17,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "63c996ab2d8865695e68823b3074fbe106684fc2",
+              "obj-name": "memo (1).txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1695809907,
+              "size": 15,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "ad7ab336119c34452f18d4e18a4c01386661e176",
+              "obj-name": "empty.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1695809906,
+              "size": 18,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-reads-updated-empty-file",
+        "rpc": {
+          "ret": "ad7ab336119c34452f18d4e18a4c01386661e176"
+        }
+      },
+      {
+        "name": "issue-download-token",
+        "rpc": {
+          "ret": "$download"
+        }
+      },
+      {
+        "name": "download-modified-content",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 17,
+            "sha256": "5bc6f1103e6570d15cca31ba3d85f629334b3eb7c61f864977315ac79af4b606"
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-go-written-file-id",
+        "rpc": {
+          "ret": "a7a0f88bd4ea07ea79cde1c98d880db56910be5a"
+        }
+      },
+      {
+        "name": "issue-update-token-in-c",
+        "rpc": {
+          "ret": "$c_update"
+        }
+      },
+      {
+        "name": "c-updates-same-file",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 40,
+            "sha256": "aca93f3459ad05ad7b40f5728e9b75cae2ac0aa2c8cf66765dc6162fdf782a2f"
+          }
+        }
+      },
+      {
+        "name": "read-c-update",
+        "rpc": {
+          "ret": "2a2ff05ba9785a72db6b01ba7e0391e6824477e0"
+        }
+      }
+    ]
+  }
+}
