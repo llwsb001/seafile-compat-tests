@@ -1,0 +1,525 @@
+{
+  "sqlite-config": {
+    "steps": [
+      {
+        "name": "string-from-file",
+        "raw": {
+          "ret": "\"文件\t设置\" # literal"
+        },
+        "python": {
+          "ret": "\"文件\t设置\" # literal"
+        }
+      },
+      {
+        "name": "escaped-file-string",
+        "raw": {
+          "ret": "leading\nnext\r\t\\tail"
+        },
+        "python": {
+          "ret": "leading\nnext\r\t\\tail"
+        }
+      },
+      {
+        "name": "file-int-with-suffix",
+        "raw": {
+          "ret": 12
+        },
+        "python": {
+          "ret": 12
+        }
+      },
+      {
+        "name": "file-int-out-of-range",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "file-int64-exact",
+        "raw": {
+          "ret": -9007199254740999
+        },
+        "python": {
+          "ret": -9007199254740999
+        }
+      },
+      {
+        "name": "file-int64-trailing-space",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "file-int64-saturates",
+        "raw": {
+          "ret": 9223372036854775807
+        },
+        "python": {
+          "ret": 9223372036854775807
+        }
+      },
+      {
+        "name": "file-one-is-true",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "file-boolean-is-case-sensitive",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "blank-file-string",
+        "raw": {
+          "ret": ""
+        },
+        "python": {
+          "ret": ""
+        }
+      },
+      {
+        "name": "blank-file-int",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "missing-string",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "missing-int",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "missing-int64",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "missing-boolean",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "null-group",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "null-key",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "null-set-string",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "history-from-file",
+        "raw": {
+          "ret": 12
+        },
+        "python": {
+          "ret": 12
+        }
+      },
+      {
+        "name": "write-history-override",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "history": [
+            [
+              "23",
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "history-from-database",
+        "raw": {
+          "ret": 23
+        },
+        "python": {
+          "ret": 23
+        }
+      },
+      {
+        "name": "write-negative-history",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "negative-history-means-keep-all",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "restore-history-override",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-string-override",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "string": [
+            [
+              " \tSQLite 配置\n ",
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "database-string-trims",
+        "raw": {
+          "ret": "SQLite 配置"
+        },
+        "python": {
+          "ret": "SQLite 配置"
+        }
+      },
+      {
+        "name": "write-blank-override",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "blank-database-int",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "blank-database-int64",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "empty-override-does-not-fall-back",
+        "raw": {
+          "ret": ""
+        },
+        "python": {
+          "ret": ""
+        }
+      },
+      {
+        "name": "write-database-int-with-suffix",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "invalid-database-int-does-not-fall-back",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "update-int64",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-int64-exact",
+        "raw": {
+          "ret": 9007199254740999
+        },
+        "python": {
+          "ret": 9007199254740999
+        }
+      },
+      {
+        "name": "database-int-wraps",
+        "raw": {
+          "ret": 7
+        },
+        "python": {
+          "ret": 7
+        }
+      },
+      {
+        "name": "write-negative-int64-boundary",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-negative-int64-boundary",
+        "raw": {
+          "ret": -9223372036854775808
+        },
+        "python": {
+          "ret": -9223372036854775808
+        }
+      },
+      {
+        "name": "write-database-out-of-range",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-int64-saturates",
+        "raw": {
+          "ret": -9223372036854775808
+        },
+        "python": {
+          "ret": -9223372036854775808
+        }
+      },
+      {
+        "name": "write-database-one",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-one-is-false",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-boolean-nonzero",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-true",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "write-false",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-false-text",
+        "raw": {
+          "ret": "false"
+        },
+        "python": {
+          "ret": "false"
+        }
+      },
+      {
+        "name": "long-string-stores-first-255-bytes",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "truncation": [
+            [
+              255,
+              "78E7"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "truncated-utf8-response",
+        "raw": {},
+        "python": null
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "string-after-restart",
+        "raw": {
+          "ret": "SQLite 配置"
+        },
+        "python": {
+          "ret": "SQLite 配置"
+        }
+      },
+      {
+        "name": "history-after-restart",
+        "raw": {
+          "ret": 23
+        },
+        "python": {
+          "ret": 23
+        }
+      },
+      {
+        "name": "boolean-after-restart",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "int64-after-restart",
+        "raw": {
+          "ret": 9007199254740999
+        },
+        "python": {
+          "ret": 9007199254740999
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-string",
+        "raw": {
+          "ret": "SQLite 配置"
+        },
+        "python": {
+          "ret": "SQLite 配置"
+        }
+      },
+      {
+        "name": "C-reads-history-override",
+        "raw": {
+          "ret": 23
+        },
+        "python": {
+          "ret": 23
+        }
+      },
+      {
+        "name": "C-reads-boolean",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "C-reads-int64",
+        "raw": {
+          "ret": 9007199254740999
+        },
+        "python": {
+          "ret": 9007199254740999
+        }
+      }
+    ]
+  }
+}
