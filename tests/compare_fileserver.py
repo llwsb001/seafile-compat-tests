@@ -224,18 +224,28 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             request = substitute(step["rpc"], symbols)
             result = {"rpc": call_raw(client, request)}
             if "await_ret" in step:
+                expected = substitute(step["await_ret"], symbols)
                 deadline = time.monotonic() + 3
-                while (result["rpc"].get("ret") != step["await_ret"]
+                while (result["rpc"].get("ret") != expected
                        and time.monotonic() < deadline):
                     time.sleep(0.05)
                     result = {"rpc": call_raw(client, request)}
+                check(step["name"], expected, result["rpc"].get("ret"))
             capture_source = result["rpc"]
         if alias := step.get("capture"):
             key = step.get("capture_key", "ret")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
         if queries := step.get("inspect"):
-            result["sqlite"] = inspect_database(root, substitute(queries, symbols))
+            queries = substitute(queries, symbols)
+            result["sqlite"] = inspect_database(root, queries)
+            if "await_sqlite" in step:
+                expected = substitute(step["await_sqlite"], symbols)
+                deadline = time.monotonic() + 5
+                while result["sqlite"] != expected and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    result["sqlite"] = inspect_database(root, queries)
+                check(step["name"], expected, result["sqlite"])
         fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
         observed.append(normalize({"name": step["name"], **result}, aliases, fields, started, int(time.time())))
     return observed

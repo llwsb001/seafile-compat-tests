@@ -1,0 +1,400 @@
+{
+  "nested-virtual-writes": {
+    "c_setup": [
+      {
+        "name": "c-creates-origin",
+        "rpc": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "c-creates-nested-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-creates-neighbor",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "upload-token-seed_upload",
+        "rpc": {
+          "ret": "$seed_upload"
+        }
+      },
+      {
+        "name": "c-seeds-nonempty-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "seed.txt",
+              "id": "2947cb2d1c0af2bf5b1908bf8c6ea3ddcb7354ec",
+              "size": 4
+            }
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "create-virtual-from-origin",
+        "rpc": {
+          "ret": "$team"
+        }
+      },
+      {
+        "name": "initial-team-count-and-size",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              4,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "create-virtual-from-virtual",
+        "rpc": {
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "initial-nested-count-and-size",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              4,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "virtual-permission-inherits-origin-owner",
+        "rpc": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "upload-token-nested_upload",
+        "rpc": {
+          "ret": "$nested_upload"
+        }
+      },
+      {
+        "name": "nested-virtual-writes-file",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "nested.txt",
+              "id": "e492879c46f652cbb9e325f39073a76e896c64ee",
+              "size": 12
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested-has-file",
+        "rpc": {
+          "ret": "$new_file"
+        }
+      },
+      {
+        "name": "origin-observes-virtual-write",
+        "rpc": {
+          "ret": "$new_file"
+        }
+      },
+      {
+        "name": "parent-virtual-observes-nested-write",
+        "rpc": {
+          "ret": "$new_file"
+        }
+      },
+      {
+        "name": "neighbor-is-isolated",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "nested-count-after-write",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              16,
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "name": "team-count-after-write",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              16,
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "name": "nested-mapping-is-current",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "/team/nested",
+              1
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "upload-token-origin_upload",
+        "rpc": {
+          "ret": "$origin_upload"
+        }
+      },
+      {
+        "name": "origin-writes-into-virtual-path",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "origin.txt",
+              "id": "6c7702e548849fb95a2c6d3bb3207d36bf546708",
+              "size": 12
+            }
+          ]
+        }
+      },
+      {
+        "name": "origin-file-is-addressable",
+        "rpc": {
+          "ret": "$origin_file"
+        }
+      },
+      {
+        "name": "nested-observes-origin-write",
+        "rpc": {
+          "ret": "$origin_file"
+        }
+      },
+      {
+        "name": "team-observes-origin-write",
+        "rpc": {
+          "ret": "$origin_file"
+        }
+      },
+      {
+        "name": "team-mapping-is-current",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "/team",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "nested-mapping-advances-with-origin",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "/team/nested",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "nested-count-after-origin-write",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              28,
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "name": "team-count-after-origin-write",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              28,
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "name": "restart-reads-nested-file",
+        "rpc": {
+          "ret": "$new_file"
+        }
+      },
+      {
+        "name": "restart-reads-current-team-size",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              28,
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "name": "upload-token-neighbor_upload",
+        "rpc": {
+          "ret": "$neighbor_upload"
+        }
+      },
+      {
+        "name": "origin-writes-to-neighbor",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "outside.txt",
+              "id": "348fdc9b96ccdede177da72f95c6bfec69d100a6",
+              "size": 7
+            }
+          ]
+        }
+      },
+      {
+        "name": "source-has-neighbor-file",
+        "rpc": {
+          "ret": "348fdc9b96ccdede177da72f95c6bfec69d100a6"
+        }
+      },
+      {
+        "name": "virtual-cannot-see-neighbor-file",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "origin-count-after-both-writes",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              35,
+              4
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-origin",
+        "rpc": {
+          "ret": "$new_file"
+        }
+      },
+      {
+        "name": "c-reads-virtual-file",
+        "rpc": {
+          "ret": "$origin_file"
+        }
+      },
+      {
+        "name": "upload-token-c_upload",
+        "rpc": {
+          "ret": "$c_upload"
+        }
+      },
+      {
+        "name": "c-writes-after-handoff",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "name": "takeover.txt",
+              "id": "610cb5adae0dd01db0245bc03038d98585338ad8",
+              "size": 10
+            }
+          ]
+        }
+      },
+      {
+        "name": "c-has-file-after-handoff",
+        "rpc": {
+          "ret": "$takeover_file"
+        }
+      },
+      {
+        "name": "c-propagates-after-handoff",
+        "rpc": {
+          "ret": "$takeover_file"
+        }
+      },
+      {
+        "name": "c-stats-after-handoff",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "stats": [
+            [
+              38,
+              4
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
