@@ -14,7 +14,18 @@ fixtures/v1/
   storage.tar            seafile-data/storage 原样打包（约 41MB，不进 git，见下）
 ```
 
-从冻结的 v1 存档取 `storage.tar`，放到本目录后用 `make verify-fixtures` 校验 `storage.tar.sha256`。用 `make fixtures` 生成的工作样本应归入新的版本。
+## 取得冻结归档
+
+原始生成环境的默认归档路径是 `~/seafile-fixtures/v1/storage.tar`。在持有该归档的机器上，从兼容仓库根目录执行：
+
+```bash
+cp ~/seafile-fixtures/v1/storage.tar fixtures/v1/storage.tar
+make verify-fixtures
+```
+
+在其他机器或 CI 上，先从原始生成环境或其备份复制同一文件，再放入 `fixtures/v1`。若样本已在独立目录备齐，使用 `make verify-fixtures FIXTURES_DIR=/path/to/fixtures/v1`。校验会核对归档和 `db/seafile.db` 的 SHA-256。
+
+生成新样本时用 `FIXTURE_OUT` 指向新的工作目录，保留原始 v1 归档。
 
 ## 造了什么
 

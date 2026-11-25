@@ -87,6 +87,13 @@ def extract_storage(fixtures_dir: Path, destination: str) -> None:
             tar.extractall(destination, filter="data")
 
 
+def verify_database(path: Path, expected_hash: str) -> None:
+    with path.open("rb") as database:
+        actual_hash = hashlib.file_digest(database, "sha256").hexdigest()
+    if actual_hash != expected_hash:
+        raise ValueError(f"seafile.db SHA-256 不符，预期 {expected_hash}，实际 {actual_hash}")
+
+
 def main(fixtures_dir: Path) -> int:
     manifest = json.loads((fixtures_dir / "manifest.json").read_text(encoding="utf-8"))
     with (fixtures_dir / "expected" / "objects.jsonl").open(encoding="utf-8") as inventory:
@@ -138,7 +145,9 @@ def main(fixtures_dir: Path) -> int:
         if bad:
             return 1
 
-        db_uri = (fixtures_dir / "db" / "seafile.db").resolve().as_uri()
+        db_path = fixtures_dir / "db" / "seafile.db"
+        verify_database(db_path, manifest["seafile_db_sha256"])
+        db_uri = db_path.resolve().as_uri()
         with closing(sqlite3.connect(f"{db_uri}?mode=ro", uri=True)) as db:
             repo = db.execute(
                 "SELECT i.repo_id, i.name, b.commit_id FROM RepoInfo i "
