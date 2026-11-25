@@ -2,6 +2,7 @@
 
 IMPL ?= c-baseline
 FIXTURES_DIR ?= fixtures/v1
+SEAFILE_SERVER_DIR ?= ../seafile-server
 
 pin:
 	scripts/pin_sources.sh versions.lock
@@ -23,9 +24,12 @@ verify-fixtures:
 
 ifeq ($(IMPL),c-baseline)
 test-data: verify-fixtures
+else ifeq ($(IMPL),go)
+test-data:
+	uv run --script tests/verify_go_read_path.py "$(FIXTURES_DIR)" "$(SEAFILE_SERVER_DIR)"
 else
 test-data:
-	@echo '当前 test-data 支持 IMPL=c-baseline' >&2
+	@echo 'test-data 支持 IMPL=c-baseline 或 IMPL=go' >&2
 	@exit 2
 endif
 
