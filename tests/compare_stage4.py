@@ -2,7 +2,7 @@
 """Replay isolated SQLite stage-4 RPC cases on C and Go."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, ExitStack
 import json
 from pathlib import Path
 import socket
@@ -49,6 +49,18 @@ def inspect_database(root, queries):
     return results
 
 
+def seed_databases(root, statements):
+    with ExitStack() as transactions:
+        connections = {}
+        for statement in statements:
+            database = root / DATABASES[statement.get("database", "seafile.db")]
+            if database not in connections:
+                connection = transactions.enter_context(closing(sqlite3.connect(database.as_uri() + "?mode=rw", uri=True)))
+                transactions.enter_context(connection)
+                connections[database] = connection
+            connections[database].execute(statement["sql"], statement.get("params", []))
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
@@ -85,6 +97,7 @@ def observe(binary, c_binary, root, profile, *, go):
         with (root / "seafile.conf").open("a", encoding="utf-8") as settings:
             settings.write("\n" + config + "\n")
     symbols = profile.get("symbols", {}).copy()
+    seed_databases(root, substitute(profile.get("seed", []), symbols))
     aliases = {}
     earliest = int(time.time())
     output = {}
