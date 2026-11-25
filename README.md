@@ -33,7 +33,7 @@ source scripts/env.sh     # 装载 PATH / LD_LIBRARY_PATH / PYTHONPATH
 
 ## 样本验收
 
-把冻结的 `storage.tar` 放入 `fixtures/v1`。归档摘要随样本目录提交，缺少归档、摘要不匹配或对象数量不符时，验收返回失败。CI 可以用 `FIXTURES_DIR` 指向准备好的完整样本目录。
+按 [v1 样本说明](fixtures/v1/README.md#取得冻结归档) 放入冻结的 `storage.tar`。归档和主 SQLite 数据库都校验固定的 SHA-256。CI 可以用 `FIXTURES_DIR` 指向准备好的完整样本目录。
 
 ```bash
 make test-data IMPL=c-baseline   # 用 Python 校验 C 生成的样本
@@ -41,7 +41,7 @@ make test-data IMPL=go SEAFILE_SERVER_DIR=../seafile-server
 uv run python -m unittest discover -s tests
 ```
 
-`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口校验归档后解到临时目录，生产 Go 包从样本 SQLite 读取实际 head 并验证目录、文件、历史提交和块。
+`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口核对 SQLite 主库和归档的 SHA-256，再把归档解到临时目录。生产 Go 包从 SQLite 读取实际 head 并验证目录、文件、历史提交和块。
 
 ## RPC 对拍
 

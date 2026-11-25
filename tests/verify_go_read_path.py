@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from verify_fixtures import extract_storage
+from verify_fixtures import extract_storage, verify_database
 
 
 def main() -> int:
@@ -18,6 +18,8 @@ def main() -> int:
     parser.add_argument("server", type=Path)
     args = parser.parse_args()
     fixtures = args.fixtures.resolve()
+    manifest = json.loads((fixtures / "manifest.json").read_text(encoding="utf-8"))
+    verify_database(fixtures / "db" / "seafile.db", manifest["seafile_db_sha256"])
     with tempfile.TemporaryDirectory(prefix="seafile-go-fixtures-") as data:
         extract_storage(fixtures, data)
         result = subprocess.run(
