@@ -26,7 +26,10 @@ on:
         description: 完整 Go 服务端候选提交，留空时使用锁定值
         type: string
       go_suite:
-        description: Go 回归场景组，留空时使用锁定值
+        description: Go 回归场景组，留空时运行 all
+        type: string
+      compat_revision:
+        description: 完整 v7 场景提交，留空时使用锁定值
         type: string
 
 permissions:
@@ -40,8 +43,27 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - name: Select the v7 scenario snapshot
+        id: scenarios
+        env:
+          REQUESTED_COMPAT_REVISION: ${{ inputs.compat_revision }}
+        run: |
+          set -euo pipefail
+          source ci/sqlite-fileserver.lock
+          revision="${REQUESTED_COMPAT_REVISION:-$SQLITE_DEFAULT_COMPAT_REVISION}"
+          if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+            printf '需要完整场景 Git commit SHA-1，收到 %s\n' "$revision" >&2
+            exit 2
+          fi
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ steps.scenarios.outputs.revision }}
+          path: .sqlite-ci-fixtures
+          persist-credentials: false
       - name: Build and compare real SQLite fileservers
         env:
           SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
           SQLITE_CI_GO_SUITE: ${{ inputs.go_suite }}
+          SQLITE_CI_COMPAT_DIR: ${{ github.workspace }}/.sqlite-ci-fixtures
         run: make test-fileserver-ci

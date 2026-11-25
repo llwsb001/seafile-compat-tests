@@ -8,13 +8,16 @@ v7 使用清单锁定的 C 提交与 v2 种子摘要。回放把数据库和对�
 
 ### CI 容器回放
 
-有 Docker 的环境可在兼容仓库根目录执行 `make test-fileserver-ci`。工作流使用同一入口，对所有 v7 场景执行 C/C，再用锁定 Go 候选执行锁定的 Go 场景。当前 Go 默认场景是 `baseline`。升级候选前，先用支持全部场景的服务端完整提交校验 `all`。
+有 Docker 的环境可在兼容仓库根目录执行 `make test-fileserver-ci`，用锁定 Go 候选对拍当前目录的所有 v7 场景。GitHub Actions 还单独检出锁定的 v7 场景提交，在该副本上跑全量 C/C 与 C/Go。当前提交自带的场景另跑 C/C，便于在各功能 PR 合并期间继续校验基线。
 
 ```sh
-SQLITE_CI_GO_REVISION="$CANDIDATE_COMMIT" SQLITE_CI_GO_SUITE=all make test-fileserver-ci
+SQLITE_CI_COMPAT_DIR="$SCENARIO_CHECKOUT" SQLITE_CI_GO_REVISION="$CANDIDATE_COMMIT" \
+  SQLITE_CI_GO_SUITE=all make test-fileserver-ci
 ```
 
-默认候选与 C 源码及 C 库的 Git 提交记录在 `ci/sqlite-fileserver.lock`。Dockerfile 固定 Linux amd64 使用的 Ubuntu 软件包快照和 Ubuntu、Go、uv 镜像摘要。Go 编译按候选自带的模块锁校验依赖。构建需要访问镜像、依赖和源码的公开服务。回放阶段只使用容器内的 loopback 和 Unix socket。 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/)
+默认服务端和场景候选、C 源码及 C 库的完整 Git 提交记录在 `ci/sqlite-fileserver.lock`。本地复现 Actions 全量回归时，在一个单独的 worktree 检出 `SQLITE_DEFAULT_COMPAT_REVISION` 并设为 `SQLITE_CI_COMPAT_DIR`。手动运行 Actions 可覆盖两个候选提交和 Go 场景组。
+
+Dockerfile 固定 Linux amd64 使用的 Ubuntu 软件包快照和 Ubuntu、Go、uv 镜像摘要。Go 编译按候选自带的模块锁校验依赖。构建需要访问镜像、依赖和服务端公开源码。回放阶段只使用容器内的 loopback 和 Unix socket。 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/)
 
 ### 已构建的二进制
 
