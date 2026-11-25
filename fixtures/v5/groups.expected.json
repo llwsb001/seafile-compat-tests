@@ -1,0 +1,1961 @@
+{
+  "read-only": {
+    "steps": [
+      {
+        "name": "all-groups-page",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 1,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "all-groups-empty-page",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "ancestor-of-child",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "group-name": "Department",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398369922,
+              "source": "DB",
+              "parent-group-id": -1
+            },
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Department",
+              "id": 1,
+              "parent_group_id": -1,
+              "source": "DB",
+              "timestamp": 1795611398369922
+            },
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 1,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone-ancestor-is-self",
+        "raw": {
+          "ret": [
+            {
+              "id": 3,
+              "group-name": "Unrelated",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398373449,
+              "source": "DB",
+              "parent-group-id": 0
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Unrelated",
+              "id": 3,
+              "parent_group_id": 0,
+              "source": "DB",
+              "timestamp": 1795611398373449
+            }
+          ]
+        }
+      },
+      {
+        "name": "top-group",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "group-name": "Department",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398369922,
+              "source": "DB",
+              "parent-group-id": -1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Department",
+              "id": 1,
+              "parent_group_id": -1,
+              "source": "DB",
+              "timestamp": 1795611398369922
+            }
+          ]
+        }
+      },
+      {
+        "name": "sqlite-top-group-without-org",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "child-of-parent",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 1,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "descendants-include-parent",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "group-name": "Department",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398369922,
+              "source": "DB",
+              "parent-group-id": -1
+            },
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Department",
+              "id": 1,
+              "parent_group_id": -1,
+              "source": "DB",
+              "timestamp": 1795611398369922
+            },
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 1,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone-descendants-empty",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "departments",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "group-name": "Department",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398369922,
+              "source": "DB",
+              "parent-group-id": 0
+            },
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 0
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Department",
+              "id": 1,
+              "parent_group_id": 0,
+              "source": "DB",
+              "timestamp": 1795611398369922
+            },
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 0,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "groups-search-by-name",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "group-name": "Team",
+              "creator-name": "owner@example.test",
+              "timestamp": 1795611398371628,
+              "source": "DB",
+              "parent-group-id": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Team",
+              "id": 2,
+              "parent_group_id": 1,
+              "source": "DB",
+              "timestamp": 1795611398371628
+            }
+          ]
+        }
+      },
+      {
+        "name": "missing-groups-search",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "get-group-members-page",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 2,
+              "user-name": "reader@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 2,
+              "user-name": "owner@example.test",
+              "is-staff": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 2,
+              "is_staff": 0,
+              "user_name": "reader@example.test"
+            },
+            {
+              "group_id": 2,
+              "is_staff": 1,
+              "user_name": "owner@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "members-from-descendants",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 2,
+              "user-name": "reader@example.test",
+              "is-staff": 0
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 2,
+              "is_staff": 0,
+              "user_name": "reader@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "all-members-from-descendants",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 2,
+              "user-name": "reader@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 2,
+              "user-name": "owner@example.test",
+              "is-staff": 1
+            },
+            {
+              "group-id": 2,
+              "user-name": "member@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 1,
+              "user-name": "owner@example.test",
+              "is-staff": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 2,
+              "is_staff": 0,
+              "user_name": "reader@example.test"
+            },
+            {
+              "group_id": 2,
+              "is_staff": 1,
+              "user_name": "owner@example.test"
+            },
+            {
+              "group_id": 2,
+              "is_staff": 0,
+              "user_name": "member@example.test"
+            },
+            {
+              "group_id": 1,
+              "is_staff": 1,
+              "user_name": "owner@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone-members-prefix",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 3,
+              "user-name": "owner@example.test",
+              "is-staff": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 3,
+              "is_staff": 1,
+              "user_name": "owner@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "search-members",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 0,
+              "user-name": "reader@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 0,
+              "user-name": "owner@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 0,
+              "user-name": "member@example.test",
+              "is-staff": 0
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "reader@example.test"
+            },
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "owner@example.test"
+            },
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "member@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unique-members-across-groups",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 0,
+              "user-name": "owner@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 0,
+              "user-name": "member@example.test",
+              "is-staff": 0
+            },
+            {
+              "group-id": 0,
+              "user-name": "reader@example.test",
+              "is-staff": 0
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "owner@example.test"
+            },
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "member@example.test"
+            },
+            {
+              "group_id": 0,
+              "is_staff": 0,
+              "user_name": "reader@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-groups-list",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "invalid-group-ids",
+        "raw": {
+          "ret": null,
+          "err_code": 0,
+          "err_msg": "Bad args."
+        },
+        "python": {
+          "error": "Bad args."
+        }
+      },
+      {
+        "name": "staff-present",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "member-is-not-staff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "invalid-staff-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      }
+    ]
+  },
+  "lifecycle": {
+    "steps": [
+      {
+        "name": "invalid-create-arguments",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Group name and user name can not be NULL"
+        },
+        "python": {
+          "error": "Group name and user name can not be NULL"
+        }
+      },
+      {
+        "name": "create-with-missing-parent-rolls-back",
+        "raw": {
+          "ret": -1,
+          "err_code": 0,
+          "err_msg": "Failed to create group"
+        },
+        "python": {
+          "error": "Failed to create group"
+        },
+        "sqlite": {
+          "groups": [],
+          "members": [],
+          "structure": []
+        }
+      },
+      {
+        "name": "create-root-reuses-next-id",
+        "raw": {
+          "ret": 4
+        },
+        "python": {
+          "ret": 4
+        }
+      },
+      {
+        "name": "create-child",
+        "raw": {
+          "ret": 5
+        },
+        "python": {
+          "ret": 5
+        },
+        "sqlite": {
+          "groups": [
+            [
+              4,
+              "Engineering",
+              "owner@example.test",
+              -1
+            ],
+            [
+              5,
+              "Migration",
+              "member@example.test",
+              4
+            ]
+          ],
+          "members": [
+            [
+              4,
+              "owner@example.test",
+              1
+            ],
+            [
+              5,
+              "member@example.test",
+              1
+            ]
+          ],
+          "structure": [
+            [
+              4,
+              "4"
+            ],
+            [
+              5,
+              "4, 5"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "create-system-group",
+        "raw": {
+          "ret": 6
+        },
+        "python": {
+          "ret": 6
+        }
+      },
+      {
+        "name": "system-group-has-no-member",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "child-with-microsecond-timestamp",
+        "raw": {
+          "ret": {
+            "id": 5,
+            "group-name": "Migration",
+            "creator-name": "member@example.test",
+            "timestamp": "<unix-microseconds>",
+            "source": "DB",
+            "parent-group-id": 4
+          }
+        },
+        "python": {
+          "ret": {
+            "creator_name": "member@example.test",
+            "group_name": "Migration",
+            "id": 5,
+            "parent_group_id": 4,
+            "source": "DB",
+            "timestamp": "<unix-microseconds>"
+          }
+        }
+      },
+      {
+        "name": "child-ancestor-lookup",
+        "raw": {
+          "ret": [
+            {
+              "id": 4,
+              "group-name": "Engineering",
+              "creator-name": "owner@example.test",
+              "timestamp": "<unix-microseconds>",
+              "source": "DB",
+              "parent-group-id": -1
+            },
+            {
+              "id": 5,
+              "group-name": "Migration",
+              "creator-name": "member@example.test",
+              "timestamp": "<unix-microseconds>",
+              "source": "DB",
+              "parent-group-id": 4
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator_name": "owner@example.test",
+              "group_name": "Engineering",
+              "id": 4,
+              "parent_group_id": -1,
+              "source": "DB",
+              "timestamp": "<unix-microseconds>"
+            },
+            {
+              "creator_name": "member@example.test",
+              "group_name": "Migration",
+              "id": 5,
+              "parent_group_id": 4,
+              "source": "DB",
+              "timestamp": "<unix-microseconds>"
+            }
+          ]
+        }
+      },
+      {
+        "name": "cannot-remove-nonempty-parent",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "add-uppercase-member",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "duplicate-member",
+        "raw": {
+          "ret": -1,
+          "err_code": 0,
+          "err_msg": "Failed to add member to group"
+        },
+        "python": {
+          "error": "Failed to add member to group"
+        }
+      },
+      {
+        "name": "inherited-parent-admin",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "direct-parent-admin-not-child-admin",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "add-parent-share",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "child-member-inherits-share",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "add-child-share",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "direct-group-share-upgrades",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "effective-shares-use-group-names",
+        "raw": {
+          "ret": [
+            {
+              "id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "name": "groups",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "repo-name": "groups",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "r",
+              "user": "owner@example.test",
+              "group-id": 1,
+              "group-name": "Department",
+              "is-shared": false
+            },
+            {
+              "id": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+              "name": "near",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "cc46485b4817d6dbca0376865c9c90a8eeefc58f",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+              "repo-name": "near",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": true,
+              "origin-repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "origin-repo-name": "origin",
+              "origin-path": "/docs/near",
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "rw",
+              "user": "owner@example.test",
+              "group-id": 1,
+              "group-name": "Department",
+              "is-shared": false
+            },
+            {
+              "id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "name": "ancestor",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "repo-name": "ancestor",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "r",
+              "user": "owner@example.test",
+              "group-id": 1,
+              "group-name": "Department",
+              "is-shared": false
+            },
+            {
+              "id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "name": "docs",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "ab10acbf10d60e33ce64d0ab328975d1a05966ad",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": true,
+              "origin-repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "origin-repo-name": "origin",
+              "origin-path": "/docs",
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "r",
+              "user": "owner@example.test",
+              "group-id": 1,
+              "group-name": "Department",
+              "is-shared": false
+            },
+            {
+              "id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "name": "groups",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "repo-name": "groups",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "rw",
+              "user": "owner@example.test",
+              "group-id": 2,
+              "group-name": "Team",
+              "is-shared": false
+            },
+            {
+              "id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "name": "priority",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "repo-name": "priority",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "rw",
+              "user": "owner@example.test",
+              "group-id": 2,
+              "group-name": "Team",
+              "is-shared": false
+            },
+            {
+              "id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "name": "private",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "r",
+              "user": "owner@example.test",
+              "group-id": 4,
+              "group-name": "Engineering",
+              "is-shared": false
+            },
+            {
+              "id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "name": "private",
+              "desc": null,
+              "version": 1,
+              "last-modify": 1795611398,
+              "size": 0,
+              "file-count": 0,
+              "last-modifier": "owner@example.test",
+              "head-cmmt-id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "root": null,
+              "status": 0,
+              "repo-type": null,
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-desc": null,
+              "last-modified": 1795611398,
+              "encrypted": false,
+              "magic": null,
+              "enc-version": 0,
+              "random-key": null,
+              "salt": null,
+              "pwd-hash": null,
+              "pwd-hash-algo": null,
+              "pwd-hash-params": null,
+              "worktree": null,
+              "relay-id": null,
+              "last-sync-time": 0,
+              "auto-sync": false,
+              "worktree-invalid": false,
+              "is-virtual": false,
+              "origin-repo-id": null,
+              "origin-repo-name": null,
+              "origin-path": null,
+              "is-original-owner": false,
+              "virtual-perm": null,
+              "store-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "is-corrupted": false,
+              "repaired": false,
+              "share-type": "group",
+              "permission": "rw",
+              "user": "owner@example.test",
+              "group-id": 5,
+              "group-name": "Migration",
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 1,
+              "group_name": "Department",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "groups",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "r",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "repo_name": "groups",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 1,
+              "group_name": "Department",
+              "head_cmmt_id": "cc46485b4817d6dbca0376865c9c90a8eeefc58f",
+              "id": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": true,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "near",
+              "origin_path": "/docs/near",
+              "origin_repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "origin_repo_name": "origin",
+              "permission": "rw",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+              "repo_name": "near",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 1,
+              "group_name": "Department",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "ancestor",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "r",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "repo_name": "ancestor",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 1,
+              "group_name": "Department",
+              "head_cmmt_id": "ab10acbf10d60e33ce64d0ab328975d1a05966ad",
+              "id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": true,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "docs",
+              "origin_path": "/docs",
+              "origin_repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "origin_repo_name": "origin",
+              "permission": "r",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 2,
+              "group_name": "Team",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "groups",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "rw",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "repo_name": "groups",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 2,
+              "group_name": "Team",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "priority",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "rw",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "repo_name": "priority",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 4,
+              "group_name": "Engineering",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "private",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "r",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            },
+            {
+              "auto_sync": false,
+              "desc": null,
+              "enc_version": 0,
+              "encrypted": false,
+              "file_count": 0,
+              "group_id": 5,
+              "group_name": "Migration",
+              "head_cmmt_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "is_corrupted": false,
+              "is_original_owner": false,
+              "is_shared": false,
+              "is_virtual": false,
+              "last_modified": 1795611398,
+              "last_modifier": "owner@example.test",
+              "last_modify": 1795611398,
+              "last_sync_time": 0,
+              "magic": null,
+              "name": "private",
+              "origin_path": null,
+              "origin_repo_id": null,
+              "origin_repo_name": null,
+              "permission": "rw",
+              "pwd_hash": null,
+              "pwd_hash_algo": null,
+              "pwd_hash_params": null,
+              "random_key": null,
+              "relay_id": null,
+              "repaired": false,
+              "repo_desc": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_type": null,
+              "root": null,
+              "salt": null,
+              "share_type": "group",
+              "size": 0,
+              "status": 0,
+              "store_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "user": "owner@example.test",
+              "version": 1,
+              "virtual_perm": null,
+              "worktree": null,
+              "worktree_invalid": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "grant-admin",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "admin-visible",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "revoke-admin",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "revoke-admin-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "no-longer-admin",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "cannot-remove-yourself-with-member-rpc",
+        "raw": {
+          "ret": -1,
+          "err_code": 0,
+          "err_msg": "Can not remove myself"
+        },
+        "python": {
+          "error": "Can not remove myself"
+        }
+      },
+      {
+        "name": "quit-group",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "quit-revokes-share",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "rejoin-group",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "remove-member",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "remove-member-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "add-before-group-removal",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "rename-child",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "set-child-creator",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "renamed-child",
+        "raw": {
+          "ret": {
+            "id": 5,
+            "group-name": "Release",
+            "creator-name": "owner@example.test",
+            "timestamp": "<unix-microseconds>",
+            "source": "DB",
+            "parent-group-id": 4
+          }
+        },
+        "python": {
+          "ret": {
+            "creator_name": "owner@example.test",
+            "group_name": "Release",
+            "id": 5,
+            "parent_group_id": 4,
+            "source": "DB",
+            "timestamp": "<unix-microseconds>"
+          }
+        }
+      },
+      {
+        "name": "remove-child",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "group": [],
+          "members": [],
+          "structure": [],
+          "shares": [
+            [
+              4,
+              "r"
+            ],
+            [
+              5,
+              "rw"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "remove-child-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "removed-child-no-longer-authorizes",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "removed-child-no-longer-member",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "share-records-await-explicit-cleanup",
+        "raw": {
+          "ret": "4\n5\n"
+        },
+        "python": {
+          "ret": "4\n5\n"
+        }
+      },
+      {
+        "name": "cleanup-child-share",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "only-parent-share-remains",
+        "raw": {
+          "ret": "4\n"
+        },
+        "python": {
+          "ret": "4\n"
+        }
+      },
+      {
+        "name": "add-member-globally-removable",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "parent-member-sees-share",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "remove-user-across-groups",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "removed-user-loses-share",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "owner-keeps-group-membership",
+        "raw": {
+          "ret": [
+            {
+              "group-id": 4,
+              "user-name": "owner@example.test",
+              "is-staff": 1
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "group_id": 4,
+              "is_staff": 1,
+              "user_name": "owner@example.test"
+            }
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "deleted-child-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "no-orphan-member-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "parent-after-restart",
+        "raw": {
+          "ret": {
+            "id": 4,
+            "group-name": "Engineering",
+            "creator-name": "owner@example.test",
+            "timestamp": "<unix-microseconds>",
+            "source": "DB",
+            "parent-group-id": -1
+          }
+        },
+        "python": {
+          "ret": {
+            "creator_name": "owner@example.test",
+            "group_name": "Engineering",
+            "id": 4,
+            "parent_group_id": -1,
+            "source": "DB",
+            "timestamp": "<unix-microseconds>"
+          }
+        }
+      },
+      {
+        "name": "permission-still-revoked-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-renames-go-created-parent",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-reads-renamed-parent",
+        "raw": {
+          "ret": {
+            "id": 4,
+            "group-name": "New Department",
+            "creator-name": "owner@example.test",
+            "timestamp": "<unix-microseconds>",
+            "source": "DB",
+            "parent-group-id": -1
+          }
+        },
+        "python": {
+          "ret": {
+            "creator_name": "owner@example.test",
+            "group_name": "New Department",
+            "id": 4,
+            "parent_group_id": -1,
+            "source": "DB",
+            "timestamp": "<unix-microseconds>"
+          }
+        }
+      },
+      {
+        "name": "c-removes-parent",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-cleans-go-created-share",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-sees-no-remaining-group-shares",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ]
+  }
+}

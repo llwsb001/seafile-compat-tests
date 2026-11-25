@@ -10,7 +10,7 @@ v5 固定 C 基线提交与 v2 清单的 SHA-256。每个能力单独提交场�
 - `after_restart` 在待测进程重启后继续回放，`after_c_handoff` 则让 C 接管同一副本。
 - 每步包括 `name` 和 `request`。回放器发一次请求，同时比较原始 JSON 和 Python 解码。可用 `python_method` 指定客户端的别名，用 `raw_only` 发送边界请求。
 - `inspect` 按名称运行 SQLite 只读查询。查询声明 `sql`、可选 `params` 和数据库文件名 `database`，默认使用 `seafile.db`。SQL 中指定需要比较的行顺序。
-- `time_fields` 声明回放过程中生成的 Unix 整秒字段。回放器验证时间范围后用占位符记录。字符串结果可用 `capture` 记录成符号，后续通过 `$名称` 引用。
+- `time_fields` 与 `microsecond_fields` 分别声明回放过程中生成的 Unix 秒和微秒字段。回放器验证时间范围后用占位符记录。字符串结果可用 `capture` 记录成符号，后续通过 `$名称` 引用。
 - 使用合成账号和数据。选择查询返回列时剔除密钥、口令和凭据原文。用于形状检查的敏感响应字段记录长度。
 
 在 Linux 上准备锁定的 C 二进制和基线 `pysearpc`。运行 C 对 C 或 C 对 Go，场景组用文件名选择。
