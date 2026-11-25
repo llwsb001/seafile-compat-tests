@@ -1,0 +1,269 @@
+{
+  "process-local-fifo": {
+    "steps": [
+      {
+        "name": "unknown-channel",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "publish-update",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "publish-other-channel",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "publish-download",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "pop-first-event",
+        "raw": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-update\",\"repo_id\":\"repo-frozen\",\"commit_id\":\"commit-frozen\"}",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-update\",\"repo_id\":\"repo-frozen\",\"commit_id\":\"commit-frozen\"}",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "pop-other-channel",
+        "raw": {
+          "ret": {
+            "content": "独立频道\n☁",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": "独立频道\n☁",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "other-channel-drained",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "pop-second-event",
+        "raw": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-download-sync\",\"file_path\":\"/测试/文件.txt\"}",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-download-sync\",\"file_path\":\"/测试/文件.txt\"}",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "event-channel-drained",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "publish-empty-channel-and-content",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "pop-empty-channel",
+        "raw": {
+          "ret": {
+            "content": "",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": "",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "empty-channel-drained",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "publish-null-channel",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": {
+          "error": "Argument should not be null"
+        }
+      },
+      {
+        "name": "publish-null-content",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": {
+          "error": "Argument should not be null"
+        }
+      },
+      {
+        "name": "publish-missing-content",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "publish-non-string-channel",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "publish-non-string-content",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "pop-null-channel",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": {
+          "error": "Argument should not be null"
+        }
+      },
+      {
+        "name": "pop-missing-channel",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "pop-non-string-channel",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Argument should not be null"
+        },
+        "python": null
+      },
+      {
+        "name": "invalid-publishes-queued-nothing",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "publish-unconsumed-before-restart",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-discards-unconsumed-event",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "publish-after-restart",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "pop-after-restart",
+        "raw": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-download-sync\",\"file_path\":\"/测试/文件.txt\"}",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": "{\"msg_type\":\"repo-download-sync\",\"file_path\":\"/测试/文件.txt\"}",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ]
+  }
+}
