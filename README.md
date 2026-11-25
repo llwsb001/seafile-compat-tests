@@ -51,6 +51,8 @@ uv run python -m unittest discover -s tests
 make test-api C_RPC_SOCKET="$C_RPC_SOCKET" GO_RPC_SOCKET="$GO_RPC_SOCKET"
 ```
 
+库属性对拍覆盖库所有者、所有者判断、仓库状态和历史保留天数，也检查缺失和无效的库 ID。在两个副本中都为普通库设置状态和保留天数，可进一步验证虚拟库继承源库属性。
+
 `make baseline-up` 显示 C 基线构建说明。生成新样本时，用 `FIXTURE_OUT` 指向新的工作目录。
 
 ## 纪律
