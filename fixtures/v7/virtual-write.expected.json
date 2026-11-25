@@ -50,15 +50,11 @@
       {
         "name": "initial-team-count-and-size",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              4,
-              1
-            ]
-          ]
+          "ret": {
+            "file-count": 1,
+            "dir-count": 1,
+            "size": 4
+          }
         }
       },
       {
@@ -70,15 +66,11 @@
       {
         "name": "initial-nested-count-and-size",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              4,
-              1
-            ]
-          ]
+          "ret": {
+            "file-count": 1,
+            "dir-count": 0,
+            "size": 4
+          }
         }
       },
       {
@@ -134,29 +126,21 @@
       {
         "name": "nested-count-after-write",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              16,
-              2
-            ]
-          ]
+          "ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 16
+          }
         }
       },
       {
         "name": "team-count-after-write",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              16,
-              2
-            ]
-          ]
+          "ret": {
+            "file-count": 2,
+            "dir-count": 1,
+            "size": 16
+          }
         }
       },
       {
@@ -244,29 +228,21 @@
       {
         "name": "nested-count-after-origin-write",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              28,
-              3
-            ]
-          ]
+          "ret": {
+            "file-count": 3,
+            "dir-count": 0,
+            "size": 28
+          }
         }
       },
       {
         "name": "team-count-after-origin-write",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              28,
-              3
-            ]
-          ]
+          "ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          }
         }
       },
       {
@@ -278,15 +254,11 @@
       {
         "name": "restart-reads-current-team-size",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              28,
-              3
-            ]
-          ]
+          "ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          }
         }
       },
       {
@@ -324,15 +296,11 @@
       {
         "name": "origin-count-after-both-writes",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              35,
-              4
-            ]
-          ]
+          "ret": {
+            "file-count": 4,
+            "dir-count": 4,
+            "size": 35
+          }
         }
       }
     ],
@@ -384,15 +352,11 @@
       {
         "name": "c-stats-after-handoff",
         "rpc": {
-          "ret": "owner@example.test"
-        },
-        "sqlite": {
-          "stats": [
-            [
-              38,
-              4
-            ]
-          ]
+          "ret": {
+            "file-count": 4,
+            "dir-count": 0,
+            "size": 38
+          }
         }
       }
     ]
