@@ -26,7 +26,7 @@ def normalize(value, aliases, time_fields, earliest, latest):
                 if type(item) is not int or not earliest <= item <= latest:
                     raise ValueError(f"{key} 不是回放期间生成的 Unix 秒")
                 result[key] = "<unix-seconds>"
-            elif key in SENSITIVE_FIELDS and isinstance(item, str) and item not in aliases:
+            elif key.replace("_", "-") in SENSITIVE_FIELDS and isinstance(item, str) and item not in aliases:
                 result[key] = {"length": len(item)}
             else:
                 result[key] = normalize(item, aliases, time_fields, earliest, latest)
@@ -133,6 +133,8 @@ def main():
             if not profiles:
                 raise ValueError(f"{path.stem} 没有可运行的场景")
             expected = {} if args.record else read_json(path.with_suffix(".expected.json"))
+            if not args.record and profiles.keys() != expected.keys():
+                raise ValueError(f"{path.stem} 的配置组与冻结响应不一致")
             recorded = {}
             for name, profile in profiles.items():
                 if not profile.get("steps"):
