@@ -8,6 +8,10 @@ v7 使用清单锁定的 C 提交与 v2 种子摘要。回放把数据库和对�
 
 Web 令牌场景验证用途、过期及重启。八个客户端同时请求单次下载令牌，预期一份成功的文件响应和七次拒绝。加密场景检查账号独立的解锁状态、取消解锁后的下一次请求和重启后的密钥状态，成功响应核对合成文件的明文摘要。 [v5 加密样本](../v5/encryption.json)
 
+`download` 先用 C RPC 在副本中创建普通文件、虚拟库和加密库，再回放 `/files`、`/blks` 和 `/repos/<repo>/files/<path>`。共 57 步，覆盖 GET、HEAD、条件请求、UTF-8 文件名、空文件、跨两个 8 MiB 分块的 Range、锁定及解锁后的加密文件。回放器在 `127.0.0.1:8000` 模拟 Seahub 的 `check-access`，核对内部 JWT、库、路径、操作、令牌或 Cookie。运行该组或 `all` 时，此端口须空闲。
+
+下载场景冻结八步响应头差异。Go 的链接令牌 Range 返回 `attachment`，304 省略 `Content-Length`。块响应使用统一编码的附件名、`application/octet-stream` 和 `nosniff`。路径接口的纯文本错误带 UTF-8 字符集和 `nosniff`。这些步骤的状态及内容摘要按相同预期校验。
+
 ## 运行
 
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
@@ -42,6 +46,8 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
 `wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
 
 `response: "status"` 比较状态和指定的响应头。`pack-fs` 逐帧校验 40 字节 ID、4 字节大端长度和载荷摘要。`sort_json_by` 对返回顺序未固定的 JSON 列表按指定字段排序。profile 的 `notification` 开启通知配置，`notification-jwt` 校验签名、账号、库 ID 和 72 小时有效期。
+
+`inputs` 在各数据副本生成由 UTF-8 文本及重复次数组成的合成文件，并把文件路径存为同名符号，可用于 `c_setup` 的 RPC 参数。`seahub` 声明内部鉴权请求和对应响应，未匹配的有效内部请求返回 403。`response_http_dates` 将选定响应头中的有效 UTC 时间校验后替换为固定标记。
 
 `capture` 可给 RPC 的 `ret` 或单个 HTTP JSON 响应字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
 
