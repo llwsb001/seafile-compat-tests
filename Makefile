@@ -50,3 +50,11 @@ test-permissions:
 
 fixtures-permissions:
 	PYTHONPATH="$(SEAFILE_BASELINE_SRC)/python:tests$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script scripts/gen_permission_fixtures.py "$(SEAFILE_BASELINE_SRC)" "$(SEAFILE_BASELINE_PREFIX)" "$(FIXTURES_DIR)"
+
+.PHONY: test-share-writes
+SEAFILE_BASELINE_BIN ?=
+SEAFILE_TARGET_IMPL ?= c
+SEAFILE_TARGET_BIN ?=
+
+test-share-writes:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_share_writes.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")
