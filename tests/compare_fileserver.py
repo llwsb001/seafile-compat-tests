@@ -52,6 +52,28 @@ def configure(root: Path, port: int, *, go: bool, overrides: dict) -> None:
         config.write(output)
 
 
+def multipart_body(parts: list) -> tuple[str, bytes]:
+    boundary = "sqlite-v7-fixture-form-boundary"
+    delimiter = ("--" + boundary).encode("ascii")
+    buffers = []
+    for part in parts:
+        name = part["name"]
+        if not name or not name.isascii() or not name.replace("_", "").isalnum():
+            raise ValueError("multipart 字段名无效")
+        disposition = f'Content-Disposition: form-data; name="{name}"'
+        if "filename" in part:
+            filename = part["filename"]
+            if any(character in filename for character in ('\r', '\n', '"', "\\")):
+                raise ValueError("multipart 样本文件名含保留字符")
+            disposition += f'; filename="{filename}"\r\nContent-Type: application/octet-stream'
+        body = part["text"].encode("utf-8")
+        if delimiter in body:
+            raise ValueError("multipart 样本正文含分隔符")
+        buffers.extend((delimiter, b"\r\n", disposition.encode("utf-8"), b"\r\n\r\n", body, b"\r\n"))
+    buffers.extend((delimiter, b"--\r\n"))
+    return f"multipart/form-data; boundary={boundary}", b"".join(buffers)
+
+
 def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8) -> dict:
     path_values = {key: quote(str(value), safe="") for key, value in symbols.items()}
     path = request["path"].format_map(path_values)
@@ -61,15 +83,33 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
+    if len({"json", "body", "multipart"}.intersection(request)) > 1:
+        raise ValueError("HTTP 请求声明了多种正文格式")
     if "json" in request:
-        if "body" in request:
-            raise ValueError("HTTP 请求同时声明 json 与 body")
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
         if not any(key.lower() == "content-type" for key in headers):
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "multipart" in request:
+        content_type, body = multipart_body(request["multipart"])
+        if any(key.lower() == "content-type" for key in headers):
+            raise ValueError("multipart 由回放器设置 Content-Type")
+        headers["Content-Type"] = content_type
     with closing(HTTPConnection(HOST, port, timeout=timeout)) as connection:
+        if request.get("interrupt_multipart"):
+            if "multipart" not in request:
+                raise ValueError("中断场景需要 multipart 正文")
+            headers["Content-Length"] = str(len(body))
+            partial_body = body.rsplit(b"\r\n", 2)[0][:-1]
+            connection.request(request["method"], path, body=partial_body, headers=headers)
+            connection.sock.shutdown(socket.SHUT_WR)
+            try:
+                with connection.getresponse() as response:
+                    response.read()
+            except (ConnectionResetError, HTTPException):
+                pass
+            return {"http": {"body": {"client": "interrupted"}}}
         connection.request(request["method"], path, body=body, headers=headers)
         with connection.getresponse() as response:
             selected = {
