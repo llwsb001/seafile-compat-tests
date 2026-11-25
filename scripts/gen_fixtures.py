@@ -250,14 +250,17 @@ def export(repos):
     db = sqlite3.connect(os.path.join(OUT, "db", "seafile.db"))
     rows = db.execute(
         "SELECT i.repo_id, i.name, COALESCE(o.owner_id, ''), i.is_encrypted, "
-        "COALESCE(i.type, ''), COALESCE(b.commit_id, '') "
+        "COALESCE(i.type, ''), COALESCE(b.commit_id, ''), "
+        "COALESCE(v.origin_repo, ''), COALESCE(v.path, '') "
         "FROM RepoInfo i LEFT JOIN RepoOwner o ON i.repo_id = o.repo_id "
         "LEFT JOIN Branch b ON i.repo_id = b.repo_id AND b.name = 'master' "
+        "LEFT JOIN VirtualRepo v ON i.repo_id = v.repo_id "
         "ORDER BY i.name").fetchall()
     db.close()
     with open(os.path.join(OUT, "repos.json"), "w") as f:
         json.dump([{"repo_id": r[0], "name": r[1], "owner": r[2],
-                    "encrypted": int(r[3] or 0), "type": r[4], "head_commit_id": r[5]}
+                    "encrypted": int(r[3] or 0), "type": r[4], "head_commit_id": r[5],
+                    "origin_repo_id": r[6], "origin_path": r[7]}
                    for r in rows], f, ensure_ascii=False, indent=2)
 
     objects = []
