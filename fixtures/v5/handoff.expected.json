@@ -1,0 +1,334 @@
+{
+  "c-write-go-write-c-takeover": {
+    "c_setup": [
+      {
+        "name": "C-creates-local-user",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-shares-repo-read-only",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-sets-owner-quota",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-issues-persistent-token",
+        "raw": {
+          "ret": "$first_token"
+        },
+        "python": {
+          "ret": "$first_token"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "C-password-matches",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-share-remains-read-only",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "C-quota-applies",
+        "raw": {
+          "ret": 50
+        },
+        "python": {
+          "ret": 50
+        }
+      },
+      {
+        "name": "C-quota-rejects-upload",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "C-issued-token-is-visible",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "owner@example.test",
+              "email": "handoff@example.test",
+              "token": "$first_token",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "handoff@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$first_token"
+            }
+          ]
+        }
+      },
+      {
+        "name": "upgrade-share-to-writable",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "increase-quota-allows-upload",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "update-account-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "issue-second-token",
+        "raw": {
+          "ret": "$second_token"
+        },
+        "python": {
+          "ret": "$second_token"
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "new-quota-survives-restart",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "both-tokens-survive-restart",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "owner@example.test",
+              "email": "handoff@example.test",
+              "token": "$first_token",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            },
+            {
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-owner": "owner@example.test",
+              "email": "handoff@example.test",
+              "token": "$second_token",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "handoff@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$first_token"
+            },
+            {
+              "client_ver": null,
+              "email": "handoff@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$second_token"
+            }
+          ]
+        }
+      },
+      {
+        "name": "new-share-permission-survives-restart",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-password-and-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "role": [
+            [
+              "librarian"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-reads-updated-quota",
+        "raw": {
+          "ret": 200
+        },
+        "python": {
+          "ret": 200
+        }
+      },
+      {
+        "name": "C-reads-both-tokens",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "owner@example.test",
+              "email": "handoff@example.test",
+              "token": "$first_token",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            },
+            {
+              "repo-id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo-name": "docs",
+              "repo-owner": "owner@example.test",
+              "email": "handoff@example.test",
+              "token": "$second_token",
+              "peer-id": null,
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "handoff@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$first_token"
+            },
+            {
+              "client_ver": null,
+              "email": "handoff@example.test",
+              "peer_id": null,
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "repo_name": "docs",
+              "repo_owner": "owner@example.test",
+              "sync_time": 0,
+              "token": "$second_token"
+            }
+          ]
+        }
+      },
+      {
+        "name": "C-can-revoke-updated-share",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-revocation-is-visible",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ]
+  }
+}
