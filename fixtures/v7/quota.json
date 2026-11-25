@@ -1,0 +1,66 @@
+{
+  "profiles": {
+    "file-and-database-quota": {
+      "snapshot": "permissions",
+      "management": true,
+      "config": {"quota": {"default": "1K"}},
+      "symbols": {
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "owner": "owner@example.test"
+      },
+      "seed": [
+        {"sql": "INSERT INTO RepoSize (repo_id,size,head_id) SELECT repo_id,150,commit_id FROM Branch WHERE repo_id=? AND name='master'", "params": ["$repo"]},
+        {"sql": "UPDATE RepoSize SET size=200 WHERE repo_id=?", "params": ["$virtual"]}
+      ],
+      "steps": [
+        {"name": "issue-origin-token", "rpc": ["seafile_generate_repo_token", "$repo", "$owner"], "capture": "origin_token"},
+        {"name": "issue-virtual-token", "rpc": ["seafile_generate_repo_token", "$virtual", "$owner"], "capture": "virtual_token"},
+        {
+          "name": "missing-delta",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        },
+        {
+          "name": "file-default-allows-one-byte-below",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":849}, "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        },
+        {
+          "name": "file-default-rejects-exact-limit",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":850}, "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        },
+        {
+          "name": "virtual-uses-origin-below-limit",
+          "http": {"method":"GET", "path":"/repo/{virtual}/quota-check/", "query":{"delta":849}, "headers":{"Seafile-Repo-Token":"$virtual_token"}}
+        },
+        {
+          "name": "virtual-uses-origin-at-limit",
+          "http": {"method":"GET", "path":"/repo/{virtual}/quota-check/", "query":{"delta":850}, "headers":{"Seafile-Repo-Token":"$virtual_token"}}
+        },
+        {"name": "replace-owner-quota", "rpc": ["set_user_quota", "$owner", 500]},
+        {
+          "name": "new-database-quota-visible-in-fileserver",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":350}, "headers":{"Seafile-Repo-Token":"$origin_token"}},
+          "inspect": {"quota": {"sql":"SELECT quota FROM UserQuota WHERE user=?", "params":["$owner"]}}
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "persisted-quota-allows-349",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":349}, "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        },
+        {"name": "restore-default-for-owner", "rpc": ["set_user_quota", "$owner", 0]},
+        {"name": "set-unlimited-default", "rpc": ["set_server_config_string", "quota", "default", "unlimited"]},
+        {
+          "name": "unlimited-bypasses-size-limit",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":10000000}, "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-uses-persisted-unlimited-setting",
+          "http": {"method":"GET", "path":"/repo/{repo}/quota-check/", "query":{"delta":10000000}, "headers":{"Seafile-Repo-Token":"$origin_token"}}
+        }
+      ]
+    }
+  }
+}
