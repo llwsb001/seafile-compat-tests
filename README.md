@@ -1,0 +1,43 @@
+# seafile-compat-tests
+
+Seafile 服务端重写的兼容性验收仓库。与具体语言实现无关：fixtures 和断言都在这里，C / Go / Rust / Zig 实现只是被测对象。
+
+## 为什么单独建仓
+
+服务端重写的判定标准不是"接口能通"，而是"同一份数据和同一串操作，产出完全一致"。这条标准必须能在多个实现之间复用，所以不能写进任何一门语言的工程里。
+
+## 目录
+
+```
+fixtures/            冻结的原始数据（只读，带 manifest.json 与 sha256）
+  v1/                版本号即冻结批次
+data-compat/         第一层：直接读 fixtures，校验对象 ID / CDC / 解密
+sync-compat/         第三层：真实客户端双端同步场景
+api-compat/          第四层：seahub HTTP API 兼容
+integration/         baseline 冒烟、seadrive、webdav
+environments/        各实现的启动方式（c-baseline / go / rust / zig）
+results/             每次运行的输出，目录名带实现与时间戳
+scripts/             锁定源码版本、生成 fixtures、差分比对
+```
+
+## 四条命令
+
+```bash
+make baseline-up     # 起 C baseline（seafile-server + ccnet + mysql + seahub + fileserver）
+make fixtures        # 在 baseline 上造数据并导出到 fixtures/v1
+make test-data       # 对指定实现跑数据层校验：make test-data IMPL=c-baseline
+make test-api        # 对指定实现跑 seahub API 兼容测试
+```
+
+`IMPL` 取值见 `environments/`。
+
+## 纪律
+
+1. 先有 C baseline，再谈任何实现的问题。
+2. `fixtures/` 只读。要改就开 `v2`，并写清变更原因。
+3. 每个实现用独立的数据副本，避免写入互相污染。
+4. 断言不写在被测实现里。
+
+## 当前状态
+
+骨架已建，等待第 1 周 baseline。`scripts/pin_sources.sh` 可直接跑，产出 `versions.lock`。

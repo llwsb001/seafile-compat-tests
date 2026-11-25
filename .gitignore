@@ -1,0 +1,4 @@
+fixtures-out/
+results/*/
+*.lock.tmp
+.env

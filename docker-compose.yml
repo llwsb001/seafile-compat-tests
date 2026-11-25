@@ -1,0 +1,46 @@
+# C baseline：Seafile 服务端 + ccnet + MySQL + seahub
+#
+# 用途：生成 fixtures、作为差分测试的参照实现。
+# 版本通过 .env 里的 TAG 锁定，与 versions.lock 对齐。
+#
+# 用法：make baseline-up
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-seafile-baseline}
+      MYSQL_DATABASE: ccnet_db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - baseline-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+  memcached:
+    image: memcached:1.6
+    command: ["-m", "256"]
+
+  seafile:
+    image: ${SEAFILE_IMAGE:-seafileltd/seafile-mc:11.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SEAFILE_SERVER_HOSTNAME: ${SEAFILE_HOST:-baseline.local}
+      SEAFILE_ADMIN_EMAIL: ${SEAFILE_ADMIN_EMAIL:-admin@baseline.local}
+      SEAFILE_ADMIN_PASSWORD: ${SEAFILE_ADMIN_PASSWORD:-baseline123}
+      DB_HOST: db
+      DB_ROOT_PASSWD: ${MYSQL_ROOT_PASSWORD:-seafile-baseline}
+      MEMCACHED_HOST: memcached
+    ports:
+      - "${SEAFILE_PORT:-8082}:80"
+    volumes:
+      - baseline-data:/shared
+      - ./fixtures-out:/export
+
+volumes:
+  baseline-db:
+  baseline-data:
