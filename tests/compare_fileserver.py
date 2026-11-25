@@ -3,6 +3,7 @@
 
 import argparse
 from base64 import urlsafe_b64decode
+from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager
 from hashlib import sha256 as digest
@@ -15,12 +16,13 @@ import socket
 import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
+from threading import Barrier, BrokenBarrierError
 import time
 from urllib.parse import quote, urlencode
 
 from compare_permissions import call_raw, load_scenarios, prepare, read_json, sha256
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
-from compare_stage4 import capture, inspect_database, normalize, seed_databases
+from compare_stage4 import capture, inspect_database, normalize, restore_archive, seed_databases
 
 
 HOST = "127.0.0.1"
@@ -178,11 +180,34 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
     observed = []
     started = int(time.time())
     for step in steps:
+        if seconds := step.get("wait_seconds"):
+            time.sleep(seconds)
         if ("http" in step) == ("rpc" in step):
             raise ValueError(f"{step['name']} 需要声明一个 http 或 rpc 请求")
         if "http" in step:
-            result = http_request(port, substitute(step["http"], symbols), symbols)
-            capture_source = result["http"]["body"]
+            request = substitute(step["http"], symbols)
+            concurrency = step.get("concurrency", 1)
+            if type(concurrency) is not int or concurrency < 1:
+                raise ValueError(f"{step['name']} 的并发数必须是正整数")
+            if concurrency == 1:
+                result = http_request(port, request, symbols)
+                capture_source = result["http"]["body"]
+            else:
+                if "capture" in step:
+                    raise ValueError(f"{step['name']} 的并发请求无法捕获单个响应")
+                ready = Barrier(concurrency)
+
+                def send(_):
+                    try:
+                        ready.wait(timeout=5)
+                    except BrokenBarrierError as error:
+                        raise ValueError(f"{step['name']} 的并发请求未同时就绪") from error
+                    return http_request(port, request, symbols)["http"]
+
+                with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                    responses = pool.map(send, range(concurrency))
+                    result = {"http": sorted(responses, key=lambda response: json.dumps(response, sort_keys=True))}
+                capture_source = None
         else:
             result = {"rpc": call_raw(client, substitute(step["rpc"], symbols))}
             capture_source = result["rpc"]
@@ -314,8 +339,10 @@ def main() -> int:
                 ports: set[int] = set()
                 with TemporaryDirectory(prefix="sf-v7-", dir="/tmp") as directory:
                     root = Path(directory)
-                    prepare(v2, snapshot, root / "c")
-                    prepare(v2, snapshot, root / "target")
+                    for role in ("c", "target"):
+                        prepare(v2, snapshot, root / role)
+                        if archive := profile.get("archive"):
+                            restore_archive(fixtures.parent, root / role, archive)
                     old = observe(root / "c", profile, baseline, ports)
                     if not args.record:
                         check(f"{path.stem}/{name} 冻结响应与 C", frozen[name], old)
