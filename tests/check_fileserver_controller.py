@@ -118,6 +118,22 @@ def run(fixtures, c, go_core, go_http, controller_bin):
         assert not read_pid("seaf-server") and not read_pid("fileserver")
         print("缺失 JWT 配置有错误诊断且子进程已停止", flush=True)
 
+        daemon_args = [arg for arg in args if arg != "-f"]
+        daemon_env = {**env, "SEAFILE_LOG_TO_STDOUT": "false"}
+        with (logs / "daemon-launch").open("w") as output:
+            subprocess.run(daemon_args, env=daemon_env, stdout=output, stderr=subprocess.STDOUT,
+                           timeout=10, check=True)
+        daemon = process("controller")
+        try:
+            await_http(port)
+            verify_client()
+            assert (logs / "seafile.log").is_file() and (logs / "fileserver.log").is_file()
+        finally:
+            os.kill(daemon, signal.SIGTERM)
+            until(lambda: not any(read_pid(name) for name in ("controller", "seaf-server", "fileserver")),
+                  "后台 controller 未清理 PID")
+        print("默认后台启动参数也能启动和停止 Go 组合", flush=True)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
