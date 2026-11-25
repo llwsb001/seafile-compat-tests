@@ -1,0 +1,657 @@
+{
+  "lifecycle": [
+    {
+      "name": "issue-one",
+      "raw": {
+        "ret": "one"
+      },
+      "python": {
+        "ret": "one"
+      }
+    },
+    {
+      "name": "issue-repeat",
+      "raw": {
+        "ret": "repeat"
+      },
+      "python": {
+        "ret": "repeat"
+      }
+    },
+    {
+      "name": "first-consumption",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "second-consumption",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    },
+    {
+      "name": "repeat-first",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "repeat-second",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "unknown-token",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    },
+    {
+      "name": "empty-token",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    },
+    {
+      "name": "null-token",
+      "raw": {
+        "ret": null,
+        "err_code": 503,
+        "err_msg": "Token should not be null"
+      },
+      "python": {
+        "error": "Token should not be null"
+      }
+    },
+    {
+      "name": "missing-obj-id",
+      "raw": {
+        "ret": null,
+        "err_code": 503,
+        "err_msg": "Missing args"
+      },
+      "python": {
+        "error": "Missing args"
+      }
+    },
+    {
+      "name": "missing-username",
+      "raw": {
+        "ret": null,
+        "err_code": 503,
+        "err_msg": "Missing args"
+      },
+      "python": {
+        "error": "Missing args"
+      }
+    },
+    {
+      "name": "invalid-operation",
+      "raw": {
+        "ret": null,
+        "err_code": 500,
+        "err_msg": "Invalid operation type."
+      },
+      "python": {
+        "error": "Invalid operation type."
+      }
+    },
+    {
+      "name": "issue-view",
+      "raw": {
+        "ret": "view"
+      },
+      "python": {
+        "ret": "view"
+      }
+    },
+    {
+      "name": "check-view",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "view",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "view",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-downloadblks",
+      "raw": {
+        "ret": "downloadblks"
+      },
+      "python": {
+        "ret": "downloadblks"
+      }
+    },
+    {
+      "name": "check-downloadblks",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "downloadblks",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "downloadblks",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-download-dir",
+      "raw": {
+        "ret": "download-dir"
+      },
+      "python": {
+        "ret": "download-dir"
+      }
+    },
+    {
+      "name": "check-download-dir",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "{\"dir\":\"/docs\",\"dir_name\":\"docs\"}",
+          "op": "download-dir",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "{\"dir\":\"/docs\",\"dir_name\":\"docs\"}",
+          "op": "download-dir",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-download-multi",
+      "raw": {
+        "ret": "download-multi"
+      },
+      "python": {
+        "ret": "download-multi"
+      }
+    },
+    {
+      "name": "check-download-multi",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "{\"parent_dir\":\"/docs\",\"file_list\":[\"near\"]}",
+          "op": "download-multi",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "{\"parent_dir\":\"/docs\",\"file_list\":[\"near\"]}",
+          "op": "download-multi",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-download-link",
+      "raw": {
+        "ret": "download-link"
+      },
+      "python": {
+        "ret": "download-link"
+      }
+    },
+    {
+      "name": "check-download-link",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download-link",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download-link",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-download-dir-link",
+      "raw": {
+        "ret": "download-dir-link"
+      },
+      "python": {
+        "ret": "download-dir-link"
+      }
+    },
+    {
+      "name": "check-download-dir-link",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "{\"dir\":\"/docs\",\"dir_name\":\"docs\"}",
+          "op": "download-dir-link",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "{\"dir\":\"/docs\",\"dir_name\":\"docs\"}",
+          "op": "download-dir-link",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-download-multi-link",
+      "raw": {
+        "ret": "download-multi-link"
+      },
+      "python": {
+        "ret": "download-multi-link"
+      }
+    },
+    {
+      "name": "check-download-multi-link",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "{\"parent_dir\":\"/docs\",\"file_list\":[\"near\"]}",
+          "op": "download-multi-link",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "{\"parent_dir\":\"/docs\",\"file_list\":[\"near\"]}",
+          "op": "download-multi-link",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-upload",
+      "raw": {
+        "ret": "upload"
+      },
+      "python": {
+        "ret": "upload"
+      }
+    },
+    {
+      "name": "check-upload",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "upload",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "upload",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-update",
+      "raw": {
+        "ret": "update"
+      },
+      "python": {
+        "ret": "update"
+      }
+    },
+    {
+      "name": "check-update",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "update",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "update",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-upload-link",
+      "raw": {
+        "ret": "upload-link"
+      },
+      "python": {
+        "ret": "upload-link"
+      }
+    },
+    {
+      "name": "check-upload-link",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "upload-link",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "upload-link",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-upload-blks-api",
+      "raw": {
+        "ret": "upload-blks-api"
+      },
+      "python": {
+        "ret": "upload-blks-api"
+      }
+    },
+    {
+      "name": "check-upload-blks-api",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "upload-blks-api",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "upload-blks-api",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-upload-blks-aj",
+      "raw": {
+        "ret": "upload-blks-aj"
+      },
+      "python": {
+        "ret": "upload-blks-aj"
+      }
+    },
+    {
+      "name": "check-upload-blks-aj",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "upload-blks-aj",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "upload-blks-aj",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-update-blks-api",
+      "raw": {
+        "ret": "update-blks-api"
+      },
+      "python": {
+        "ret": "update-blks-api"
+      }
+    },
+    {
+      "name": "check-update-blks-api",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "update-blks-api",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "update-blks-api",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "issue-update-blks-aj",
+      "raw": {
+        "ret": "update-blks-aj"
+      },
+      "python": {
+        "ret": "update-blks-aj"
+      }
+    },
+    {
+      "name": "check-update-blks-aj",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "",
+          "op": "update-blks-aj",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "",
+          "op": "update-blks-aj",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "old-token-after-restart",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    },
+    {
+      "name": "issue-after-restart",
+      "raw": {
+        "ret": "after-restart"
+      },
+      "python": {
+        "ret": "after-restart"
+      }
+    },
+    {
+      "name": "new-token-after-restart",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "new-token-consumed",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    }
+  ],
+  "leading-zero-ttl": [
+    {
+      "name": "issue-short",
+      "raw": {
+        "ret": "short"
+      },
+      "python": {
+        "ret": "short"
+      }
+    },
+    {
+      "name": "short-token-before-expiry",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    },
+    {
+      "name": "short-token-expired",
+      "raw": {
+        "ret": null
+      },
+      "python": {
+        "ret": null
+      }
+    }
+  ],
+  "env-enabled": [
+    {
+      "name": "issue-env",
+      "raw": {
+        "ret": "env"
+      },
+      "python": {
+        "ret": "env"
+      }
+    },
+    {
+      "name": "query-env-enabled",
+      "raw": {
+        "ret": {
+          "repo-id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "obj-id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "username": "owner@example.test"
+        }
+      },
+      "python": {
+        "ret": {
+          "obj_id": "fba017ac82c007510a4dbd3436063c5e9e978675",
+          "op": "download",
+          "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+          "username": "owner@example.test"
+        }
+      }
+    }
+  ]
+}

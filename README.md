@@ -33,7 +33,7 @@ source scripts/env.sh     # 装载 PATH / LD_LIBRARY_PATH / PYTHONPATH
 
 ## 样本验收
 
-[SQLite v2 身份与权限样本](fixtures/v2/README.md) 提供 `make test-permissions`，用独立实例对拍分组的身份与权限 RPC。[v3 分享写入样本](fixtures/v3/README.md) 提供 `make test-share-writes`，重放写入并验证 C 接管。
+[SQLite v2 身份与权限样本](fixtures/v2/README.md) 提供 `make test-permissions`，用独立实例对拍分组的身份与权限 RPC。[v3 分享写入样本](fixtures/v3/README.md) 提供 `make test-share-writes`，重放写入并验证 C 接管。[v4 令牌样本](fixtures/v4/README.md) 提供 `make test-web-tokens`，验证 Web 令牌的签发和消费。
 
 按 [v1 样本说明](fixtures/v1/README.md#取得冻结归档) 放入冻结的 `storage.tar`。归档和主 SQLite 数据库都校验固定的 SHA-256。CI 可以用 `FIXTURES_DIR` 指向准备好的完整样本目录。
 

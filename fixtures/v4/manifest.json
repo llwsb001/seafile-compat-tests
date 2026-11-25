@@ -1,0 +1,490 @@
+{
+  "fixture": "v4",
+  "c_commit": "fa46d4c43a9a23ff2f70acf92c14e6cb28955664",
+  "snapshot": "permissions",
+  "v2_manifest_sha256": "8a5769220d1b740730d398fd6a42d1a9f2bed8b31b32fc1a317663b13ed866d4",
+  "symbols": {
+    "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+    "user": "owner@example.test",
+    "obj": "fba017ac82c007510a4dbd3436063c5e9e978675",
+    "dir": "{\"dir\":\"/docs\",\"dir_name\":\"docs\"}",
+    "multi": "{\"parent_dir\":\"/docs\",\"file_list\":[\"near\"]}"
+  },
+  "concurrent_issue": [
+    "seafile_web_get_access_token",
+    "$repo",
+    "$obj",
+    "download",
+    "$user",
+    1
+  ],
+  "profiles": {
+    "lifecycle": {
+      "enable_via_env": false,
+      "steps": [
+        {
+          "name": "issue-one",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download",
+            "$user",
+            1
+          ],
+          "alias": "one"
+        },
+        {
+          "name": "issue-repeat",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download",
+            "$user",
+            0
+          ],
+          "alias": "repeat"
+        },
+        {
+          "name": "first-consumption",
+          "request": [
+            "seafile_web_query_access_token",
+            "@one"
+          ]
+        },
+        {
+          "name": "second-consumption",
+          "request": [
+            "seafile_web_query_access_token",
+            "@one"
+          ]
+        },
+        {
+          "name": "repeat-first",
+          "request": [
+            "seafile_web_query_access_token",
+            "@repeat"
+          ]
+        },
+        {
+          "name": "repeat-second",
+          "request": [
+            "seafile_web_query_access_token",
+            "@repeat"
+          ]
+        },
+        {
+          "name": "unknown-token",
+          "request": [
+            "seafile_web_query_access_token",
+            "never-issued"
+          ]
+        },
+        {
+          "name": "empty-token",
+          "request": [
+            "seafile_web_query_access_token",
+            ""
+          ]
+        },
+        {
+          "name": "null-token",
+          "request": [
+            "seafile_web_query_access_token",
+            null
+          ]
+        },
+        {
+          "name": "missing-obj-id",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            null,
+            "download",
+            "$user",
+            1
+          ]
+        },
+        {
+          "name": "missing-username",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download"
+          ]
+        },
+        {
+          "name": "invalid-operation",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "invalid-operation",
+            "$user",
+            1
+          ]
+        },
+        {
+          "name": "issue-view",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "view",
+            "$user",
+            2
+          ],
+          "alias": "view"
+        },
+        {
+          "name": "check-view",
+          "request": [
+            "seafile_web_query_access_token",
+            "@view"
+          ]
+        },
+        {
+          "name": "issue-downloadblks",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "downloadblks",
+            "$user",
+            2
+          ],
+          "alias": "downloadblks"
+        },
+        {
+          "name": "check-downloadblks",
+          "request": [
+            "seafile_web_query_access_token",
+            "@downloadblks"
+          ]
+        },
+        {
+          "name": "issue-download-dir",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$dir",
+            "download-dir",
+            "$user",
+            2
+          ],
+          "alias": "download-dir"
+        },
+        {
+          "name": "check-download-dir",
+          "request": [
+            "seafile_web_query_access_token",
+            "@download-dir"
+          ]
+        },
+        {
+          "name": "issue-download-multi",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$multi",
+            "download-multi",
+            "$user",
+            2
+          ],
+          "alias": "download-multi"
+        },
+        {
+          "name": "check-download-multi",
+          "request": [
+            "seafile_web_query_access_token",
+            "@download-multi"
+          ]
+        },
+        {
+          "name": "issue-download-link",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download-link",
+            "$user",
+            2
+          ],
+          "alias": "download-link"
+        },
+        {
+          "name": "check-download-link",
+          "request": [
+            "seafile_web_query_access_token",
+            "@download-link"
+          ]
+        },
+        {
+          "name": "issue-download-dir-link",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$dir",
+            "download-dir-link",
+            "$user",
+            2
+          ],
+          "alias": "download-dir-link"
+        },
+        {
+          "name": "check-download-dir-link",
+          "request": [
+            "seafile_web_query_access_token",
+            "@download-dir-link"
+          ]
+        },
+        {
+          "name": "issue-download-multi-link",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$multi",
+            "download-multi-link",
+            "$user",
+            2
+          ],
+          "alias": "download-multi-link"
+        },
+        {
+          "name": "check-download-multi-link",
+          "request": [
+            "seafile_web_query_access_token",
+            "@download-multi-link"
+          ]
+        },
+        {
+          "name": "issue-upload",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "upload",
+            "$user",
+            2
+          ],
+          "alias": "upload"
+        },
+        {
+          "name": "check-upload",
+          "request": [
+            "seafile_web_query_access_token",
+            "@upload"
+          ]
+        },
+        {
+          "name": "issue-update",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "update",
+            "$user",
+            2
+          ],
+          "alias": "update"
+        },
+        {
+          "name": "check-update",
+          "request": [
+            "seafile_web_query_access_token",
+            "@update"
+          ]
+        },
+        {
+          "name": "issue-upload-link",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "upload-link",
+            "$user",
+            2
+          ],
+          "alias": "upload-link"
+        },
+        {
+          "name": "check-upload-link",
+          "request": [
+            "seafile_web_query_access_token",
+            "@upload-link"
+          ]
+        },
+        {
+          "name": "issue-upload-blks-api",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "upload-blks-api",
+            "$user",
+            2
+          ],
+          "alias": "upload-blks-api"
+        },
+        {
+          "name": "check-upload-blks-api",
+          "request": [
+            "seafile_web_query_access_token",
+            "@upload-blks-api"
+          ]
+        },
+        {
+          "name": "issue-upload-blks-aj",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "upload-blks-aj",
+            "$user",
+            2
+          ],
+          "alias": "upload-blks-aj"
+        },
+        {
+          "name": "check-upload-blks-aj",
+          "request": [
+            "seafile_web_query_access_token",
+            "@upload-blks-aj"
+          ]
+        },
+        {
+          "name": "issue-update-blks-api",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "update-blks-api",
+            "$user",
+            2
+          ],
+          "alias": "update-blks-api"
+        },
+        {
+          "name": "check-update-blks-api",
+          "request": [
+            "seafile_web_query_access_token",
+            "@update-blks-api"
+          ]
+        },
+        {
+          "name": "issue-update-blks-aj",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "",
+            "update-blks-aj",
+            "$user",
+            2
+          ],
+          "alias": "update-blks-aj"
+        },
+        {
+          "name": "check-update-blks-aj",
+          "request": [
+            "seafile_web_query_access_token",
+            "@update-blks-aj"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "old-token-after-restart",
+          "request": [
+            "seafile_web_query_access_token",
+            "@repeat"
+          ]
+        },
+        {
+          "name": "issue-after-restart",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download",
+            "$user",
+            1
+          ],
+          "alias": "after-restart"
+        },
+        {
+          "name": "new-token-after-restart",
+          "request": [
+            "seafile_web_query_access_token",
+            "@after-restart"
+          ]
+        },
+        {
+          "name": "new-token-consumed",
+          "request": [
+            "seafile_web_query_access_token",
+            "@after-restart"
+          ]
+        }
+      ]
+    },
+    "leading-zero-ttl": {
+      "enable_via_env": false,
+      "ttl": "03",
+      "steps": [
+        {
+          "name": "issue-short",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download",
+            "$user",
+            0
+          ],
+          "alias": "short"
+        },
+        {
+          "name": "short-token-before-expiry",
+          "request": [
+            "seafile_web_query_access_token",
+            "@short"
+          ]
+        },
+        {
+          "name": "short-token-expired",
+          "request": [
+            "seafile_web_query_access_token",
+            "@short"
+          ],
+          "wait_seconds": 3.2
+        }
+      ]
+    },
+    "env-enabled": {
+      "enable_via_env": true,
+      "steps": [
+        {
+          "name": "issue-env",
+          "request": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$obj",
+            "download",
+            "$user",
+            1
+          ],
+          "alias": "env"
+        },
+        {
+          "name": "query-env-enabled",
+          "request": [
+            "seafile_web_query_access_token",
+            "@env"
+          ]
+        }
+      ]
+    }
+  }
+}
