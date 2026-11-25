@@ -1,0 +1,676 @@
+{
+  "ordinary-library-files": {
+    "steps": [
+      {
+        "name": "read-owner-permission",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "read-readonly-permission",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "read-writer-permission",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "preflight-existing-root",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "post-dir",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$dir"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "outgoing"
+            ],
+            "description": "Added directory \"outgoing\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "mkdir-parents",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$parents"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Added directory \"team/incoming\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "mkdir-existing-is-idempotent",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$parents"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "preflight-missing-dir",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "post-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$file"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Added \"草稿.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "read-new-empty-file",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "read-new-empty-file-dirent",
+        "raw": {
+          "ret": {
+            "obj-id": "0000000000000000000000000000000000000000",
+            "obj-name": "草稿.txt",
+            "mode": 33188,
+            "version": 1,
+            "mtime": "<unix-seconds>",
+            "size": 0,
+            "modifier": "writer@example.test",
+            "permission": null,
+            "is-locked": false,
+            "lock-owner": null,
+            "lock-time": 0,
+            "is-shared": false
+          }
+        },
+        "python": {
+          "ret": {
+            "is_locked": false,
+            "is_shared": false,
+            "lock_owner": null,
+            "lock_time": 0,
+            "mode": 33188,
+            "modifier": "writer@example.test",
+            "mtime": "<unix-seconds>",
+            "obj_id": "0000000000000000000000000000000000000000",
+            "obj_name": "草稿.txt",
+            "permission": null,
+            "size": 0,
+            "version": 1
+          }
+        }
+      },
+      {
+        "name": "post-existing-rejected",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "file already exists"
+        },
+        "python": {
+          "error": "file already exists"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$file"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "post-dir-invalid-name-rejected",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid dir name"
+        },
+        "python": {
+          "error": "Invalid dir name"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$file"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "post-file-missing-parent",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Failed to put dir"
+        },
+        "python": {
+          "error": "Failed to put dir"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$file"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "mkdir-rejects-absolute-relative-path",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid relative path"
+        },
+        "python": {
+          "error": "Invalid relative path"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$file"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "rename-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$rename"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Renamed \"草稿.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "rename-conflict",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "file already exists"
+        },
+        "python": {
+          "error": "file already exists"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$rename"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "move-file-in-library",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$move"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Moved \"送审.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "moved-file-visible",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "source-no-longer-present",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "post-second-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$second"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Added \"second.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "move-conflict-disambiguates",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$conflict"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Moved \"second.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "move-preserves-existing-name",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "move-writes-suffixed-name",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "delete-within-directory",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$delete"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "team",
+              "outgoing"
+            ],
+            "description": "Deleted \"review.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "delete-missing-file-is-idempotent",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$delete"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "batch-delete-from-repo-root-paths",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$batch_delete"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "outgoing"
+            ],
+            "description": "Deleted \"review (1).txt\" and 1 more files",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "deleted-file-absent-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "surviving-directory-after-restart",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "capture-restarted-tree-root",
+        "raw": {
+          "ret": "$batch_root"
+        },
+        "python": {
+          "ret": "$batch_root"
+        }
+      },
+      {
+        "name": "read-commit-list-for-conflict-preflight",
+        "raw": {
+          "ret": [
+            {
+              "id": "$batch_delete",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Deleted \"review (1).txt\" and 1 more files",
+              "ctime": "<unix-seconds>",
+              "parent-id": "$delete",
+              "second-parent-id": null,
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "root-id": "$batch_root",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": "<unix-seconds>",
+              "desc": "Deleted \"review (1).txt\" and 1 more files",
+              "device_name": null,
+              "id": "$batch_delete",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "$delete",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "$batch_root",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-go-head-and-parent",
+        "raw": {
+          "ret": {
+            "id": "$batch_delete",
+            "creator-name": "owner@example.test",
+            "creator": "0000000000000000000000000000000000000000",
+            "desc": "Deleted \"review (1).txt\" and 1 more files",
+            "ctime": "<unix-seconds>",
+            "parent-id": "$delete",
+            "second-parent-id": null,
+            "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "root-id": "$batch_root",
+            "version": 1,
+            "new-merge": false,
+            "conflict": false,
+            "rev-file-id": null,
+            "rev-file-size": 0,
+            "rev-renamed-old-path": null,
+            "device-name": null,
+            "client-version": null,
+            "next-start-commit": null
+          }
+        },
+        "python": {
+          "ret": {
+            "client_version": null,
+            "conflict": false,
+            "creator": "0000000000000000000000000000000000000000",
+            "creator_name": "owner@example.test",
+            "ctime": "<unix-seconds>",
+            "desc": "Deleted \"review (1).txt\" and 1 more files",
+            "device_name": null,
+            "id": "$batch_delete",
+            "new_merge": false,
+            "next_start_commit": null,
+            "parent_id": "$delete",
+            "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "rev_file_id": null,
+            "rev_file_size": 0,
+            "rev_renamed_old_path": null,
+            "root_id": "$batch_root",
+            "second_parent_id": null,
+            "version": 1
+          }
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "outgoing"
+            ],
+            "description": "Deleted \"review (1).txt\" and 1 more files",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "c-appends-next-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$handoff"
+            ]
+          ]
+        },
+        "commits": {
+          "head": {
+            "root_entries": [
+              "outgoing"
+            ],
+            "description": "Added \"handoff.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "c-reads-appended-empty-file",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  }
+}

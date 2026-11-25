@@ -1,0 +1,378 @@
+{
+  "same-owner-ordinary-libraries": {
+    "c_setup": [
+      {
+        "name": "c-creates-nested-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-posts-folder-sample",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-posts-file-sample",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-creates-destination-folder",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "c-creates-conflicting-destination",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "c-reads-original-object",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "owner-has-source-write",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "owner-has-target-write",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "missing-source-preserves-both-branches",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to move"
+        },
+        "python": {
+          "error": "Failed to move"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "sync-move-renames-collision-and-publishes-both-parents",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_sync"
+            ]
+          ],
+          "target": [
+            [
+              "$target_sync"
+            ]
+          ]
+        },
+        "commits": {
+          "source": {
+            "root_entries": [
+              "transfer"
+            ],
+            "description": "Deleted \"report.txt\"",
+            "ctime": "<unix-seconds>"
+          },
+          "target": {
+            "root_entries": [
+              "out"
+            ],
+            "description": "Added \"report.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "moved": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "sync-move-removes-original",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "sync-move-keeps-target-existing-file",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "sync-move-keeps-source-content-id",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        }
+      },
+      {
+        "name": "start-background-folder-move",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$copy_task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$copy_task"
+          }
+        }
+      },
+      {
+        "name": "background-task-completes-and-publishes-both-parents",
+        "raw": {
+          "ret": {
+            "done": 1,
+            "total": 1,
+            "canceled": false,
+            "failed": false,
+            "failed-reason": null,
+            "successful": true
+          }
+        },
+        "python": {
+          "ret": {
+            "canceled": false,
+            "done": 1,
+            "failed": false,
+            "failed_reason": null,
+            "successful": true,
+            "total": 1
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_async"
+            ]
+          ],
+          "target": [
+            [
+              "$target_async"
+            ]
+          ]
+        },
+        "commits": {
+          "source": {
+            "root_entries": [],
+            "description": "Removed directory \"transfer\"",
+            "ctime": "<unix-seconds>"
+          },
+          "target": {
+            "root_entries": [
+              "out",
+              "incoming"
+            ],
+            "description": "Added directory \"incoming\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "moved": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "completed-task-retired",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "background-move-removes-source-tree",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "sync-moved-content-survives-restart",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        }
+      },
+      {
+        "name": "async-moved-content-survives-restart",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-moved-file",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        }
+      },
+      {
+        "name": "c-reads-nested-moved-file",
+        "raw": {
+          "ret": "$file_oid"
+        },
+        "python": {
+          "ret": "$file_oid"
+        },
+        "files": {
+          "nested": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "c-continues-source-branch",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$c_source"
+            ]
+          ]
+        },
+        "commits": {
+          "source": {
+            "root_entries": [
+              "new-source.txt"
+            ],
+            "description": "Added \"new-source.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "c-continues-target-branch",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$c_target"
+            ]
+          ]
+        },
+        "commits": {
+          "target": {
+            "root_entries": [
+              "out",
+              "new-target.txt",
+              "incoming"
+            ],
+            "description": "Added \"new-target.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ]
+  }
+}
