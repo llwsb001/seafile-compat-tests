@@ -39,6 +39,19 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
   --record /tmp/seafile-v7-baseline.expected.json
 ```
 
+## 文件对象接管
+
+`make test-fileserver-objects` 在临时目录生成普通库和加密库，使用锁定的 C 基线加载 Go 写出的提交链和目录。C 通过 HTTP 返回两个文件块、普通文件和空文件，回放校验块 ID 并用 OpenSSL 解密合成数据里的加密块。Go 对象测试也会分别复算文件和目录的 ID。
+
+在运行锁定 C 二进制的 Linux 环境准备 OpenSSL，并将 `SEAFILE_TARGET_OBJECT_TEST_BIN` 设为绝对路径。用包含 `TestSQLiteWriteFileObjects` 的服务端代码构建样本生成器。
+
+```sh
+go -C "$SEAFILE_SERVER_DIR/fileserver" test -c -o "$SEAFILE_TARGET_OBJECT_TEST_BIN" .
+make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_OBJECT_TEST_BIN="$SEAFILE_TARGET_OBJECT_TEST_BIN"
+```
+
 ## 场景格式
 
 每个 `<场景组>.json` 定义 `profiles`，各 profile 选择 v2 `snapshot` 并提供 `steps`。可选的 `c_setup`、`after_restart`、`after_c_handoff` 分别在 C 准备阶段、待测实现重启后、同数据的 C 接管阶段运行。所有阶段共用当前副本和捕获的符号。可通过 `management` 和 `share_writes` 为 Go 核心打开对应 RPC。
@@ -49,11 +62,27 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
 
 `wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
 
+`response: "status"` 比较状态和指定的响应头。`pack-fs` 逐帧校验 40 字节 ID、4 字节大端长度和载荷摘要。`sort_json_by` 对返回顺序未固定的 JSON 列表按指定字段排序。profile 的 `notification` 开启通知配置，`notification-jwt` 校验签名、账号、库 ID 和 72 小时有效期。
+
 `inputs` 在各数据副本生成由 UTF-8 文本及重复次数组成的合成文件，并把文件路径存为同名符号，可用于 `c_setup` 的 RPC 参数。`seahub` 声明内部鉴权请求和对应响应，未匹配的有效内部请求返回 403。`response_http_dates` 将选定响应头中的有效 UTC 时间校验后替换为固定标记。
 
 `capture` 可给 RPC 的 `ret` 或单个 HTTP JSON 响应字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
 
 `rpc` 参数中的 `{"json": ...}` 在替换符号后编码为 Searpc 字符串。`zip_progress` 通过 Python 客户端读取进度，`readiness: "ready"` 可轮询至就绪或失败。`response: "zip"` 验证 ZIP 目录和文件内容，可用 `zip_encoding` 指定无 UTF-8 标志的文件名编码。
+
+## 桌面同步读取
+
+`SCENARIO_SET=sync-read` 对拍批量与单库 head、完整与增量 FS 对象、对象帧、缺失对象、加密块、`block-map`、可访问库和通知 JWT。加密文件来自锁定的 v5 合成归档。
+
+真实客户端验收使用 `versions.lock` 锁定的 `seaf-daemon`。在可绑定本地 `8082` 的隔离 Linux 环境准备客户端和服务二进制。回放从零克隆加密库，用 C 写入一个新的文件，再用同一客户端的数据目录和 Go fileserver 完成增量下载。两次都校验检出文件的明文 SHA-256。 [客户端版本](../../versions.lock)
+
+```sh
+make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_CORE_BIN="$SEAFILE_TARGET_CORE_BIN" \
+  SEAFILE_TARGET_FILESERVER_BIN="$SEAFILE_TARGET_FILESERVER_BIN" \
+  SEAFILE_SYNC_CLIENT_BIN="$SEAFILE_SYNC_CLIENT_BIN"
+```
 
 ## 路由与调用方
 

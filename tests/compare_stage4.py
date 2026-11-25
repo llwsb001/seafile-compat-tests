@@ -17,7 +17,7 @@ import time
 from compare_permissions import DATABASES, call_raw, load_scenarios, prepare, read_json, sha256
 from compare_read_rpc import normalized_response, typed_response
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
-from verify_fixtures import commit_id, fs_id, object_path, read_object
+from verify_fixtures import commit_id, fs_id, load_json, object_path, read_object
 
 
 SENSITIVE_FIELDS = {"password", "passwd", "password-hash", "pwd-hash", "key", "iv", "token"}
@@ -156,24 +156,59 @@ def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None, pa
     }
 
 
+def inspect_file(root, repo, oid, path, sha256):
+    storage = root / "data/storage"
+    directory = load_json(storage, "commits", repo, oid)["root_id"]
+    names = path.strip("/").split("/")
+    for index, name in enumerate(names):
+        entries = load_json(storage, "fs", repo, directory)["dirents"]
+        entry, = [entry for entry in entries if entry["name"] == name]
+        directory = entry["id"]
+        check("文件路径类型", index != len(names) - 1, bool(entry["mode"] & 0o040000))
+    data, _ = read_object(object_path(storage, "fs", repo, directory), "fs")
+    check("文件对象 ID", directory, fs_id(data))
+    checksum = digest()
+    size = 0
+    for block in json.loads(data)["block_ids"]:
+        with object_path(storage, "blocks", repo, block).open("rb") as source:
+            while chunk := source.read(65536):
+                checksum.update(chunk)
+                size += len(chunk)
+    check("文件内容 SHA-256", sha256, checksum.hexdigest())
+    check("文件内容长度", entry["size"], size)
+    return {"size": size, "sha256": checksum.hexdigest()}
+
+
+def replay_rpc(client, step):
+    method, *params = step["request"]
+    if step.get("raw_only"):
+        return call_raw(client, step["request"]), None
+    client.response = None
+    typed = typed_response(client, step.get("python_method", method), params)
+    if client.response is None:
+        raise ValueError(f"{step['name']} 没有原始响应")
+    return client.response, json.loads(normalized_response(typed))
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
     for item in steps:
-        step = substitute({key: value for key, value in item.items() if key != "commits"}, symbols)
-        method, *params = step["request"]
-        typed = None
-        if step.get("raw_only"):
-            raw = call_raw(client, step["request"])
-        else:
-            client.response = None
-            typed = typed_response(client, step.get("python_method", method), params)
-            raw = client.response
-            if raw is None:
-                raise ValueError(f"{step['name']} 没有原始响应")
-            typed = json.loads(normalized_response(typed))
+        step = substitute({key: value for key, value in item.items() if key not in ("commits", "files")}, symbols)
+        raw, typed = replay_rpc(client, step)
+        if step.get("wait_for_copy_task"):
+            deadline = time.monotonic() + 8
+            while not (raw.get("ret") or {}).get("successful"):
+                state = raw.get("ret")
+                if not state or state.get("failed") or state.get("canceled") or time.monotonic() >= deadline:
+                    raise ValueError(f"{step['name']} 的复制任务未成功结束")
+                time.sleep(0.05)
+                raw, typed = replay_rpc(client, step)
         if alias := step.get("capture"):
-            capture(raw.get("ret"), alias, symbols, aliases, step.get("capture_pattern"))
+            value = raw.get("ret")
+            if key := step.get("capture_key"):
+                value = value[key]
+            capture(value, alias, symbols, aliases, step.get("capture_pattern"))
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
             rows = inspect_database(root, queries)
@@ -186,6 +221,10 @@ def replay(client, root, steps, symbols, aliases, earliest):
         if commits := item.get("commits"):
             observed["commits"] = {
                 label: inspect_commit(root, **substitute(spec, symbols)) for label, spec in commits.items()
+            }
+        if files := item.get("files"):
+            observed["files"] = {
+                label: inspect_file(root, **substitute(spec, symbols)) for label, spec in files.items()
             }
         if spec := step.get("decrypt"):
             observed["decryption"] = verify_decryption(root, spec, raw)
