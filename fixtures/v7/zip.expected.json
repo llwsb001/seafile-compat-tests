@@ -1,0 +1,873 @@
+{
+  "browser-zip-and-file-links": {
+    "c_setup": [
+      {
+        "name": "create-top-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-empty-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-shared-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-archive-root",
+        "rpc": {
+          "ret": "$root"
+        }
+      },
+      {
+        "name": "read-shared-file-id",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare-folder",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "folder-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "download-folder",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-type": [
+              "application/zip"
+            ],
+            "content-length": [
+              "<archive-size>"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E5%BD%92%E6%A1%A3.zip;filename=\"download.zip\""
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ]
+          },
+          "body": [
+            {
+              "file": "归档/a/same.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "file": "归档/b/same.txt",
+              "size": 19,
+              "sha256": "828e8a4d2b5eed659cb8bc4b84ef09848f32e7d87acb8098b188830d5fa7044f"
+            },
+            {
+              "file": "归档/报告.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "directory": "归档/空/"
+            }
+          ]
+        }
+      },
+      {
+        "name": "folder-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "folder-token-consumed",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 24,
+            "sha256": "9e89e0cf6c948c790077ba4bd3d7a524aa5637bb02b26c5997e7620c41bcb7ff"
+          }
+        }
+      },
+      {
+        "name": "prepare-share-multi",
+        "rpc": {
+          "ret": "$multi"
+        }
+      },
+      {
+        "name": "multi-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "download-share-multi",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-type": [
+              "application/zip"
+            ],
+            "content-length": [
+              "<archive-size>"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''documents-export-<date>.zip;filename=\"documents-export-<date>.zip\""
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ]
+          },
+          "body": [
+            {
+              "file": "same (1).txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "file": "same.txt",
+              "size": 19,
+              "sha256": "828e8a4d2b5eed659cb8bc4b84ef09848f32e7d87acb8098b188830d5fa7044f"
+            },
+            {
+              "file": "报告.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "directory": "空/"
+            }
+          ]
+        }
+      },
+      {
+        "name": "multi-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "prepare-cancel-target",
+        "rpc": {
+          "ret": "$cancel"
+        }
+      },
+      {
+        "name": "cancel-target-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "cancel-archive",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-canceled-progress",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 1
+          }
+        }
+      },
+      {
+        "name": "canceled-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "canceled-archive-unavailable",
+        "http": {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "size": 23,
+            "sha256": "8d1b84159f4157b1c7b96416904d2a6618b4cfd6901e65435ffa8fe80e1638b3"
+          }
+        }
+      },
+      {
+        "name": "prepare-conditional-target",
+        "rpc": {
+          "ret": "$conditional"
+        }
+      },
+      {
+        "name": "conditional-target-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "conditional-archive",
+        "http": {
+          "status": 304,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "conditional-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "missing-zip-token",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 24,
+            "sha256": "9e89e0cf6c948c790077ba4bd3d7a524aa5637bb02b26c5997e7620c41bcb7ff"
+          }
+        }
+      },
+      {
+        "name": "invalid-zip-selection",
+        "rpc": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to parse download dir data."
+        }
+      },
+      {
+        "name": "share-download",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$file_id"
+            ],
+            "cache-control": [
+              "public, no-cache"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A.txt;filename=\"download.txt\""
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "18"
+            ],
+            "content-range": []
+          },
+          "body": {
+            "size": 18,
+            "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+          }
+        }
+      },
+      {
+        "name": "share-preview-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$file_id"
+            ],
+            "cache-control": [
+              "public, no-cache"
+            ],
+            "content-disposition": [
+              "inline;filename*=utf-8''%E6%8A%A5%E5%91%8A.txt;filename=\"download.txt\""
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "4"
+            ],
+            "content-range": [
+              "bytes 0-3/18"
+            ]
+          },
+          "body": {
+            "size": 4,
+            "sha256": "316d977e2a4f503d1657fad2102b119f03be8dec32044886c4b916294ac364ad"
+          }
+        }
+      },
+      {
+        "name": "share-conditional",
+        "http": {
+          "status": 304,
+          "headers": {
+            "etag": [],
+            "cache-control": [],
+            "content-disposition": [],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-range": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "share-permission-denied",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 19,
+            "sha256": "30a78e7036a4d622ef907164cc5d05b76c01f1926274a5b2639982fe2fb4d8b2"
+          }
+        }
+      },
+      {
+        "name": "share-expired",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 17,
+            "sha256": "b6dc39ac33b6f65c8dc60252b670295614e30271c0079d3cb3e745429385abbd"
+          }
+        }
+      },
+      {
+        "name": "share-missing",
+        "http": {
+          "status": 404,
+          "headers": {},
+          "body": {
+            "size": 21,
+            "sha256": "a7555ca18b31ac51c4fa64cad767d3c095b3256f3508d9f7afcca4f4cb29445d"
+          }
+        }
+      },
+      {
+        "name": "share-kind-mismatch",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 19,
+            "sha256": "a2f0852a4be530fbcd084ebfc18a0ba9617fee74520ce405d479d44c17e00a87"
+          }
+        }
+      }
+    ]
+  },
+  "zip-encrypted": {
+    "c_setup": [
+      {
+        "name": "create-encrypted-archive-repo",
+        "rpc": {
+          "ret": "$repo"
+        }
+      },
+      {
+        "name": "unlock-archive-for-writing",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-encrypted-archive-folder",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-encrypted-archive-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-encrypted-archive-root",
+        "rpc": {
+          "ret": "$root"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare-locked-archive",
+        "rpc": {
+          "ret": "$locked"
+        }
+      },
+      {
+        "name": "locked-archive-fails",
+        "rpc": {
+          "ret": {
+            "zipped": 0,
+            "total": 1,
+            "failed": 1,
+            "failed_reason": "internal error",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "locked-archive-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "unlock-archive-for-download",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "prepare-encrypted-archive",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "encrypted-archive-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 1,
+            "total": 1,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "download-decrypted-archive",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-type": [
+              "application/zip"
+            ],
+            "content-length": [
+              "<archive-size>"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E5%BD%92%E6%A1%A3.zip;filename=\"download.zip\""
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ]
+          },
+          "body": [
+            {
+              "file": "归档/报告.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "zip-expiry": {
+    "c_setup": [
+      {
+        "name": "create-top-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-empty-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-shared-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-archive-root",
+        "rpc": {
+          "ret": "$root"
+        }
+      },
+      {
+        "name": "read-shared-file-id",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare-expiring-archive",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "expiring-archive-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "expired-archive-token",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": {
+            "size": 24,
+            "sha256": "9e89e0cf6c948c790077ba4bd3d7a524aa5637bb02b26c5997e7620c41bcb7ff"
+          }
+        }
+      },
+      {
+        "name": "expired-token-progress-still-visible",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      }
+    ]
+  },
+  "zip-size-limit": {
+    "c_setup": [
+      {
+        "name": "create-top-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-empty-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-shared-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-over-limit",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-archive-root",
+        "rpc": {
+          "ret": "$root"
+        }
+      },
+      {
+        "name": "read-shared-file-id",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare-oversized-archive",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "oversized-archive-fails",
+        "rpc": {
+          "ret": {
+            "zipped": 0,
+            "total": 1,
+            "failed": 1,
+            "failed_reason": "size too large",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "failed-progress-removed",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "oversized-archive-cannot-download",
+        "http": {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "size": 23,
+            "sha256": "8d1b84159f4157b1c7b96416904d2a6618b4cfd6901e65435ffa8fe80e1638b3"
+          }
+        }
+      }
+    ]
+  },
+  "zip-windows-encoding": {
+    "c_setup": [
+      {
+        "name": "create-top-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-empty-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-source-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-shared-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-a",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "write-file-b",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-archive-root",
+        "rpc": {
+          "ret": "$root"
+        }
+      },
+      {
+        "name": "read-shared-file-id",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare-windows-archive",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "windows-archive-ready",
+        "rpc": {
+          "ret": {
+            "zipped": 3,
+            "total": 3,
+            "failed": 0,
+            "failed_reason": "",
+            "canceled": 0
+          }
+        }
+      },
+      {
+        "name": "download-windows-archive",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-type": [
+              "application/zip"
+            ],
+            "content-length": [
+              "<archive-size>"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E5%BD%92%E6%A1%A3.zip;filename=\"download.zip\""
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ]
+          },
+          "body": [
+            {
+              "file": "归档/a/same.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "file": "归档/b/same.txt",
+              "size": 19,
+              "sha256": "828e8a4d2b5eed659cb8bc4b84ef09848f32e7d87acb8098b188830d5fa7044f"
+            },
+            {
+              "file": "归档/报告.txt",
+              "size": 18,
+              "sha256": "6072b430791ba4f079bc7c0d0460445d800fdfc8c843fe066066acfb11bdbd00"
+            },
+            {
+              "directory": "归档/空/"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
