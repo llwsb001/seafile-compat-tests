@@ -68,3 +68,7 @@ test-web-tokens:
 
 test-stage4:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_stage4.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")
+
+.PHONY: test-repo-create
+test-repo-create:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_repo_create.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")

@@ -5,6 +5,7 @@ import argparse
 from contextlib import closing
 import json
 from pathlib import Path
+import re
 import socket
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -13,6 +14,7 @@ import time
 from compare_permissions import DATABASES, call_raw, load_scenarios, prepare, read_json, sha256
 from compare_read_rpc import normalized_response, typed_response
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
+from verify_fixtures import commit_id, fs_id, object_path, read_object
 
 
 SENSITIVE_FIELDS = {"password", "passwd", "password-hash", "pwd-hash", "key", "iv", "token"}
@@ -48,11 +50,60 @@ def inspect_database(root, queries):
     return results
 
 
+def capture(value, alias, symbols, aliases, pattern=None):
+    if (not isinstance(value, str) or not value or alias in symbols or value in aliases
+            or (pattern and not re.fullmatch(pattern, value))):
+        raise ValueError(f"{alias} 无法作为唯一符号记录")
+    symbols[alias] = value
+    aliases[value] = "$" + alias
+
+
+def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None):
+    storage = root / "data/storage"
+    for identifier in (repo, store):
+        if not re.fullmatch(r"[0-9a-f-]{36}", identifier):
+            raise ValueError("库 ID 格式错误")
+    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+        raise ValueError("提交 ID 格式错误")
+    def read_commit(owner, identifier):
+        data, _ = read_object(object_path(storage, "commits", owner, identifier), "commits")
+        obj = json.loads(data)
+        check("提交对象 ID", identifier, commit_id(data))
+        check("提交对象库 ID", owner, obj["repo_id"])
+        return obj
+
+    def read_directory(identifier):
+        if not re.fullmatch(r"[0-9a-f]{40}", identifier):
+            raise ValueError("目录 ID 格式错误")
+        if identifier == "0" * 40:
+            return []
+        data, _ = read_object(object_path(storage, "fs", store, identifier), "fs")
+        check("目录对象 ID", identifier, fs_id(data))
+        return json.loads(data)["dirents"]
+
+    commit = read_commit(repo, oid)
+    root_id = commit["root_id"]
+    if source_oid is not None:
+        current_id = read_commit(store, source_oid)["root_id"]
+        for name in source_path.strip("/").split("/"):
+            entries = [entry for entry in read_directory(current_id)
+                       if entry["name"] == name and entry["mode"] & 0o040000]
+            if len(entries) != 1:
+                raise ValueError(f"源库未找到唯一目录 {name}")
+            current_id = entries[0]["id"]
+        check("虚拟库与源库目录对象", current_id, root_id)
+    return {
+        "root_entries": [entry["name"] for entry in read_directory(root_id)],
+        "description": commit["description"],
+        "ctime": commit["ctime"],
+    }
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
     for item in steps:
-        step = substitute(item, symbols)
+        step = substitute({key: value for key, value in item.items() if key != "commits"}, symbols)
         method, *params = step["request"]
         typed = None
         if step.get("raw_only"):
@@ -65,14 +116,20 @@ def replay(client, root, steps, symbols, aliases, earliest):
                 raise ValueError(f"{step['name']} 没有原始响应")
             typed = json.loads(normalized_response(typed))
         if alias := step.get("capture"):
-            value = raw.get("ret")
-            if not isinstance(value, str) or not value or alias in symbols or value in aliases:
-                raise ValueError(f"{step['name']} 返回值无法作为唯一符号记录")
-            symbols[alias] = value
-            aliases[value] = "$" + alias
+            capture(raw.get("ret"), alias, symbols, aliases, step.get("capture_pattern"))
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
-            observed["sqlite"] = inspect_database(root, queries)
+            rows = inspect_database(root, queries)
+            for label, query in queries.items():
+                if alias := query.get("capture"):
+                    if len(rows[label]) != 1 or len(rows[label][0]) != 1:
+                        raise ValueError(f"{label} 必须返回一个单元格")
+                    capture(rows[label][0][0], alias, symbols, aliases, query.get("capture_pattern"))
+            observed["sqlite"] = rows
+        if commits := item.get("commits"):
+            observed["commits"] = {
+                label: inspect_commit(root, **substitute(spec, symbols)) for label, spec in commits.items()
+            }
         yield normalize(observed, aliases, step.get("time_fields", []), earliest, int(time.time()))
 
 
@@ -84,11 +141,11 @@ def observe(binary, c_binary, root, profile, *, go):
     aliases = {}
     earliest = int(time.time())
     output = {}
-    for phase in ("steps", "after_restart", "after_c_handoff"):
+    for phase in ("c_setup", "steps", "after_restart", "after_c_handoff"):
         if phase not in profile:
             continue
-        use_go = go and phase != "after_c_handoff"
-        start = c_binary if phase == "after_c_handoff" else binary
+        use_go = go and phase in ("steps", "after_restart")
+        start = binary if use_go else c_binary
         management = use_go and profile.get("management", False)
         writes = use_go and profile.get("share_writes", False)
         extra_args = ("--enable-management-rpcs",) if management else ()
@@ -97,8 +154,8 @@ def observe(binary, c_binary, root, profile, *, go):
     return output
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(version="v5", description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("fixtures", type=Path)
     parser.add_argument("suite")
     parser.add_argument("baseline", type=Path)
@@ -118,8 +175,8 @@ def main():
         fixtures = args.fixtures.resolve()
         manifest = read_json(fixtures / "manifest.json")
         v2 = fixtures.parent / "v2"
-        if manifest["fixture"] != "v5" or manifest["c_commit"] != BASELINE_COMMIT:
-            raise ValueError("v5 基线版本不匹配")
+        if manifest["fixture"] != version or manifest["c_commit"] != BASELINE_COMMIT:
+            raise ValueError(f"{version} 基线版本不匹配")
         if sha256(v2 / "manifest.json") != manifest["v2_manifest_sha256"]:
             raise ValueError("v2 清单 SHA-256 不匹配")
         paths = [fixtures / f"{args.suite}.json"]
@@ -156,7 +213,7 @@ def main():
                     output.write("\n")
         return 0
     except (KeyError, OSError, ValueError, sqlite3.Error) as err:
-        parser.exit(1, f"v5 对拍失败：{err}\n")
+        parser.exit(1, f"{version} 对拍失败：{err}\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,45 @@
+{
+  "profiles": {
+    "empty-library": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {"owner": "owner@example.test"},
+      "steps": [
+        {
+          "name": "create-empty-library",
+          "request": ["seafile_create_repo", "v6 ordinary", "compatibility fixture", "$owner", null, 2, null, null],
+          "capture": "repo",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "inspect-initial-publication",
+          "request": ["seafile_get_repo_owner", "$repo"],
+          "inspect": {
+            "repo": {"sql": "SELECT repo_id FROM Repo WHERE repo_id = ?", "params": ["$repo"]},
+            "owner": {"sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?", "params": ["$repo"]},
+            "head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$repo"], "capture": "head"},
+            "info": {"sql": "SELECT name, version, is_encrypted, last_modifier, status, type FROM RepoInfo WHERE repo_id = ?", "params": ["$repo"]},
+            "virtual": {"sql": "SELECT origin_repo, path FROM VirtualRepo WHERE repo_id = ?", "params": ["$repo"]}
+          },
+          "commits": {"initial": {"repo": "$repo", "store": "$repo", "oid": "$head"}},
+          "time_fields": ["ctime"]
+        },
+        {"name": "creation-does-not-publish-update", "request": ["pop_event", "seaf_server.event"]}
+      ],
+      "after_restart": [
+        {"name": "empty-root-after-restart", "request": ["seafile_list_dir_by_path", "$repo", "$head", "/"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-opens-empty-root", "request": ["seafile_list_dir_by_path", "$repo", "$head", "/"]},
+        {"name": "C-writes-empty-file", "request": ["seafile_post_empty_file", "$repo", "/", "handoff.txt", "$owner"]},
+        {
+          "name": "C-publishes-next-commit",
+          "request": ["seafile_get_repo_owner", "$repo"],
+          "inspect": {"head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$repo"], "capture": "new_head"}},
+          "commits": {"after_write": {"repo": "$repo", "store": "$repo", "oid": "$new_head"}},
+          "time_fields": ["ctime"]
+        }
+      ]
+    }
+  }
+}

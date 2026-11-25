@@ -1,0 +1,241 @@
+{
+  "user-and-group-share": {
+    "c_setup": [
+      {
+        "name": "C-creates-source",
+        "raw": {
+          "ret": "$origin"
+        },
+        "python": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "C-creates-team-directory",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-creates-sibling-directory",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$origin_head"
+            ]
+          ]
+        },
+        "commits": {
+          "origin": {
+            "root_entries": [
+              "team",
+              "sibling"
+            ],
+            "description": "Added directory \"sibling\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "share-team-with-user",
+        "raw": {
+          "ret": "$virtual"
+        },
+        "python": {
+          "ret": "$virtual"
+        }
+      },
+      {
+        "name": "share-same-directory-with-group",
+        "raw": {
+          "ret": "$virtual"
+        },
+        "python": {
+          "ret": "$virtual"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "$virtual",
+              "$origin",
+              "/team",
+              "$origin_head"
+            ]
+          ],
+          "head": [
+            [
+              "$virtual_head"
+            ]
+          ],
+          "user_shares": [
+            [
+              "owner@example.test",
+              "reader@example.test",
+              "r"
+            ]
+          ],
+          "group_shares": [
+            [
+              2,
+              "owner@example.test",
+              "rw"
+            ]
+          ]
+        },
+        "commits": {
+          "virtual": {
+            "root_entries": [
+              "nested"
+            ],
+            "description": "team",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "personal-share-priority",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "group-share-permission",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "share-does-not-grant-origin-access",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "sibling-remains-private",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "group-member-can-list-nested-directory",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "user-change",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "group-change",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "user-restart",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "group-restart",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "user-revoke",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "inherits-group-after-user-revoke",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "group-revoke",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-sees-revocation",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        },
+        "sqlite": {
+          "user_shares": [],
+          "group_shares": [],
+          "mapping": [
+            [
+              "$virtual",
+              "$origin",
+              "/team",
+              "$origin_head"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
