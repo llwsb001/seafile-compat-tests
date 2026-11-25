@@ -113,3 +113,17 @@ test-fileserver-controller:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_controller.py \
 		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
 		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --controller "$(SEAFILE_CONTROLLER_BIN)"
+
+.PHONY: test-fileserver-seahub-clients
+SEAHUB_DIR ?=
+SEAHUB_PYTHON ?=
+SEAHUB_DEPS ?=
+SEAHUB_SQLITE_TEMPLATE ?=
+
+test-fileserver-seahub-clients:
+	PYTHONPATH="$(if $(SEAHUB_DEPS),$(SEAHUB_DEPS):)$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" \
+		uv run --python "$(SEAHUB_PYTHON)" --script tests/check_fileserver_seahub.py \
+		--fixtures "$(FIXTURES_DIR)" --baseline "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
+		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --client "$(SEAFILE_SYNC_CLIENT_BIN)" \
+		--notification "$(SEAFILE_NOTIFICATION_SERVER_BIN)" --seahub "$(SEAHUB_DIR)" --seahub-python "$(SEAHUB_PYTHON)" \
+		$(if $(SEAHUB_SQLITE_TEMPLATE),--seahub-db "$(SEAHUB_SQLITE_TEMPLATE)")
