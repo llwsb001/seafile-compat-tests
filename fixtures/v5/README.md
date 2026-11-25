@@ -7,6 +7,7 @@ v5 固定 C 基线提交与 v2 清单的 SHA-256。每个能力单独提交场�
 - `config_append` 为副本追加配置。
 - `management` 或 `share_writes` 向 Go 传入对应的写入开关。
 - `symbols` 声明可在请求和 SQL 参数中用 `$名称` 引用的值。
+- `seed` 在每份隔离副本的首次启动前执行参数化 SQL。每条语句包括 `sql`、可选的 `params` 和数据库文件名 `database`（默认 `seafile.db`）。同一数据库的语句在一个事务中完成。
 - `after_restart` 在待测进程重启后继续回放，`after_c_handoff` 则让 C 接管同一副本。
 - 每步包括 `name` 和 `request`。回放器发一次请求，同时比较原始 JSON 和 Python 解码。可用 `python_method` 指定客户端的别名，用 `raw_only` 发送边界请求。
 - `inspect` 按名称运行 SQLite 只读查询。查询声明 `sql`、可选 `params` 和数据库文件名 `database`，默认使用 `seafile.db`。SQL 中指定需要比较的行顺序。
