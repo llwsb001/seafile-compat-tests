@@ -1,9 +1,12 @@
 import json
+import shutil
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
-from verify_fixtures import main, read_object
+from verify_fixtures import main, read_object, verify_database
 
 
 class VerifyFixturesTest(unittest.TestCase):
@@ -37,3 +40,20 @@ class VerifyFixturesTest(unittest.TestCase):
         data = b"xraw content"
         path.write_bytes(data)
         self.assertEqual(read_object(path, "blocks"), (data, len(data)))
+
+    def test_changed_plain_repo_head_fails_database_verification(self):
+        frozen = Path(__file__).resolve().parents[1] / "fixtures" / "v1"
+        manifest = json.loads((frozen / "manifest.json").read_text(encoding="utf-8"))
+        db_path = self.fixtures / "seafile.db"
+        shutil.copyfile(frozen / "db" / "seafile.db", db_path)
+        verify_database(db_path, manifest["seafile_db_sha256"])
+
+        repo_id = manifest["repos"]["plain"]
+        with closing(sqlite3.connect(db_path)) as db, db:
+            db.execute(
+                "UPDATE Branch SET commit_id = ? WHERE repo_id = ? AND name = 'master'",
+                ("0" * 40, repo_id),
+            )
+
+        with self.assertRaisesRegex(ValueError, "seafile.db SHA-256"):
+            verify_database(db_path, manifest["seafile_db_sha256"])

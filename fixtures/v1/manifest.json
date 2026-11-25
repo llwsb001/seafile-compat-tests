@@ -1,6 +1,7 @@
 {
   "fixture": "v1",
   "generated_at": "2026-11-25T10:56:40Z",
+  "seafile_db_sha256": "740c1e5e2c1ffe0e8656290b16df29f8eb21baf4242960ec211c85e8b58edcf3",
   "repos": {
     "plain": "855e1df7-13f3-40ec-ad99-5b839d2616dc",
     "encrypted": "a8640f84-9dd8-4ae2-a686-62b6a9e02613",
