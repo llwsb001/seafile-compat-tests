@@ -1,0 +1,34 @@
+[
+  {
+    "repo_id": "fbed3ae7-3cd8-417d-b863-abab0a6aa012",
+    "name": "My Library Template",
+    "owner": "System",
+    "encrypted": 0,
+    "type": "",
+    "head_commit_id": "947c99dccfe330ffd6b721c5d54b28d954ec495a"
+  },
+  {
+    "repo_id": "79e1637e-360f-4281-9f8a-2561dd9c2d3a",
+    "name": "docs",
+    "owner": "fixture@local",
+    "encrypted": 0,
+    "type": "",
+    "head_commit_id": "9fa62f20e2e387a24bff12650e71d9673ddc7784"
+  },
+  {
+    "repo_id": "a8640f84-9dd8-4ae2-a686-62b6a9e02613",
+    "name": "enc-repo",
+    "owner": "fixture@local",
+    "encrypted": 1,
+    "type": "",
+    "head_commit_id": "b2ed381319d495fccf787cc40124eb9598496c8a"
+  },
+  {
+    "repo_id": "855e1df7-13f3-40ec-ad99-5b839d2616dc",
+    "name": "plain-repo",
+    "owner": "fixture@local",
+    "encrypted": 0,
+    "type": "",
+    "head_commit_id": "77e1bdb478aa2942f14b39a2f685f6b09b38066c"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "fixture": "v1",
+  "generated_at": "2026-11-25T10:56:40Z",
+  "repos": {
+    "plain": "855e1df7-13f3-40ec-ad99-5b839d2616dc",
+    "encrypted": "a8640f84-9dd8-4ae2-a686-62b6a9e02613",
+    "virtual": "79e1637e-360f-4281-9f8a-2561dd9c2d3a"
+  },
+  "counts": {
+    "commits": 27,
+    "fs": 78,
+    "blocks": 8,
+    "total_bytes": 41977956
+  },
+  "verify": {
+    "fs_id_matches": {
+      "spaces": 78,
+      "compact": 0
+    },
+    "fs_mismatch": 0,
+    "commit_id_ok": 27,
+    "commit_id_bad": 0,
+    "block_sha1_ok": 8,
+    "block_sha1_bad": 0
+  },
+  "notes": [
+    "块未匹配 sha1 的只可能是加密库的密文块",
+    "冲突 commit 未覆盖：需要客户端合并产生，v2 再做"
+  ]
+}

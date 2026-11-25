@@ -1,4 +1,4 @@
-.PHONY: baseline-up baseline-down fixtures test-data test-api pin
+.PHONY: baseline-up baseline-down fixtures test-data test-api verify-fixtures
 
 IMPL ?= c-baseline
 
@@ -12,11 +12,16 @@ baseline-up:
 baseline-down:
 	@echo "本机 baseline 无常驻进程，无需 down"
 
+# 用 C baseline 真实跑一遍，重新生成 fixtures/v1
 fixtures:
-	@echo "TODO: 第 2 周实现。调用 scripts/gen_fixtures.sh，产出 fixtures/v1 与 manifest.json"
+	scripts/gen_fixtures.py
+
+# 纯静态校验：不依赖 C 服务端，只解包 storage.tar + 复算 id
+verify-fixtures:
+	tests/verify_fixtures.py fixtures/v1
 
 test-data:
-	@echo "TODO: 第 3 周实现。IMPL=$(IMPL)，读 fixtures/v1，校验对象 ID / CDC / 解密"
+	@echo "第 3 周实现。IMPL=$(IMPL)：读 fixtures/v1，走完整 repo->commit->fs->block 链路 + 加密库解密"
 
 test-api:
-	@echo "TODO: 第 3 周实现。IMPL=$(IMPL)，跑 seahub/tests/api 兼容用例"
+	@echo "第 3 周实现。IMPL=$(IMPL)：跑 seahub/tests/api 兼容用例"

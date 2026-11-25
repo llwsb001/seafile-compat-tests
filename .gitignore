@@ -2,3 +2,4 @@ fixtures-out/
 results/*/
 *.lock.tmp
 .env
+fixtures/*/storage.tar
