@@ -1,7 +1,6 @@
 {
   "fixture": "v1",
   "generated_at": "2026-11-25T10:56:40Z",
-  "seafile_db_sha256": "740c1e5e2c1ffe0e8656290b16df29f8eb21baf4242960ec211c85e8b58edcf3",
   "repos": {
     "plain": "855e1df7-13f3-40ec-ad99-5b839d2616dc",
     "encrypted": "a8640f84-9dd8-4ae2-a686-62b6a9e02613",
@@ -27,5 +26,7 @@
   "notes": [
     "块未匹配 sha1 的只可能是加密库的密文块",
     "冲突 commit 未覆盖：需要客户端合并产生，v2 再做"
-  ]
+  ],
+  "seafile_db_sha256": "740c1e5e2c1ffe0e8656290b16df29f8eb21baf4242960ec211c85e8b58edcf3",
+  "storage_tar_sha256": "8f7ccfeb513055d2e34ccb4d5105f4cdc1c30027aa79b29f3cf7c03590abd3a3"
 }
