@@ -4,6 +4,10 @@ v7 使用清单锁定的 C 提交与 v2 种子摘要。回放把数据库和对�
 
 `baseline` 场景协商协议版本，为合成用户签发同步令牌，通过 HTTP 读取库 head 与提交对象，并在重启及 C 接管后用同一令牌重读。输出核对 SQLite 的令牌与分支记录、HTTP 状态、选定响应头、JSON 和提交对象 SHA-256。冻结响应以符号表示令牌和捕获的对象 ID。
 
+`auth` 场景覆盖同步请求的账号和库绑定、个人与群组权限优先级、虚拟库继承、公开与云模式、原库只读状态。通过核心 RPC 实时改动分享和撤销设备，再验证独立 fileserver 的下一次请求、重启以及 C 接管。设备撤销同时核对 SQLite 中的令牌及设备记录。单令牌和按账号撤销的已知 C SQLite 差异见 v5。 [v5 令牌样本](../v5/sync-tokens.json)
+
+Web 令牌场景验证用途、过期及重启。八个客户端同时请求单次下载令牌，预期一份成功的文件响应和七次拒绝。加密场景检查账号独立的解锁状态、取消解锁后的下一次请求和重启后的密钥状态，成功响应核对合成文件的明文摘要。 [v5 加密样本](../v5/encryption.json)
+
 ## 运行
 
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
@@ -44,11 +48,13 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 
 每个 `<场景组>.json` 定义 `profiles`，各 profile 选择 v2 `snapshot` 并提供 `steps`。可选的 `c_setup`、`after_restart`、`after_c_handoff` 分别在 C 准备阶段、待测实现重启后、同数据的 C 接管阶段运行。所有阶段共用当前副本和捕获的符号。可通过 `management` 和 `share_writes` 为 Go 核心打开对应 RPC。
 
-`seed` 可按 v5 格式补充合成 SQLite 记录。`config` 按配置节和键覆盖应用设置，运行器设置每次启动使用的 HTTP 地址、端口及 fileserver 模式。
+`seed` 可按 v5 格式补充合成 SQLite 记录。`archive` 可为两份快照导入已有归档，其中 `path` 相对于 `fixtures/`，解包前校验 `sha256`。`config` 按配置节和键覆盖应用设置，运行器设置每次启动使用的 HTTP 地址、端口及 fileserver 模式。
 
 每个步骤有唯一名称，包含一组 `rpc` 参数或一个 `http` 请求。HTTP 需写明 `method`、`path`，可给出 `query`、`headers`、`json` 或 UTF-8 文本 `body`，还可用 `response_headers` 选取响应头。`response: "json"` 比较 JSON 结构，默认 `bytes` 流式计算响应长度和 SHA-256。路径中的 `{符号}` 作为 URL 片段编码，其他字段使用整值 `$符号`。
 
-`capture` 可给 RPC 的 `ret` 或 HTTP JSON 字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
+`wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
+
+`capture` 可给 RPC 的 `ret` 或单个 HTTP JSON 响应字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
 
 ## 路由与调用方
 
@@ -57,11 +63,11 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 | 入口 | 方法 | 调用方与当前覆盖 |
 | --- | --- | --- |
 | `/protocol-version`、`/repo/<repo>/commit/HEAD`、`/repo/<repo>/commit/<oid>` | GET，提交入口也支持 PUT | 桌面客户端协议协商与提交同步。v7 基线覆盖 GET。 |
-| `/repo/<repo>/permission-check/`、`/repo/<repo>/quota-check/` | GET | 桌面客户端的读写权限和上传前配额检查。 |
+| `/repo/<repo>/permission-check/`、`/repo/<repo>/quota-check/` | GET | 桌面客户端的读写权限和上传前配额检查。v7 鉴权覆盖权限检查。 |
 | `/repo/<repo>/block/<oid>`、`/repo/<repo>/fs-id-list/`、`/repo/head-commits-multi` | GET 或 PUT 块，GET 对象 ID 列表，POST 批量 head | 桌面客户端获取与传送文件对象。 |
 | `/repo/<repo>/check-fs`、`check-blocks`、`pack-fs`、`recv-fs` | POST | 桌面客户端判断对象是否存在并传送 FS 对象。 |
 | `/repo/<repo>/jwt-token`、`/repo/<repo>/block-map/<oid>`、`/accessible-repos` | GET | 桌面客户端请求通知凭证，SeaDrive 查询块和可访问的库。 |
-| `/files/<token>/<name>`、`/blks/<token>/<oid>`、`/repos/<repo>/files/<path>` | GET | Seahub 与浏览器的下载、预览和文件访问。 |
+| `/files/<token>/<name>`、`/blks/<token>/<oid>`、`/repos/<repo>/files/<path>` | GET | Seahub 与浏览器的下载、预览和文件访问。v7 鉴权覆盖下载令牌及解密。 |
 | `/zip/<token>`、`/f/<token>` | GET | 浏览器的 ZIP 与文件分享链接下载。 |
 | `/upload-api/<token>`、`/upload-aj/<token>`、`/update-api/<token>`、`/update-aj/<token>` | POST | Seahub、浏览器和 API 客户端的上传与更新。 |
 | `/upload-blks-api/<token>`、`/upload-raw-blks-api/<token>` | POST | 客户端的分块上传。 |
