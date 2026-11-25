@@ -1,0 +1,146 @@
+{
+  "file-and-database-quota": {
+    "steps": [
+      {
+        "name": "issue-origin-token",
+        "rpc": {
+          "ret": "$origin_token"
+        }
+      },
+      {
+        "name": "issue-virtual-token",
+        "rpc": {
+          "ret": "$virtual_token"
+        }
+      },
+      {
+        "name": "missing-delta",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 25,
+            "sha256": "158445288bd9c39cf6551423e742fce40bc5cb1005914b2ec43243d63b4b3857"
+          }
+        }
+      },
+      {
+        "name": "file-default-allows-one-byte-below",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "file-default-rejects-exact-limit",
+        "http": {
+          "status": 443,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "virtual-uses-origin-below-limit",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "virtual-uses-origin-at-limit",
+        "http": {
+          "status": 443,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "replace-owner-quota",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "new-database-quota-visible-in-fileserver",
+        "http": {
+          "status": 443,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "sqlite": {
+          "quota": [
+            [
+              500
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "persisted-quota-allows-349",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "restore-default-for-owner",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "set-unlimited-default",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unlimited-bypasses-size-limit",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-uses-persisted-unlimited-setting",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ]
+  }
+}

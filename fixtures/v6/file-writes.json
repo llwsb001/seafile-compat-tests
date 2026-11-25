@@ -1,0 +1,678 @@
+{
+  "profiles": {
+    "ordinary-library-files": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "writer": "writer@example.test",
+        "reader": "reader@example.test"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO SharedRepo (repo_id, from_email, to_email, permission) VALUES (?, ?, ?, ?)",
+          "params": [
+            "$repo",
+            "$owner",
+            "$reader",
+            "r"
+          ]
+        },
+        {
+          "sql": "INSERT INTO SharedRepo (repo_id, from_email, to_email, permission) VALUES (?, ?, ?, ?)",
+          "params": [
+            "$repo",
+            "$owner",
+            "$writer",
+            "rw"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "read-owner-permission",
+          "request": [
+            "check_permission",
+            "$repo",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "read-readonly-permission",
+          "request": [
+            "check_permission",
+            "$repo",
+            "$reader"
+          ]
+        },
+        {
+          "name": "read-writer-permission",
+          "request": [
+            "check_permission",
+            "$repo",
+            "$writer"
+          ]
+        },
+        {
+          "name": "preflight-existing-root",
+          "request": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/"
+          ]
+        },
+        {
+          "name": "post-dir",
+          "request": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "outgoing",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "dir",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$dir",
+              "parents": [
+                "$initial"
+              ]
+            }
+          }
+        },
+        {
+          "name": "mkdir-parents",
+          "request": [
+            "seafile_mkdir_with_parents",
+            "$repo",
+            "/",
+            "team/incoming",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "parents",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$parents",
+              "parents": [
+                "$dir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "mkdir-existing-is-idempotent",
+          "request": [
+            "seafile_mkdir_with_parents",
+            "$repo",
+            "/",
+            "team/incoming",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "preflight-missing-dir",
+          "request": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/team/missing"
+          ]
+        },
+        {
+          "name": "post-empty-file",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/team/incoming",
+            "草稿.txt",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "file",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$file",
+              "parents": [
+                "$parents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "read-new-empty-file",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/team/incoming/草稿.txt"
+          ]
+        },
+        {
+          "name": "read-new-empty-file-dirent",
+          "request": [
+            "seafile_get_dirent_by_path",
+            "$repo",
+            "/team/incoming/草稿.txt"
+          ],
+          "time_fields": [
+            "mtime"
+          ]
+        },
+        {
+          "name": "post-existing-rejected",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/team/incoming",
+            "草稿.txt",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "post-dir-invalid-name-rejected",
+          "request": [
+            "seafile_post_dir",
+            "$repo",
+            "/team",
+            "two/parts",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "post-file-missing-parent",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/missing",
+            "draft.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "mkdir-rejects-absolute-relative-path",
+          "request": [
+            "seafile_mkdir_with_parents",
+            "$repo",
+            "/",
+            "/absolute",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "rename-file",
+          "request": [
+            "seafile_rename_file",
+            "$repo",
+            "/team/incoming",
+            "草稿.txt",
+            "送审.txt",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "rename",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$rename",
+              "parents": [
+                "$file"
+              ]
+            }
+          }
+        },
+        {
+          "name": "rename-conflict",
+          "request": [
+            "seafile_rename_file",
+            "$repo",
+            "/",
+            "team",
+            "outgoing",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "move-file-in-library",
+          "request": [
+            "seafile_move_file",
+            "$repo",
+            "/team/incoming",
+            "[\"\\u9001\\u5ba1.txt\"]",
+            "$repo",
+            "/outgoing",
+            "[\"review.txt\"]",
+            0,
+            "$writer",
+            0,
+            1
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "move",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$move",
+              "parents": [
+                "$rename"
+              ]
+            }
+          }
+        },
+        {
+          "name": "moved-file-visible",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/outgoing/review.txt"
+          ]
+        },
+        {
+          "name": "source-no-longer-present",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/team/incoming/送审.txt"
+          ]
+        },
+        {
+          "name": "post-second-empty-file",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/team/incoming",
+            "second.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "second",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$second",
+              "parents": [
+                "$move"
+              ]
+            }
+          }
+        },
+        {
+          "name": "move-conflict-disambiguates",
+          "request": [
+            "seafile_move_file",
+            "$repo",
+            "/team/incoming",
+            "[\"second.txt\"]",
+            "$repo",
+            "/outgoing",
+            "[\"review.txt\"]",
+            0,
+            "$writer",
+            0,
+            1
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "conflict",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$conflict",
+              "parents": [
+                "$second"
+              ]
+            }
+          }
+        },
+        {
+          "name": "move-preserves-existing-name",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/outgoing/review.txt"
+          ]
+        },
+        {
+          "name": "move-writes-suffixed-name",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/outgoing/review (1).txt"
+          ]
+        },
+        {
+          "name": "delete-within-directory",
+          "request": [
+            "seafile_del_file",
+            "$repo",
+            "/outgoing",
+            "[\"review.txt\"]",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "delete",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$delete",
+              "parents": [
+                "$conflict"
+              ]
+            }
+          }
+        },
+        {
+          "name": "delete-missing-file-is-idempotent",
+          "request": [
+            "seafile_del_file",
+            "$repo",
+            "/outgoing",
+            "[\"review.txt\"]",
+            "$writer"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "batch-delete-from-repo-root-paths",
+          "request": [
+            "seafile_batch_del_files",
+            "$repo",
+            "[\"/outgoing/review (1).txt\", \"/team\"]",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "batch_delete",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$batch_delete",
+              "parents": [
+                "$delete"
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "deleted-file-absent-after-restart",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/outgoing/review (1).txt"
+          ]
+        },
+        {
+          "name": "surviving-directory-after-restart",
+          "request": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/outgoing"
+          ]
+        },
+        {
+          "name": "capture-restarted-tree-root",
+          "request": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/"
+          ],
+          "capture": "batch_root",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "read-commit-list-for-conflict-preflight",
+          "request": [
+            "seafile_get_commit_list",
+            "$repo",
+            0,
+            1
+          ],
+          "time_fields": [
+            "ctime"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-go-head-and-parent",
+          "request": [
+            "seafile_get_commit",
+            "$repo",
+            1,
+            "$batch_delete"
+          ],
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$batch_delete",
+              "parents": [
+                "$delete"
+              ]
+            }
+          }
+        },
+        {
+          "name": "c-appends-next-empty-file",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/outgoing",
+            "handoff.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "handoff",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ],
+          "commits": {
+            "head": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$handoff",
+              "parents": [
+                "$batch_delete"
+              ]
+            }
+          }
+        },
+        {
+          "name": "c-reads-appended-empty-file",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/outgoing/handoff.txt"
+          ]
+        }
+      ]
+    }
+  }
+}
