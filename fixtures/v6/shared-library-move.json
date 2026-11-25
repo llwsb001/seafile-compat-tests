@@ -1,0 +1,143 @@
+{
+  "profiles": {
+    "collaborator-moves-into-another-owners-library": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "owner": "owner@example.test",
+        "target_owner": "other@example.test"
+      },
+      "c_setup": [
+        {
+          "name": "set-target-owner",
+          "request": [
+            "seafile_set_repo_owner",
+            "$target_owner",
+            "$target"
+          ]
+        },
+        {
+          "name": "share-target-for-editing",
+          "request": [
+            "seafile_add_share",
+            "$target",
+            "$target_owner",
+            "$owner",
+            "rw"
+          ]
+        },
+        {
+          "name": "seed-source",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "shared-move.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "capture-source-oid",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/shared-move.txt"
+          ],
+          "capture": "file",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "steps": [
+        {
+          "name": "verify-distinct-owner",
+          "request": [
+            "seafile_get_repo_owner",
+            "$target"
+          ]
+        },
+        {
+          "name": "verify-collaborator-can-write",
+          "request": [
+            "check_permission",
+            "$target",
+            "$owner"
+          ]
+        },
+        {
+          "name": "move-into-shared-target",
+          "request": [
+            "seafile_move_file",
+            "$source",
+            "/",
+            "[\"shared-move.txt\"]",
+            "$target",
+            "/",
+            "[\"shared-move.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_head",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "source-file-is-removed",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/shared-move.txt"
+          ]
+        },
+        {
+          "name": "destination-reads-the-same-object",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/shared-move.txt"
+          ],
+          "files": {
+            "moved": {
+              "repo": "$target",
+              "oid": "$target_head",
+              "path": "/shared-move.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restart-reads-the-same-object",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/shared-move.txt"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-the-same-object",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/shared-move.txt"
+          ]
+        }
+      ]
+    }
+  }
+}
