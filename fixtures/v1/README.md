@@ -14,7 +14,18 @@ fixtures/v1/
   storage.tar            seafile-data/storage 原样打包（约 41MB，不进 git，见下）
 ```
 
-`storage.tar` 因体积不入 git；需要时用 `make fixtures` 重新生成，或从 `~/seafile-fixtures/v1/storage.tar` 拷。
+## 取得冻结归档
+
+原始生成环境的默认归档路径是 `~/seafile-fixtures/v1/storage.tar`。在持有该归档的机器上，从兼容仓库根目录执行：
+
+```bash
+cp ~/seafile-fixtures/v1/storage.tar fixtures/v1/storage.tar
+make verify-fixtures
+```
+
+在其他机器或 CI 上，先从原始生成环境或其备份复制同一文件，再放入 `fixtures/v1`。若样本已在独立目录备齐，使用 `make verify-fixtures FIXTURES_DIR=/path/to/fixtures/v1`。校验会核对归档和 `db/seafile.db` 的 SHA-256。
+
+生成新样本时用 `FIXTURE_OUT` 指向新的工作目录，保留原始 v1 归档。
 
 ## 造了什么
 
@@ -34,7 +45,7 @@ fixtures/v1/
 3. **fs 对象 id = SHA1(解压后的 JSON 文本)**，序列化口径是 jansson `json_dumps(JSON_SORT_KEYS)`：键排序、分隔符 `", "` 与 `": "`、不转义中文。78 个 fs 对象用该口径 78/78 命中；换成紧凑分隔符 `",":` 则 0/78。**不要重新构造 JSON 再哈希，要哈希落盘字节解压后的内容。**
 4. **commit id = SHA1( root_id[41] ‖ creator_id[41] ‖ (creator_name+'\0' 若存在) ‖ desc+'\0' ‖ hton64(ctime) )**，前两段固定喂 41 字节（40 位 hex + `\0`），JSON 里字段名是 `creator` 不是 `creator_id`。27/27 命中。
 
-fs/commit 对象在磁盘上是 **zlib 压缩**存储（magic `0x78`），block 不压缩。ID 算的是解压后的内容。
+v1 的 FS 对象以 zlib 压缩存储。Commit 是原始 JSON，块保存原始内容，加密库的块内容为密文。压缩标记记录在 [对象清单](expected/objects.jsonl) 中。
 
 ## 验收用法
 

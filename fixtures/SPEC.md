@@ -50,4 +50,4 @@ fixtures/v1/
 2. block id = SHA1(内容原文)；version=1 库固定 8MB 切块，CDC 只用于 version=0。
 3. fs 对象 id = SHA1(解压后 JSON 文本)，序列化口径 jansson `json_dumps(JSON_SORT_KEYS)`：键排序 + `", "` + `": "` + 不转义中文（spaces 口径 78/78 命中，compact 0/78）。
 4. commit id = SHA1(root_id[41] ‖ creator_id[41] ‖ creator_name+'\0' ‖ desc+'\0' ‖ hton64(ctime))，JSON 字段名为 `creator`。
-5. fs/commit 对象 zlib 存储（magic `0x78`），block 不压缩；id 算解压后的内容。
+5. v1 的 FS 对象使用 zlib，commit 保存原始 JSON，块保存原始内容。FS 对象 ID 基于解压后的规范化 JSON。

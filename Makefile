@@ -1,6 +1,7 @@
 .PHONY: baseline-up baseline-down fixtures test-data test-api verify-fixtures
 
 IMPL ?= c-baseline
+FIXTURES_DIR ?= fixtures/v1
 
 pin:
 	scripts/pin_sources.sh versions.lock
@@ -18,10 +19,16 @@ fixtures:
 
 # 纯静态校验：不依赖 C 服务端，只解包 storage.tar + 复算 id
 verify-fixtures:
-	tests/verify_fixtures.py fixtures/v1
+	uv run --script tests/verify_fixtures.py "$(FIXTURES_DIR)"
 
+ifeq ($(IMPL),c-baseline)
+test-data: verify-fixtures
+else
 test-data:
-	@echo "第 3 周实现。IMPL=$(IMPL)：读 fixtures/v1，走完整 repo->commit->fs->block 链路 + 加密库解密"
+	@echo '当前 test-data 支持 IMPL=c-baseline' >&2
+	@exit 2
+endif
 
 test-api:
-	@echo "第 3 周实现。IMPL=$(IMPL)：跑 seahub/tests/api 兼容用例"
+	@echo 'API 对拍待接入真实服务' >&2
+	@exit 2
