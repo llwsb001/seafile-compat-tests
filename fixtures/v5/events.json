@@ -1,0 +1,43 @@
+{
+  "profiles": {
+    "process-local-fifo": {
+      "snapshot": "permissions",
+      "symbols": {
+        "events": "seaf_server.event",
+        "stats": "seaf_server.stats",
+        "update": "{\"msg_type\":\"repo-update\",\"repo_id\":\"repo-frozen\",\"commit_id\":\"commit-frozen\"}",
+        "download": "{\"msg_type\":\"repo-download-sync\",\"file_path\":\"/测试/文件.txt\"}",
+        "stat": "独立频道\n☁"
+      },
+      "steps": [
+        {"name": "unknown-channel", "request": ["pop_event", "unknown"]},
+        {"name": "publish-update", "request": ["publish_event", "$events", "$update"]},
+        {"name": "publish-other-channel", "request": ["publish_event", "$stats", "$stat"]},
+        {"name": "publish-download", "request": ["publish_event", "$events", "$download"]},
+        {"name": "pop-first-event", "request": ["pop_event", "$events"], "time_fields": ["ctime"]},
+        {"name": "pop-other-channel", "request": ["pop_event", "$stats"], "time_fields": ["ctime"]},
+        {"name": "other-channel-drained", "request": ["pop_event", "$stats"]},
+        {"name": "pop-second-event", "request": ["pop_event", "$events"], "time_fields": ["ctime"]},
+        {"name": "event-channel-drained", "request": ["pop_event", "$events"]},
+        {"name": "publish-empty-channel-and-content", "request": ["publish_event", "", ""]},
+        {"name": "pop-empty-channel", "request": ["pop_event", ""], "time_fields": ["ctime"]},
+        {"name": "empty-channel-drained", "request": ["pop_event", ""]},
+        {"name": "publish-null-channel", "request": ["publish_event", null, "$update"]},
+        {"name": "publish-null-content", "request": ["publish_event", "$events", null]},
+        {"name": "publish-missing-content", "request": ["publish_event", "$events"], "raw_only": true},
+        {"name": "publish-non-string-channel", "request": ["publish_event", 42, "$update"], "raw_only": true},
+        {"name": "publish-non-string-content", "request": ["publish_event", "$events", {}], "raw_only": true},
+        {"name": "pop-null-channel", "request": ["pop_event", null]},
+        {"name": "pop-missing-channel", "request": ["pop_event"], "raw_only": true},
+        {"name": "pop-non-string-channel", "request": ["pop_event", 42], "raw_only": true},
+        {"name": "invalid-publishes-queued-nothing", "request": ["pop_event", "$events"]},
+        {"name": "publish-unconsumed-before-restart", "request": ["publish_event", "$events", "$update"]}
+      ],
+      "after_restart": [
+        {"name": "restart-discards-unconsumed-event", "request": ["pop_event", "$events"]},
+        {"name": "publish-after-restart", "request": ["publish_event", "$events", "$download"]},
+        {"name": "pop-after-restart", "request": ["pop_event", "$events"], "time_fields": ["ctime"]}
+      ]
+    }
+  }
+}
