@@ -94,6 +94,13 @@ test-fileserver-sync-two-clients:
 		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
 		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --client "$(SEAFILE_SYNC_CLIENT_BIN)"
 
+.PHONY: test-fileserver-notification
+SEAFILE_NOTIFICATION_SERVER_BIN ?=
+
+test-fileserver-notification:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_notification.py \
+		"$(FIXTURES_DIR)" "$(SEAFILE_TARGET_CORE_BIN)" "$(SEAFILE_TARGET_FILESERVER_BIN)" "$(SEAFILE_NOTIFICATION_SERVER_BIN)"
+
 .PHONY: test-fileserver-controller
 SEAFILE_CONTROLLER_BIN ?=
 test-fileserver-controller:
