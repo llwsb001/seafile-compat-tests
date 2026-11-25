@@ -86,7 +86,7 @@ def server_command(binary: Path, root: Path, pipe: Path, *, writes: bool, ccnet:
 @contextmanager
 def server(
     binary: Path, root: Path, *, writes: bool = False, ccnet: bool = True,
-    env_overrides: dict[str, str] | None = None,
+    env_overrides: dict[str, str] | None = None, extra_args: tuple[str, ...] = (),
 ):
     # A fresh pipe directory keeps a prior server's socket from satisfying readiness.
     with TemporaryDirectory(prefix="rpc-", dir=root) as directory:
@@ -97,7 +97,7 @@ def server(
         if env_overrides:
             env.update(env_overrides)
         with log.open("w") as output, subprocess.Popen(
-            server_command(binary, root, pipe, writes=writes, ccnet=ccnet),
+            [*server_command(binary, root, pipe, writes=writes, ccnet=ccnet), *extra_args],
             env=env, stdout=output, stderr=subprocess.STDOUT,
         ) as proc:
             try:

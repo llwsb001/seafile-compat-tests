@@ -1,0 +1,30 @@
+{
+  "profiles": {
+    "read-snapshot": {
+      "snapshot": "permissions",
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test"
+      },
+      "steps": [
+        {
+          "name": "source-snapshot-owner",
+          "request": ["seafile_get_repo_owner", "$repo"],
+          "inspect": {
+            "owner": {"sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?", "params": ["$repo"]}
+          }
+        },
+        {
+          "name": "source-snapshot-permission",
+          "request": ["check_permission", "$repo", "$owner"]
+        }
+      ],
+      "after_restart": [
+        {"name": "permission-after-restart", "request": ["check_permission", "$repo", "$owner"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-reads-same-owner", "request": ["seafile_get_repo_owner", "$repo"]}
+      ]
+    }
+  }
+}
