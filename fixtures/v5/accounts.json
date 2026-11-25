@@ -1,0 +1,84 @@
+{
+  "profiles": {
+    "local-account-lifecycle": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "old": "old@example.test",
+        "new": "renamed@example.test",
+        "salted": "salted@example.test",
+        "added": "added@example.test",
+        "login_repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "legacy_token": "2222222222222222222222222222222222222222"
+      },
+      "seed": [
+        {"database": "usermgr.db", "sql": "INSERT INTO EmailUser (id,email,passwd,is_staff,is_active,ctime) VALUES (101,?,?,0,1,1000)", "params": ["$old","9a0f0c898f1fbf0e85cbe50205f7b521137313f8"]},
+        {"database": "usermgr.db", "sql": "INSERT INTO EmailUser (id,email,passwd,is_staff,is_active,ctime) VALUES (102,?,?,0,1,2000)", "params": ["$salted","0e189ceea5d613937b4c73a0d707b81ffc68c835ca35727f4390430613e6c5d6"]},
+        {"sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?", "params": ["$old","$login_repo"]},
+        {"sql": "INSERT INTO SharedRepo (repo_id,from_email,to_email,permission) VALUES (?,?,'other@example.test','r')", "params": ["$login_repo","$old"]},
+        {"sql": "INSERT INTO SharedRepo (repo_id,from_email,to_email,permission) VALUES (?,'other@example.test',?,'rw')", "params": ["$login_repo","$old"]},
+        {"sql": "INSERT INTO RepoUserToken (repo_id,email,token) VALUES (?,?,?)", "params": ["$login_repo","$old","$legacy_token"]},
+        {"sql": "INSERT INTO RepoTokenPeerInfo (token,peer_id) VALUES (?,'abcdefghijklmnopqrstuvwxyz0123456789abcd')", "params": ["$legacy_token"]},
+        {"sql": "INSERT INTO FolderUserPerm (repo_id,path,permission,user) VALUES (?,'/fixture','r',?)", "params": ["$login_repo","$old"]},
+        {"sql": "INSERT INTO UserQuota (user,quota) VALUES (?,12345)", "params": ["$old"]},
+        {"database": "groupmgr.db", "sql": "INSERT INTO GroupUser (group_id,user_name,is_staff) VALUES (2,?,0)", "params": ["$old"]}
+      ],
+      "steps": [
+        {"name": "wrong-password-does-not-upgrade", "request": ["validate_emailuser", "$old", "wrong"], "inspect": {"hash": {"database": "usermgr.db", "sql": "SELECT length(passwd) FROM EmailUser WHERE email = ?", "params": ["$old"]}}},
+        {"name": "upgrade-unsalted-sha1", "request": ["validate_emailuser", "OLD@EXAMPLE.TEST", "test-sha1"], "inspect": {"hash": {"database": "usermgr.db", "sql": "SELECT substr(passwd,1,19), length(passwd) FROM EmailUser WHERE email = ?", "params": ["$old"]}}},
+        {"name": "upgrade-salted-sha256", "request": ["validate_emailuser", "$salted", "test-salted"], "inspect": {"hash": {"database": "usermgr.db", "sql": "SELECT substr(passwd,1,19), length(passwd) FROM EmailUser WHERE email = ?", "params": ["$salted"]}}},
+        {"name": "upgraded-password-works", "request": ["validate_emailuser", "$old", "test-sha1"]},
+        {"name": "add-case-insensitive-local-user", "request": ["add_emailuser", "Added@Example.test", "first-pass", 0, 1]},
+        {"name": "reject-duplicate-user", "request": ["add_emailuser", "ADDED@example.test", "different", 0, 1]},
+        {"name": "get-by-generated-numeric-id", "request": ["get_emailuser_by_id", 103], "microsecond_fields": ["ctime"]},
+        {"name": "non-login-bookkeeping-account", "request": ["add_emailuser", "internal@example.test", "!", 0, 0]},
+        {"name": "bookkeeping-password-rejected", "request": ["validate_emailuser", "internal@example.test", "!"]},
+        {"name": "set-role", "request": ["update_role_emailuser", "$added", "staff"]},
+        {"name": "replace-role", "request": ["update_role_emailuser", "$added", "librarian"]},
+        {"name": "disable-without-password-change", "request": ["update_emailuser", "DB", 103, "!", 1, 0]},
+        {"name": "disabled-user-remains-in-database", "request": ["get_emailuser_with_import", "$added"], "microsecond_fields": ["ctime"]},
+        {"name": "password-rpc-only-checks-password", "request": ["validate_emailuser", "$added", "first-pass"]},
+        {"name": "reenable-and-change-password", "request": ["update_emailuser", "DB", 103, "second-pass", 1, 1]},
+        {"name": "old-password-rejected", "request": ["validate_emailuser", "$added", "first-pass"]},
+        {"name": "list-page-with-seed-users", "request": ["get_emailusers", "DB", 1, 2, ""]},
+        {"name": "list-by-addresses-keeps-C-order", "request": ["get_emailusers_in_list", "DB", "[\"owner@example.test\", \"reader@example.test\", \"member@example.test\"]"]},
+        {"name": "search-specific-account", "request": ["search_emailusers", "DB", "added@", 0, 1], "microsecond_fields": ["ctime"]},
+        {"name": "existing-active-filter-result", "request": ["get_emailusers", "DB", 0, 4, "active"]},
+        {"name": "existing-inactive-filter-result", "request": ["get_emailusers", "DB", 0, 4, "inactive"]},
+        {"name": "count-active-accounts", "request": ["count_emailusers", "DB"]},
+        {"name": "count-inactive-accounts", "request": ["count_inactive_emailusers", "DB"]},
+        {
+          "name": "rename-updates-references",
+          "request": ["update_emailuser_id", "$old", "$new"],
+          "inspect": {
+            "owner": {"sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?", "params": ["$login_repo"]},
+            "shares": {"sql": "SELECT from_email,to_email,permission FROM SharedRepo WHERE repo_id = ? ORDER BY from_email,to_email", "params": ["$login_repo"]},
+            "token": {"sql": "SELECT email FROM RepoUserToken WHERE repo_id = ? AND token = ?", "params": ["$login_repo","$legacy_token"]},
+            "peer": {"sql": "SELECT count(*) FROM RepoTokenPeerInfo WHERE token = ?", "params": ["$legacy_token"]},
+            "folder": {"sql": "SELECT user FROM FolderUserPerm WHERE repo_id = ? AND path = '/fixture'", "params": ["$login_repo"]},
+            "quota": {"sql": "SELECT quota FROM UserQuota WHERE user = ?", "params": ["$new"]},
+            "group": {"database": "groupmgr.db", "sql": "SELECT group_id FROM GroupUser WHERE user_name = ?", "params": ["$new"]}
+          }
+        },
+        {"name": "old-login-rejected", "request": ["validate_emailuser", "$old", "test-sha1"]},
+        {"name": "renamed-account-keeps-password", "request": ["validate_emailuser", "$new", "test-sha1"]}
+      ],
+      "after_restart": [
+        {"name": "new-password-persists", "request": ["validate_emailuser", "$added", "second-pass"]},
+        {"name": "token-listed-under-new-account", "request": ["seafile_list_repo_tokens_by_email", "$new"]},
+        {
+          "name": "remove-user-and-role",
+          "request": ["remove_emailuser", "DB", "$added"],
+          "inspect": {"role": {"database": "usermgr.db", "sql": "SELECT count(*) FROM UserRole WHERE email = ?", "params": ["$added"]}}
+        },
+        {"name": "removed-login-rejected", "request": ["validate_emailuser", "$added", "second-pass"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-reads-upgraded-renamed-account", "request": ["validate_emailuser", "$new", "test-sha1"]},
+        {"name": "C-writes-new-password", "request": ["update_emailuser", "DB", 101, "c-handoff", 0, 1]},
+        {"name": "C-validates-new-password", "request": ["validate_emailuser", "$new", "c-handoff"]},
+        {"name": "C-reads-removed-account", "request": ["get_emailuser", "$added"]}
+      ]
+    }
+  }
+}
