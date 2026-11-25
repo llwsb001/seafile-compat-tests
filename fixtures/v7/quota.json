@@ -11,7 +11,8 @@
       },
       "seed": [
         {"sql": "INSERT INTO RepoSize (repo_id,size,head_id) SELECT repo_id,150,commit_id FROM Branch WHERE repo_id=? AND name='master'", "params": ["$repo"]},
-        {"sql": "UPDATE RepoSize SET size=200 WHERE repo_id=?", "params": ["$virtual"]}
+        {"sql": "UPDATE RepoSize SET size=200 WHERE repo_id=?", "params": ["$virtual"]},
+        {"sql": "INSERT OR REPLACE INTO UserQuota (user,quota) VALUES (?,NULL)", "params": ["$owner"]}
       ],
       "steps": [
         {"name": "issue-origin-token", "rpc": ["seafile_generate_repo_token", "$repo", "$owner"], "capture": "origin_token"},
