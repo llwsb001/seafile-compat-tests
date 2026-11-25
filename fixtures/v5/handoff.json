@@ -1,0 +1,44 @@
+{
+  "profiles": {
+    "c-write-go-write-c-takeover": {
+      "snapshot": "permissions",
+      "management": true,
+      "share_writes": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "user": "handoff@example.test",
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "second": "daa1e795-8e28-439a-956c-ee6eb953ae57"
+      },
+      "c_setup": [
+        {"name": "C-creates-local-user", "request": ["add_emailuser", "$user", "fixture-pass", 0, 1]},
+        {"name": "C-shares-repo-read-only", "request": ["seafile_add_share", "$repo", "$owner", "$user", "r"]},
+        {"name": "C-sets-owner-quota", "request": ["set_user_quota", "$owner", 50]},
+        {"name": "C-issues-persistent-token", "request": ["seafile_generate_repo_token", "$repo", "$user"], "capture": "first_token"}
+      ],
+      "steps": [
+        {"name": "C-password-matches", "request": ["validate_emailuser", "$user", "fixture-pass"]},
+        {"name": "C-share-remains-read-only", "request": ["check_permission", "$repo", "$user"]},
+        {"name": "C-quota-applies", "request": ["get_user_quota", "$owner"]},
+        {"name": "C-quota-rejects-upload", "request": ["check_quota", "$repo", 80]},
+        {"name": "C-issued-token-is-visible", "request": ["seafile_list_repo_tokens", "$repo"]},
+        {"name": "upgrade-share-to-writable", "request": ["set_share_permission", "$repo", "$owner", "$user", "rw"]},
+        {"name": "increase-quota-allows-upload", "request": ["set_user_quota", "$owner", 200]},
+        {"name": "update-account-role", "request": ["update_role_emailuser", "$user", "librarian"]},
+        {"name": "issue-second-token", "request": ["seafile_generate_repo_token", "$second", "$user"], "capture": "second_token"}
+      ],
+      "after_restart": [
+        {"name": "new-quota-survives-restart", "request": ["check_quota", "$repo", 80]},
+        {"name": "both-tokens-survive-restart", "request": ["seafile_list_repo_tokens_by_email", "$user"]},
+        {"name": "new-share-permission-survives-restart", "request": ["check_permission", "$repo", "$user"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-reads-password-and-role", "request": ["validate_emailuser", "$user", "fixture-pass"], "inspect": {"role": {"database": "usermgr.db", "sql": "SELECT role FROM UserRole WHERE email = ?", "params": ["$user"]}}},
+        {"name": "C-reads-updated-quota", "request": ["get_user_quota", "$owner"]},
+        {"name": "C-reads-both-tokens", "request": ["seafile_list_repo_tokens_by_email", "$user"]},
+        {"name": "C-can-revoke-updated-share", "request": ["seafile_remove_share", "$repo", "$owner", "$user"]},
+        {"name": "C-revocation-is-visible", "request": ["check_permission", "$repo", "$user"]}
+      ]
+    }
+  }
+}
