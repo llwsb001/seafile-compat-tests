@@ -38,7 +38,7 @@
     ],
     "steps": [
       {
-        "name": "create-virtual-library",
+        "name": "virtual-inherits-owner-from-origin",
         "raw": {
           "ret": "$virtual"
         },
@@ -131,6 +131,47 @@
             "description": "compatibility fixture",
             "ctime": "<unix-seconds>"
           }
+        }
+      },
+      {
+        "name": "absolute-origin-path-reuses-nested-virtual",
+        "raw": {
+          "ret": "$nested"
+        },
+        "python": {
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "root-path-is-invalid",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Invalid path"
+        },
+        "python": {
+          "error": "Invalid path"
+        }
+      },
+      {
+        "name": "missing-directory-is-invalid",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Bad path"
+        },
+        "python": {
+          "error": "Bad path"
+        },
+        "sqlite": {
+          "published": [
+            [
+              "/team"
+            ],
+            [
+              "/team/nested"
+            ]
+          ]
         }
       }
     ],
