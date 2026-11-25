@@ -1,0 +1,666 @@
+{
+  "profiles": {
+    "encrypted-repos-with-management": {
+      "snapshot": "permissions",
+      "management": true,
+      "config_append": "[fileserver]\nuse_go_fileserver = false",
+      "archive": {
+        "path": "encryption-data.tar.gz",
+        "sha256": "4315bea79b043485ee0887ee1471db2fd45ac9f7a390c445cdd3cd7ebda12cc4"
+      },
+      "symbols": {
+        "owner": "owner@example.test",
+        "other": "reader@example.test",
+        "plain": "e5f13455-828c-448b-a503-6d06c959eedd",
+        "wrong": "wrong-synthetic-口令",
+        "password": "synthetic-repository-测试",
+        "unknown": "00000000-0000-0000-0000-000000000000",
+        "v1": "151ff405-fa47-48cf-abdb-23e4d52c6f34",
+        "v1-magic": "625eb4fe151958fcb53f307d953ca08d",
+        "v2": "c5015090-0666-46e6-bbd3-718ae2b601b1",
+        "v2-magic": "23f148d73df346ae5ac64482e127d5d0c24c1467cb1b7841d732c6faca5b0894",
+        "v3": "a8d2ce92-6a9f-4fd3-aa12-dc53a0a1d777",
+        "v3-magic": "ddf2e665442a5e0813d50d558876f84eb3533c3ee1633d44ca5da3991fed91f7",
+        "v4": "67ed3b5d-c82e-4322-b6fc-cb8b2a43b274",
+        "v4-magic": "fd07721b079b5228eddda0079182b9bea06c067931d0231d0fe9f434c8185d44",
+        "v2-pbkdf2": "02633f38-dc88-4959-98bd-377d24d06fbd",
+        "v2-pbkdf2-magic": "",
+        "v4-argon2id": "dc6119e0-8b0b-4908-8ca2-5e6d58f67f36",
+        "v4-argon2id-magic": ""
+      },
+      "steps": [
+        {
+          "name": "short-repo-id",
+          "request": [
+            "seafile_set_passwd",
+            "short-id",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "null-user",
+          "request": [
+            "seafile_is_passwd_set",
+            "$unknown",
+            null
+          ]
+        },
+        {
+          "name": "null-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$unknown",
+            null
+          ]
+        },
+        {
+          "name": "unknown-repo",
+          "request": [
+            "seafile_set_passwd",
+            "$unknown",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "unknown-repo-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$unknown",
+            "$owner"
+          ]
+        },
+        {
+          "name": "unknown-repo-unset",
+          "request": [
+            "seafile_unset_passwd",
+            "$unknown",
+            "$owner"
+          ]
+        },
+        {
+          "name": "plain-repo-check",
+          "request": [
+            "seafile_check_passwd",
+            "$plain",
+            ""
+          ]
+        },
+        {
+          "name": "plain-repo-set",
+          "request": [
+            "seafile_set_passwd",
+            "$plain",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "plain-repo-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$plain",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v1-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v1",
+            "$v1-magic"
+          ]
+        },
+        {
+          "name": "v1-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v1",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v1-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v1",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v1-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v1",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v1-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v1",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v1-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v1",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v1-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v1",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 1,
+            "block": "storage/blocks/151ff405-fa47-48cf-abdb-23e4d52c6f34/a4/4ec5e139314c87e4ea6f8b8ad91caedf535bb5",
+            "plaintext_sha256": "32288db300078a1216a27ff72b248f8670a2684b7c768547495ecbe6485d1031"
+          }
+        },
+        {
+          "name": "v2-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v2",
+            "$v2-magic"
+          ]
+        },
+        {
+          "name": "v2-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v2",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v2-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v2",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v2-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v2",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v2-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v2",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v2-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v2",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v2-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v2",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 2,
+            "block": "storage/blocks/c5015090-0666-46e6-bbd3-718ae2b601b1/db/9eb7e644ba1c81bfb6b7f15eabddb2646b26ac",
+            "plaintext_sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+          }
+        },
+        {
+          "name": "v3-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v3",
+            "$v3-magic"
+          ]
+        },
+        {
+          "name": "v3-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v3",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v3-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v3",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v3-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v3",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v3-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v3",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v3-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v3",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v3-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v3",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 3,
+            "block": "storage/blocks/a8d2ce92-6a9f-4fd3-aa12-dc53a0a1d777/58/a666b33be15ddbc15e9d2d7bc226732e6ee319",
+            "plaintext_sha256": "e4abc4b842498ae08eccf374531cf364248023cf2ce513efda3a040c1d15fdce"
+          }
+        },
+        {
+          "name": "v4-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v4",
+            "$v4-magic"
+          ]
+        },
+        {
+          "name": "v4-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v4",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v4-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v4-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v4",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v4-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v4",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v4-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v4-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/67ed3b5d-c82e-4322-b6fc-cb8b2a43b274/1e/37e59524a02657fe88f5043c149b0801586145",
+            "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+          }
+        },
+        {
+          "name": "v2-pbkdf2-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v2-pbkdf2",
+            "$v2-pbkdf2-magic"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v2-pbkdf2",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v2-pbkdf2",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v2-pbkdf2",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v2-pbkdf2",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v2-pbkdf2",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v2-pbkdf2-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v2-pbkdf2",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 2,
+            "block": "storage/blocks/02633f38-dc88-4959-98bd-377d24d06fbd/77/67a67f3ffbd5ee3d77a178d9cc9ea8dcb8795f",
+            "plaintext_sha256": "258408857babb24b26cdf175e90f96528fd66f3d8f6b668aafa667ba9d2e9f2a"
+          }
+        },
+        {
+          "name": "v4-argon2id-check-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v4-argon2id",
+            "$v4-argon2id-magic"
+          ]
+        },
+        {
+          "name": "v4-argon2id-check-wrong-magic",
+          "request": [
+            "seafile_check_passwd",
+            "$v4-argon2id",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v4-argon2id-initial-key-missing",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4-argon2id",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v4-argon2id-wrong-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v4-argon2id",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "v4-argon2id-set-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v4-argon2id",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "v4-argon2id-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v4-argon2id",
+            "$owner"
+          ]
+        },
+        {
+          "name": "v4-argon2id-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4-argon2id",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/dc6119e0-8b0b-4908-8ca2-5e6d58f67f36/83/98a86a3995ed289011740dc3840576bb03282d",
+            "plaintext_sha256": "a9d0d13c703d71c0e735759bcd2dc453815b355068b36a7e4edd7aae968aa2cb"
+          }
+        },
+        {
+          "name": "wrong-password-keeps-key",
+          "request": [
+            "seafile_set_passwd",
+            "$v4",
+            "$owner",
+            "$wrong"
+          ]
+        },
+        {
+          "name": "same-key-after-failed-unlock",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/67ed3b5d-c82e-4322-b6fc-cb8b2a43b274/1e/37e59524a02657fe88f5043c149b0801586145",
+            "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+          }
+        },
+        {
+          "name": "other-user-cannot-read-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$other"
+          ]
+        },
+        {
+          "name": "username-case-is-distinct",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v4",
+            "OWNER@EXAMPLE.TEST"
+          ]
+        },
+        {
+          "name": "set-other-user",
+          "request": [
+            "seafile_set_passwd",
+            "$v4",
+            "$other",
+            "$password"
+          ]
+        },
+        {
+          "name": "other-user-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$other"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/67ed3b5d-c82e-4322-b6fc-cb8b2a43b274/1e/37e59524a02657fe88f5043c149b0801586145",
+            "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+          }
+        },
+        {
+          "name": "other-repo-isolation",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v2",
+            "$other"
+          ]
+        },
+        {
+          "name": "revoke-owner",
+          "request": [
+            "seafile_unset_passwd",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "revoke-owner-again",
+          "request": [
+            "seafile_unset_passwd",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "revoked-owner-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "revoked-owner-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "other-user-key-survives",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$other"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/67ed3b5d-c82e-4322-b6fc-cb8b2a43b274/1e/37e59524a02657fe88f5043c149b0801586145",
+            "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+          }
+        },
+        {
+          "name": "null-password",
+          "request": [
+            "seafile_set_passwd",
+            "$v4",
+            "$owner",
+            null
+          ]
+        },
+        {
+          "name": "null-repo",
+          "request": [
+            "seafile_get_decrypt_key",
+            null,
+            "$owner"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restart-clears-owner-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v2",
+            "$owner"
+          ]
+        },
+        {
+          "name": "restart-clears-other-user-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4",
+            "$other"
+          ]
+        },
+        {
+          "name": "restart-clears-status",
+          "request": [
+            "seafile_is_passwd_set",
+            "$v4-argon2id",
+            "$owner"
+          ]
+        },
+        {
+          "name": "unlock-after-restart",
+          "request": [
+            "seafile_set_passwd",
+            "$v4-argon2id",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "key-after-restart",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$v4-argon2id",
+            "$owner"
+          ],
+          "decrypt": {
+            "version": 4,
+            "block": "storage/blocks/dc6119e0-8b0b-4908-8ca2-5e6d58f67f36/83/98a86a3995ed289011740dc3840576bb03282d",
+            "plaintext_sha256": "a9d0d13c703d71c0e735759bcd2dc453815b355068b36a7e4edd7aae968aa2cb"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,892 @@
+{
+  "encrypted-repos-with-management": {
+    "steps": [
+      {
+        "name": "short-repo-id",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "null-user",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "null-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "unknown-repo",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo"
+        },
+        "python": {
+          "error": "Invalid repo"
+        }
+      },
+      {
+        "name": "unknown-repo-status",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unknown-repo-unset",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "plain-repo-check",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Repo is not encrypted"
+        },
+        "python": {
+          "error": "Repo is not encrypted"
+        }
+      },
+      {
+        "name": "plain-repo-set",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Repo is not encrypted"
+        },
+        "python": {
+          "error": "Repo is not encrypted"
+        }
+      },
+      {
+        "name": "plain-repo-key",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v1-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v1-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v1-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v1-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v1-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v1-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v1-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 32
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 32
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "67b21b3f3eefd2faa6117835cfa524c9d12cb9ebc02aebc8c35f655a49469863",
+          "iv_sha256": "38e0f8c659315e64639551d75cfb2096394789c767a71fe65adae220d934a987",
+          "plaintext_sha256": "32288db300078a1216a27ff72b248f8670a2684b7c768547495ecbe6485d1031"
+        }
+      },
+      {
+        "name": "v2-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v2-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v2-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v2-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v2-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v2-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v2-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "efa4889757e1451199bb9416cf8f624ab7cb34213432296ee7a8cfeb2cc8dc59",
+          "iv_sha256": "5ed0069a04945e1bd884ebebf116571d379ddf061dcce94fda636975a19b7606",
+          "plaintext_sha256": "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9"
+        }
+      },
+      {
+        "name": "v3-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v3-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v3-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v3-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v3-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v3-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v3-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "9e7f2dc0d9edcb660ebeaaa4baf2ee72abb0ac01905a0feaea34e41af0b51e37",
+          "iv_sha256": "f8c3d2d9f0d6b48379fb1a5f5b8823346a66782ca319f62136489ad13c513e0d",
+          "plaintext_sha256": "e4abc4b842498ae08eccf374531cf364248023cf2ce513efda3a040c1d15fdce"
+        }
+      },
+      {
+        "name": "v4-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v4-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v4-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v4-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v4-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v4-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v4-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "ae70cfec85101c391abc8fedc27f8d62a07b136cc5019e5ab5175291612429a8",
+          "iv_sha256": "05c11e6c2b47d7063f8c32952ce87a3e213c2a010db9c451d204336df3b86031",
+          "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+        }
+      },
+      {
+        "name": "v2-pbkdf2-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v2-pbkdf2-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v2-pbkdf2-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v2-pbkdf2-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v2-pbkdf2-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v2-pbkdf2-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v2-pbkdf2-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "965b2db3b05b96a9ef6edc4c05bc0e576afe813df0bb8943786ebb76ed2844c5",
+          "iv_sha256": "ed18bf8247dba30ec49b1a8bcf6cfdd0b84fe49fa77845fb0ed2660723e69dd0",
+          "plaintext_sha256": "258408857babb24b26cdf175e90f96528fd66f3d8f6b668aafa667ba9d2e9f2a"
+        }
+      },
+      {
+        "name": "v4-argon2id-check-magic",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v4-argon2id-check-wrong-magic",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v4-argon2id-initial-key-missing",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "v4-argon2id-wrong-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "v4-argon2id-set-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "v4-argon2id-status",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "v4-argon2id-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "5e03a8c1cafd3a773d9ce95524f841e8b0c77dcf51982e6f6c0b10f62d9a4b4f",
+          "iv_sha256": "4801cba7c389dafd5bf6d602f85bb021ed93aa44bdbf0580b803a8bf97997035",
+          "plaintext_sha256": "a9d0d13c703d71c0e735759bcd2dc453815b355068b36a7e4edd7aae968aa2cb"
+        }
+      },
+      {
+        "name": "wrong-password-keeps-key",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "same-key-after-failed-unlock",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "ae70cfec85101c391abc8fedc27f8d62a07b136cc5019e5ab5175291612429a8",
+          "iv_sha256": "05c11e6c2b47d7063f8c32952ce87a3e213c2a010db9c451d204336df3b86031",
+          "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+        }
+      },
+      {
+        "name": "other-user-cannot-read-key",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "username-case-is-distinct",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "set-other-user",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "other-user-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "ae70cfec85101c391abc8fedc27f8d62a07b136cc5019e5ab5175291612429a8",
+          "iv_sha256": "05c11e6c2b47d7063f8c32952ce87a3e213c2a010db9c451d204336df3b86031",
+          "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+        }
+      },
+      {
+        "name": "other-repo-isolation",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "revoke-owner",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "revoke-owner-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "revoked-owner-status",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "revoked-owner-key",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "other-user-key-survives",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "ae70cfec85101c391abc8fedc27f8d62a07b136cc5019e5ab5175291612429a8",
+          "iv_sha256": "05c11e6c2b47d7063f8c32952ce87a3e213c2a010db9c451d204336df3b86031",
+          "plaintext_sha256": "d85fe6e87a0ec72f5f027fccb423c8ffa887be229246679079e7e2271631184a"
+        }
+      },
+      {
+        "name": "null-password",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "null-repo",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-clears-owner-key",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "restart-clears-other-user-key",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Password was not set"
+        },
+        "python": {
+          "error": "Password was not set"
+        }
+      },
+      {
+        "name": "restart-clears-status",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unlock-after-restart",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "key-after-restart",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "decryption": {
+          "key_sha256": "5e03a8c1cafd3a773d9ce95524f841e8b0c77dcf51982e6f6c0b10f62d9a4b4f",
+          "iv_sha256": "4801cba7c389dafd5bf6d602f85bb021ed93aa44bdbf0580b803a8bf97997035",
+          "plaintext_sha256": "a9d0d13c703d71c0e735759bcd2dc453815b355068b36a7e4edd7aae968aa2cb"
+        }
+      }
+    ]
+  }
+}
