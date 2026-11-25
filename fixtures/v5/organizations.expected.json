@@ -1,0 +1,1364 @@
+{
+  "organization-and-members": {
+    "steps": [
+      {
+        "name": "initial-count",
+        "raw": {
+          "ret": 2
+        },
+        "python": {
+          "ret": 2
+        }
+      },
+      {
+        "name": "organizations",
+        "raw": {
+          "ret": [
+            {
+              "org-id": 1,
+              "email": null,
+              "is-staff": 0,
+              "org-name": "Example North",
+              "url-prefix": "example-north",
+              "creator": "owner@example.test",
+              "ctime": 1795611398378565
+            },
+            {
+              "org-id": 2,
+              "email": null,
+              "is-staff": 0,
+              "org-name": "Example South",
+              "url-prefix": "example-south",
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator": "owner@example.test",
+              "ctime": 1795611398378565,
+              "email": null,
+              "is_staff": 0,
+              "org_id": 1,
+              "org_name": "Example North",
+              "url_prefix": "example-north"
+            },
+            {
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030,
+              "email": null,
+              "is_staff": 0,
+              "org_id": 2,
+              "org_name": "Example South",
+              "url_prefix": "example-south"
+            }
+          ]
+        }
+      },
+      {
+        "name": "organizations-second-page",
+        "raw": {
+          "ret": [
+            {
+              "org-id": 2,
+              "email": null,
+              "is-staff": 0,
+              "org-name": "Example South",
+              "url-prefix": "example-south",
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030,
+              "email": null,
+              "is_staff": 0,
+              "org_id": 2,
+              "org_name": "Example South",
+              "url_prefix": "example-south"
+            }
+          ]
+        }
+      },
+      {
+        "name": "organizations-empty-page",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "organization-by-id",
+        "raw": {
+          "ret": {
+            "org-id": 1,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "Example North",
+            "url-prefix": "example-north",
+            "creator": "owner@example.test",
+            "ctime": 1795611398378565
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "owner@example.test",
+            "ctime": 1795611398378565,
+            "email": null,
+            "is_staff": 0,
+            "org_id": 1,
+            "org_name": "Example North",
+            "url_prefix": "example-north"
+          }
+        }
+      },
+      {
+        "name": "organization-by-prefix",
+        "raw": {
+          "ret": {
+            "org-id": 2,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "Example South",
+            "url-prefix": "example-south",
+            "creator": "owner@example.test",
+            "ctime": 1795611398382030
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "owner@example.test",
+            "ctime": 1795611398382030,
+            "email": null,
+            "is_staff": 0,
+            "org_id": 2,
+            "org_name": "Example South",
+            "url_prefix": "example-south"
+          }
+        }
+      },
+      {
+        "name": "unknown-org",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "unknown-prefix",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "invalid-org",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "null-prefix",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "shared-owner-in-two-organizations",
+        "raw": {
+          "ret": [
+            {
+              "org-id": 1,
+              "email": "owner@example.test",
+              "is-staff": 1,
+              "org-name": "Example North",
+              "url-prefix": "example-north",
+              "creator": "owner@example.test",
+              "ctime": 1795611398378565
+            },
+            {
+              "org-id": 2,
+              "email": "owner@example.test",
+              "is-staff": 1,
+              "org-name": "Example South",
+              "url-prefix": "example-south",
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "creator": "owner@example.test",
+              "ctime": 1795611398378565,
+              "email": "owner@example.test",
+              "is_staff": 1,
+              "org_id": 1,
+              "org_name": "Example North",
+              "url_prefix": "example-north"
+            },
+            {
+              "creator": "owner@example.test",
+              "ctime": 1795611398382030,
+              "email": "owner@example.test",
+              "is_staff": 1,
+              "org_id": 2,
+              "org_name": "Example South",
+              "url_prefix": "example-south"
+            }
+          ]
+        }
+      },
+      {
+        "name": "case-sensitive-org-members",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "org-members-first",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "email": "owner@example.test",
+              "is-staff": true,
+              "is-active": true,
+              "ctime": 1795611398349343,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398349343,
+              "email": "owner@example.test",
+              "id": 1,
+              "is_active": true,
+              "is_staff": true,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "org-members-second",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "email": "reader@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398353895,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398353895,
+              "email": "reader@example.test",
+              "id": 2,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "org-members-all",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "email": "owner@example.test",
+              "is-staff": true,
+              "is-active": true,
+              "ctime": 1795611398349343,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            },
+            {
+              "id": 2,
+              "email": "reader@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398353895,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398349343,
+              "email": "owner@example.test",
+              "id": 1,
+              "is_active": true,
+              "is_staff": true,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            },
+            {
+              "ctime": 1795611398353895,
+              "email": "reader@example.test",
+              "id": 2,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "org-members-missing",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "null-prefix-for-members",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "create-org",
+        "raw": {
+          "ret": 3
+        },
+        "python": {
+          "ret": 3
+        },
+        "sqlite": {
+          "new_org": [
+            [
+              3,
+              "Example East",
+              "example-east",
+              "guest@example.test"
+            ]
+          ],
+          "creator": [
+            [
+              3,
+              "guest@example.test",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "duplicate-prefix",
+        "raw": {
+          "ret": -1,
+          "err_code": 0,
+          "err_msg": "Failed to create organization"
+        },
+        "python": {
+          "error": "Failed to create organization"
+        },
+        "sqlite": {
+          "new_org": [
+            [
+              3,
+              "Example East",
+              "example-east",
+              "guest@example.test"
+            ]
+          ],
+          "creator": [
+            [
+              3,
+              "guest@example.test",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "missing-creator",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "auto-creator-staff",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "lookup-new-org",
+        "raw": {
+          "ret": {
+            "org-id": 3,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "Example East",
+            "url-prefix": "example-east",
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>",
+            "email": null,
+            "is_staff": 0,
+            "org_id": 3,
+            "org_name": "Example East",
+            "url_prefix": "example-east"
+          }
+        }
+      },
+      {
+        "name": "rename-new-org",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "renamed-org-by-id",
+        "raw": {
+          "ret": {
+            "org-id": 3,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "East renamed",
+            "url-prefix": "example-east",
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>",
+            "email": null,
+            "is_staff": 0,
+            "org_id": 3,
+            "org_name": "East renamed",
+            "url_prefix": "example-east"
+          }
+        }
+      },
+      {
+        "name": "add-shared-member-to-east",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "duplicate-member",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "member-in-north",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "member-in-east",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "member-not-in-south",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unrelated-staff-missing",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "set-staff-east",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "verify-east-staff",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "north-staff-unchanged",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unset-staff-east",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "verify-east-no-staff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "remove-east-member",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "remove-east-member-retry",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "east-member-removed",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "north-member-retained",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "add-membership-for-no-local-account",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "local-account-filtered-after-page",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "next-local-account-page",
+        "raw": {
+          "ret": [
+            {
+              "id": 1,
+              "email": "owner@example.test",
+              "is-staff": true,
+              "is-active": true,
+              "ctime": 1795611398349343,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398349343,
+              "email": "owner@example.test",
+              "id": 1,
+              "is_active": true,
+              "is_staff": true,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "created-org-persisted",
+        "raw": {
+          "ret": {
+            "org-id": 3,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "East renamed",
+            "url-prefix": "example-east",
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>",
+            "email": null,
+            "is_staff": 0,
+            "org_id": 3,
+            "org_name": "East renamed",
+            "url_prefix": "example-east"
+          }
+        }
+      },
+      {
+        "name": "remaining-member-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-sees-created-org",
+        "raw": {
+          "ret": {
+            "org-id": 3,
+            "email": null,
+            "is-staff": 0,
+            "org-name": "East renamed",
+            "url-prefix": "example-east",
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "creator": "guest@example.test",
+            "ctime": "<unix-microseconds>",
+            "email": null,
+            "is_staff": 0,
+            "org_id": 3,
+            "org_name": "East renamed",
+            "url_prefix": "example-east"
+          }
+        }
+      },
+      {
+        "name": "c-sees-member-removal",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ]
+  },
+  "organization-group-links": {
+    "steps": [
+      {
+        "name": "unlinked-group-test",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unlinked-group-owner",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "link-existing-group",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "duplicate-group-link",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "group-is-linked",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "organization-by-group",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "create-org-group",
+        "raw": {
+          "ret": 4
+        },
+        "python": {
+          "ret": 4
+        },
+        "sqlite": {
+          "links": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "groups": [
+            [
+              4,
+              -1
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "create-org-child-group",
+        "raw": {
+          "ret": 5
+        },
+        "python": {
+          "ret": 5
+        },
+        "sqlite": {
+          "links": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "groups": [
+            [
+              4,
+              -1
+            ],
+            [
+              5,
+              4
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ],
+            [
+              5,
+              "4, 5"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "org-group-page",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "org-top-groups",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "org-groups-by-user",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "another-org-has-no-groups",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "second-org-by-user-has-no-groups",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "bad-org-group-id",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "null-group-user",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "invalid-group-create",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Bad args"
+        },
+        "python": {
+          "error": "Bad args"
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "created-org-group-link-persisted",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        },
+        "sqlite": {
+          "links": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "groups": [
+            [
+              4,
+              -1
+            ],
+            [
+              5,
+              4
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ],
+            [
+              5,
+              "4, 5"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-sees-group-link",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        },
+        "sqlite": {
+          "links": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "groups": [
+            [
+              4,
+              -1
+            ],
+            [
+              5,
+              4
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ],
+            [
+              5,
+              "4, 5"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "shared-organization-members-and-groups": {
+    "steps": [
+      {
+        "name": "remove-an-organization-with-shared-members",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "organizations": [
+            [
+              2
+            ]
+          ],
+          "members": [
+            [
+              2,
+              "owner@example.test",
+              1
+            ]
+          ],
+          "links": [
+            [
+              2,
+              3
+            ]
+          ],
+          "accounts": [],
+          "groups": []
+        }
+      },
+      {
+        "name": "remove-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "organizations": [
+            [
+              2
+            ]
+          ],
+          "members": [
+            [
+              2,
+              "owner@example.test",
+              1
+            ]
+          ],
+          "links": [
+            [
+              2,
+              3
+            ]
+          ],
+          "accounts": [],
+          "groups": []
+        }
+      },
+      {
+        "name": "remaining-org-member",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      },
+      {
+        "name": "remaining-org-group-link",
+        "raw": {
+          "ret": 2
+        },
+        "python": {
+          "ret": 2
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restarted-organization-count",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        },
+        "sqlite": {
+          "organizations": [
+            [
+              2
+            ]
+          ],
+          "members": [
+            [
+              2,
+              "owner@example.test",
+              1
+            ]
+          ],
+          "links": [
+            [
+              2,
+              3
+            ]
+          ],
+          "accounts": [],
+          "groups": []
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-retained-shared-membership",
+        "raw": {
+          "ret": 1
+        },
+        "python": {
+          "ret": 1
+        }
+      }
+    ]
+  },
+  "organization-group-link-failure": {
+    "steps": [
+      {
+        "name": "fail-to-link-created-group",
+        "raw": {
+          "ret": -1,
+          "err_code": 0,
+          "err_msg": "Failed to create org group."
+        },
+        "python": {
+          "error": "Failed to create org group."
+        },
+        "sqlite": {
+          "links": [],
+          "groups": [
+            [
+              4,
+              -1
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "failed-create-has-no-org-link",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "links": [],
+          "groups": [
+            [
+              4,
+              -1
+            ]
+          ],
+          "paths": [
+            [
+              4,
+              "4"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "organization-removal-failure": {
+    "steps": [
+      {
+        "name": "fail-final-organization-delete",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "organizations": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "members": [
+            [
+              2,
+              "owner@example.test",
+              1
+            ]
+          ],
+          "links": [
+            [
+              2,
+              3
+            ]
+          ],
+          "accounts": [],
+          "groups": []
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "failed-delete-keeps-org",
+        "raw": {
+          "ret": 2
+        },
+        "python": {
+          "ret": 2
+        },
+        "sqlite": {
+          "organizations": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "members": [
+            [
+              2,
+              "owner@example.test",
+              1
+            ]
+          ],
+          "links": [
+            [
+              2,
+              3
+            ]
+          ],
+          "accounts": [],
+          "groups": []
+        }
+      }
+    ]
+  }
+}
