@@ -65,6 +65,20 @@ make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
 
 `make test-fileserver-sync-two-clients` 使用同一组真实客户端验收参数。两个独立客户端从同一空库克隆，离线各写一个文件，然后连回 Go。两端须检出相同的两份文件。C 接管 Go 的 SQLite 和对象目录后，再通过 C HTTP 下载并校验内容 SHA-256。
 
+## HTTP 写入通知
+
+`make test-fileserver-notification` 启动 Go 核心、Go fileserver 和两个真实的 notification-server。回放用经过 JWT 认证的 WebSocket 订阅库，再通过 multipart 上传和同步 HTTP 发布分支。它核对进程内 `pop_event`、转发到真实 `/events` 的 JWT、HTTP 响应和 WebSocket 推送。同步合并先推第二父提交，再推合并后的 head。
+
+首次建库、对象落盘失败和 SQLite 回滚各自应无事件。用另一进程的不同签名密钥验证 `/events` 返回 400，文件写入仍成功，进程内队列收到新 head，fileserver 日志记录失败。运行器从 v2 复制 SQLite 群组库，并通过 `NOTIFICATION_SERVER_SQLITE_GROUP_DB` 传给通知进程。用 `uv` 安装脚本内锁定的 WebSocket 客户端依赖。
+
+```sh
+go -C "$SEAFILE_SERVER_DIR/notification-server" build -o "$SEAFILE_NOTIFICATION_SERVER_BIN" .
+make test-fileserver-notification FIXTURES_DIR=fixtures/v7 \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_TARGET_CORE_BIN="$SEAFILE_TARGET_CORE_BIN" \
+  SEAFILE_TARGET_FILESERVER_BIN="$SEAFILE_TARGET_FILESERVER_BIN" \
+  SEAFILE_NOTIFICATION_SERVER_BIN="$SEAFILE_NOTIFICATION_SERVER_BIN"
+```
+
 ## 路由与调用方
 
 下表按 C 和当前 Go 的实际注册入口归类。方法列给出对应调用方的主要请求方向。每项的状态码及响应由后续场景逐步冻结。 [C 同步入口](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/http-server.c#L3084) · [C 文件下载](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/access-file.c#L2405) · [C 文件上传](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/upload-file.c#L3024) · [Go 路由](https://github.com/llwsb001/seafile-server/blob/47c0a8c/fileserver/fileserver.go#L350)
