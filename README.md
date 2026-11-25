@@ -31,16 +31,18 @@ source scripts/env.sh     # 装载 PATH / LD_LIBRARY_PATH / PYTHONPATH
 
 源码在 `~/seafile-src`，按 `versions.lock` 的 hash 取。apt 包可用 `scripts/cache-debs.sh` 预先缓存到 `~/opt/seafile-debs`，供离线恢复。
 
-## 四条命令
+## 样本验收
+
+把冻结的 `storage.tar` 放入 `fixtures/v1`。归档摘要随样本目录提交，缺少归档、摘要不匹配或对象数量不符时，验收返回失败。CI 可以用 `FIXTURES_DIR` 指向准备好的完整样本目录。
 
 ```bash
-make baseline-up     # 打印 C baseline 的构建方式（源码编译，不走 docker；已在本机完成）
-make fixtures        # 在 baseline 上造数据并导出到 fixtures/v1
-make test-data       # 对指定实现跑数据层校验：make test-data IMPL=c-baseline
-make test-api        # 对指定实现跑 seahub API 兼容测试
+make test-data IMPL=c-baseline   # 用 Python 校验 C 生成的样本
+uv run python -m unittest discover -s tests
 ```
 
-`IMPL` 取值见 `environments/`。`docker-compose.yml` 只是留给以后 MySQL / HTTPS 场景的备用路径，基线不使用。
+`test-api` 待接入真实服务，当前返回非零退出码。
+
+`make baseline-up` 显示 C 基线构建说明。生成新样本时，用 `FIXTURE_OUT` 指向新的工作目录。
 
 ## 纪律
 
@@ -53,4 +55,4 @@ make test-api        # 对指定实现跑 seahub API 兼容测试
 
 - C baseline 已跑通：sqlite3 + c_fileserver，`117 passed / 0 failed`（`results/baseline-report.md`）。
 - 版本与 fork 见 `versions.lock`：只有 `llwsb001/seafile-server` 是 fork，其余直接用上游 hash。
-- 下一步：第 2 周造 `fixtures/v1`。
+- v1 已冻结。生产 Go 读路径和服务协议分阶段接入验收。
