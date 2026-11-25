@@ -1,0 +1,65 @@
+{
+  "profiles": {
+    "directory-and-nested-virtual": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {"owner": "owner@example.test"},
+      "c_setup": [
+        {
+          "name": "C-creates-source",
+          "request": ["seafile_create_repo", "v6 virtual source", "compatibility fixture", "$owner", null, 2, null, null],
+          "capture": "origin",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "C-writes-nested-directories",
+          "request": ["seafile_mkdir_with_parents", "$origin", "/", "team/nested", "$owner"],
+          "inspect": {"head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$origin"], "capture": "origin_head"}},
+          "commits": {"origin": {"repo": "$origin", "store": "$origin", "oid": "$origin_head"}},
+          "time_fields": ["ctime"]
+        }
+      ],
+      "steps": [
+        {
+          "name": "create-virtual-library",
+          "request": ["create_virtual_repo", "$origin", "team/", "v6 team", "compatibility fixture", "$owner", ""],
+          "capture": "virtual",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "normalized-path-reuses-library",
+          "request": ["create_virtual_repo", "$origin", "/team", "ignored rename", "ignored description", "$owner", ""],
+          "inspect": {
+            "mapping": {"sql": "SELECT repo_id, origin_repo, path, base_commit FROM VirtualRepo WHERE repo_id = ?", "params": ["$virtual"]},
+            "head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$virtual"], "capture": "virtual_head"},
+            "info": {"sql": "SELECT name, version, is_encrypted, last_modifier, status, type FROM RepoInfo WHERE repo_id = ?", "params": ["$virtual"]},
+            "owner": {"sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?", "params": ["$virtual"]}
+          },
+          "commits": {"virtual": {"repo": "$virtual", "store": "$origin", "oid": "$virtual_head", "source_oid": "$origin_head", "source_path": "/team"}},
+          "time_fields": ["ctime"]
+        },
+        {
+          "name": "create-virtual-from-virtual",
+          "request": ["create_virtual_repo", "$virtual", "nested", "v6 nested", "compatibility fixture", "$owner", ""],
+          "capture": "nested"
+        },
+        {
+          "name": "nested-source-mapping",
+          "request": ["seafile_get_repo_owner", "$nested"],
+          "inspect": {
+            "mapping": {"sql": "SELECT origin_repo, path, base_commit FROM VirtualRepo WHERE repo_id = ?", "params": ["$nested"]},
+            "head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$nested"], "capture": "nested_head"}
+          },
+          "commits": {"nested": {"repo": "$nested", "store": "$origin", "oid": "$nested_head", "source_oid": "$origin_head", "source_path": "/team/nested"}},
+          "time_fields": ["ctime"]
+        }
+      ],
+      "after_restart": [
+        {"name": "virtual-root-after-restart", "request": ["seafile_list_dir_by_path", "$virtual", "$virtual_head", "/"], "time_fields": ["mtime"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-opens-nested-library", "request": ["seafile_list_dir_by_path", "$nested", "$nested_head", "/"]}
+      ]
+    }
+  }
+}
