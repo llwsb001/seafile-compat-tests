@@ -6,11 +6,11 @@ pin:
 	scripts/pin_sources.sh versions.lock
 
 baseline-up:
-	docker compose up -d
-	@echo "等待 seahub 就绪：http://localhost:$${SEAFILE_PORT:-8082}/"
+	@echo "C baseline 不是 docker 起的。构建方式见 llwsb001/seafile-server 的 baseline/BUILD_NOTES.md"
+	@echo "本机已完成：sqlite3 + c_fileserver，117 passed，见 results/baseline-report.md"
 
 baseline-down:
-	docker compose down
+	@echo "本机 baseline 无常驻进程，无需 down"
 
 fixtures:
 	@echo "TODO: 第 2 周实现。调用 scripts/gen_fixtures.sh，产出 fixtures/v1 与 manifest.json"

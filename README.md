@@ -23,13 +23,13 @@ scripts/             锁定源码版本、生成 fixtures、差分比对
 ## 四条命令
 
 ```bash
-make baseline-up     # 起 C baseline（seafile-server + ccnet + mysql + seahub + fileserver）
+make baseline-up     # 打印 C baseline 的构建方式（源码编译，不走 docker；已在本机完成）
 make fixtures        # 在 baseline 上造数据并导出到 fixtures/v1
 make test-data       # 对指定实现跑数据层校验：make test-data IMPL=c-baseline
 make test-api        # 对指定实现跑 seahub API 兼容测试
 ```
 
-`IMPL` 取值见 `environments/`。
+`IMPL` 取值见 `environments/`。`docker-compose.yml` 只是留给以后 MySQL / HTTPS 场景的备用路径，基线不使用。
 
 ## 纪律
 
@@ -40,4 +40,6 @@ make test-api        # 对指定实现跑 seahub API 兼容测试
 
 ## 当前状态
 
-骨架已建，等待第 1 周 baseline。`scripts/pin_sources.sh` 可直接跑，产出 `versions.lock`。
+- C baseline 已跑通：sqlite3 + c_fileserver，`117 passed / 0 failed`（`results/baseline-report.md`）。
+- 版本与 fork 见 `versions.lock`：只有 `llwsb001/seafile-server` 是 fork，其余直接用上游 hash。
+- 下一步：第 2 周造 `fixtures/v1`。
