@@ -41,7 +41,15 @@ make test-data IMPL=go SEAFILE_SERVER_DIR=../seafile-server
 uv run python -m unittest discover -s tests
 ```
 
-`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口核对 SQLite 主库和归档的 SHA-256，再把归档解到临时目录。生产 Go 包从 SQLite 读取实际 head 并验证目录、文件、历史提交和块。`test-api` 待接入真实服务，当前返回非零退出码。
+`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口核对 SQLite 主库和归档的 SHA-256，再把归档解到临时目录。生产 Go 包从 SQLite 读取实际 head 并验证目录、文件、历史提交和块。
+
+## RPC 对拍
+
+在隔离的实例上分别用 v1 副本启动 C 和 Go 服务。让 Python 能导入基线使用的 `pysearpc`，再传入两个服务的 Unix socket。验收会比较原始 Searpc 响应以及现有 Python 客户端解码后的结果。
+
+```sh
+make test-api C_RPC_SOCKET="$C_RPC_SOCKET" GO_RPC_SOCKET="$GO_RPC_SOCKET"
+```
 
 `make baseline-up` 显示 C 基线构建说明。生成新样本时，用 `FIXTURE_OUT` 指向新的工作目录。
 
