@@ -4,6 +4,8 @@ v7 使用清单锁定的 C 提交与 v2 种子摘要。回放把数据库和对�
 
 `baseline` 场景协商协议版本，为合成用户签发同步令牌，通过 HTTP 读取库 head 与提交对象，并在重启及 C 接管后用同一令牌重读。输出核对 SQLite 的令牌与分支记录、HTTP 状态、选定响应头、JSON 和提交对象 SHA-256。冻结响应以符号表示令牌和捕获的对象 ID。
 
+`virtual-file-rpc` 通过现有 Searpc 接口回放嵌套共享目录的空文件、建目录、递归建目录、改名、移动和删除，并检查普通源库写入如何同步到虚拟视图。两个案例共 46 步，覆盖从父视图继承的写权限、同源视图、相邻路径、虚拟库映射及 C 接管后继续写入。创建和删除后的大小、文件数与当前 head 归属由 Go 侧按确定值验收，C 的大小更新在线程池中调度，同一变更后的采样时点会得到旧统计。
+
 `auth` 场景覆盖同步请求的账号和库绑定、个人与群组权限优先级、虚拟库继承、公开与云模式、原库只读状态。通过核心 RPC 实时改动分享和撤销设备，再验证独立 fileserver 的下一次请求、重启以及 C 接管。设备撤销同时核对 SQLite 中的令牌及设备记录。单令牌和按账号撤销的已知 C SQLite 差异见 v5。 [v5 令牌样本](../v5/sync-tokens.json)
 
 Web 令牌场景验证用途、过期及重启。八个客户端同时请求单次下载令牌，预期一份成功的文件响应和七次拒绝。加密场景检查账号独立的解锁状态、取消解锁后的下一次请求和重启后的密钥状态，成功响应核对合成文件的明文摘要。 [v5 加密样本](../v5/encryption.json)
@@ -57,6 +59,8 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 每个 `<场景组>.json` 定义 `profiles`，各 profile 选择 v2 `snapshot` 并提供 `steps`。可选的 `c_setup`、`after_restart`、`after_c_handoff` 分别在 C 准备阶段、待测实现重启后、同数据的 C 接管阶段运行。所有阶段共用当前副本和捕获的符号。可通过 `management` 和 `share_writes` 为 Go 核心打开对应 RPC。
 
 `seed` 可按 v5 格式补充合成 SQLite 记录。`archive` 可为两份快照导入已有归档，其中 `path` 相对于 `fixtures/`，解包前校验 `sha256`。`config` 按配置节和键覆盖应用设置，运行器设置每次启动使用的 HTTP 地址、端口及 fileserver 模式。
+
+`go_inspect` 可为 Go 增加需独立核对的 SQLite 观察。用 `await_sqlite` 等待查询结果并在 `go_expected.sqlite` 声明准确预期。
 
 每个步骤有唯一名称，包含一组 `rpc` 参数或一个 `http` 请求。HTTP 需写明 `method`、`path`，可给出 `query` 和 `headers`。请求体可用 `json`、UTF-8 文本 `body` 或二进制 `body_base64` 表示。`response_headers` 选取响应头。`response: "json"` 比较 JSON 结构，默认 `bytes` 流式计算响应长度和 SHA-256。路径中的 `{符号}` 作为 URL 片段编码，其他字段使用整值 `$符号`。
 
