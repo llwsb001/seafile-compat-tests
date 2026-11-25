@@ -204,7 +204,7 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
                     process.wait()
 
 
-def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict) -> list:
+def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict, *, go=False) -> list:
     observed = []
     started = int(time.time())
     for step in steps:
@@ -236,7 +236,8 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             key = step.get("capture_key", "ret")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
-        if queries := step.get("inspect"):
+        queries = step.get("go_inspect", step.get("inspect")) if go else step.get("inspect")
+        if queries:
             queries = substitute(queries, symbols)
             result["sqlite"] = inspect_database(root, queries)
             if "await_sqlite" in step:
@@ -280,7 +281,7 @@ def observe(
                     "SEAFILE_LOG_TO_STDOUT": "true", **env,
                 }
                 with running_fileserver(go_http, root, socket_path.parent, port, http_env):
-                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases)
+                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases, go=True)
             else:
                 try:
                     await_http(port)
