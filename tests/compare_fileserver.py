@@ -2,7 +2,7 @@
 """Replay frozen SQLite v7 HTTP cases with real Seafile processes."""
 
 import argparse
-from base64 import urlsafe_b64decode
+from base64 import b64decode, urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager
@@ -96,14 +96,16 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
+    if sum(key in request for key in ("json", "body", "body_base64")) > 1:
+        raise ValueError("HTTP 请求只能声明一种请求体")
     if "json" in request:
-        if "body" in request:
-            raise ValueError("HTTP 请求同时声明 json 与 body")
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
         if not any(key.lower() == "content-type" for key in headers):
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "body_base64" in request:
+        body = b64decode(request["body_base64"], validate=True)
     started = int(time.time())
     with closing(HTTPConnection(HOST, port, timeout=timeout)) as connection:
         connection.request(request["method"], path, body=body, headers=headers)
@@ -239,6 +241,7 @@ def observe(
         env = {
             "ENABLE_GO_FILESERVER": str(use_go).lower(),
             "ENABLE_NOTIFICATION_SERVER": "false",
+            "TZ": "UTC",
         }
         if profile.get("notification"):
             env.update({
