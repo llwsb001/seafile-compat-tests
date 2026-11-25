@@ -1,0 +1,10 @@
+# Imported by the v7 build and test entry points.
+readonly SQLITE_SERVER_REPO='https://github.com/llwsb001/seafile-server.git'
+readonly SQLITE_C_REVISION='fa46d4c43a9a23ff2f70acf92c14e6cb28955664'
+readonly SQLITE_LIBSEARPC_REVISION='3a4548697a498c951bd421248bcbdb1873f7616d'
+readonly SQLITE_LIBEVHTP_REVISION='18c649203f009ef1d77d6f8301eba09af3777adf'
+readonly SQLITE_HIREDIS_REVISION='c14775b4e48334e0262c9f168887578f4a368b5d'
+
+# This candidate currently covers the baseline HTTP suite.
+readonly SQLITE_DEFAULT_GO_REVISION='59c4e2b5fdf394fabd536260ce865fde16e25a2b'
+readonly SQLITE_DEFAULT_GO_SUITE='baseline'

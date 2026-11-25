@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=ci/sqlite-fileserver.lock
+source "$repo_root/ci/sqlite-fileserver.lock"
+revision="${SQLITE_CI_GO_REVISION:-$SQLITE_DEFAULT_GO_REVISION}"
+suite="${SQLITE_CI_GO_SUITE:-$SQLITE_DEFAULT_GO_SUITE}"
+
+if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+    printf '需要完整 Go 候选 Git commit SHA-1，收到 %s\n' "$revision" >&2
+    exit 2
+fi
+if [[ ! "$suite" =~ ^[a-z][a-z0-9-]*$ ]]; then
+    printf '无效的 v7 场景组 %s\n' "$suite" >&2
+    exit 2
+fi
+if [[ "$suite" != all && ! -f "$repo_root/fixtures/v7/$suite.json" ]]; then
+    printf '找不到 v7 场景组 %s\n' "$suite" >&2
+    exit 2
+fi
+
+printf 'SQLite v7 C 基线 %s\nGo 候选 %s，场景 %s\n' "$SQLITE_C_REVISION" "$revision" "$suite"
+
+platform=linux/amd64
+build=(--quiet --platform "$platform" -f "$repo_root/ci/SQLiteFileserver.Dockerfile")
+baseline="$(docker build "${build[@]}" --target baseline "$repo_root/ci")"
+
+replay=(
+    --rm --platform "$platform" --network none --user "$(id -u):$(id -g)"
+    --mount "type=bind,source=$repo_root,target=/compat,readonly"
+    --workdir /compat
+)
+diff=(
+    make test-fileserver FIXTURES_DIR=fixtures/v7
+    SEAFILE_SERVER_DIR=/opt/seafile-src/seafile-server SEAFILE_BASELINE_BIN=/opt/seafile/bin/seaf-server
+)
+docker run "${replay[@]}" "$baseline" "${diff[@]}" SCENARIO_SET=all SEAFILE_TARGET_IMPL=c
+
+candidate="$(docker build "${build[@]}" --build-arg "SQLITE_GO_REVISION=$revision" "$repo_root/ci")"
+docker run "${replay[@]}" "$candidate" "${diff[@]}" "SCENARIO_SET=$suite" SEAFILE_TARGET_IMPL=go \
+    SEAFILE_TARGET_CORE_BIN=/opt/go-target/seaf-server SEAFILE_TARGET_FILESERVER_BIN=/opt/go-target/fileserver

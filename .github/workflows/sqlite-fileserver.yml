@@ -1,0 +1,47 @@
+name: SQLite v7 fileserver
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/sqlite-fileserver.yml
+      - ci/**
+      - fixtures/**
+      - Makefile
+      - scripts/**
+      - tests/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sqlite-fileserver.yml
+      - ci/**
+      - fixtures/**
+      - Makefile
+      - scripts/**
+      - tests/**
+  schedule:
+    - cron: '21 19 * * 1'
+  workflow_dispatch:
+    inputs:
+      go_revision:
+        description: 完整 Go 服务端候选提交，留空时使用锁定值
+        type: string
+      go_suite:
+        description: Go 回归场景组，留空时使用锁定值
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and compare real SQLite fileservers
+        env:
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+          SQLITE_CI_GO_SUITE: ${{ inputs.go_suite }}
+        run: make test-fileserver-ci

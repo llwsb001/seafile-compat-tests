@@ -6,6 +6,18 @@ v7 使用清单锁定的 C 提交与 v2 种子摘要。回放把数据库和对�
 
 ## 运行
 
+### CI 容器回放
+
+有 Docker 的环境可在兼容仓库根目录执行 `make test-fileserver-ci`。工作流使用同一入口，对所有 v7 场景执行 C/C，再用锁定 Go 候选执行锁定的 Go 场景。当前 Go 默认场景是 `baseline`。升级候选前，先用支持全部场景的服务端完整提交校验 `all`。
+
+```sh
+SQLITE_CI_GO_REVISION="$CANDIDATE_COMMIT" SQLITE_CI_GO_SUITE=all make test-fileserver-ci
+```
+
+默认候选与 C 源码及 C 库的 Git 提交记录在 `ci/sqlite-fileserver.lock`。Dockerfile 固定 Linux amd64 使用的 Ubuntu 软件包快照和 Ubuntu、Go、uv 镜像摘要。Go 编译按候选自带的模块锁校验依赖。构建需要访问镜像、依赖和源码的公开服务。回放阶段只使用容器内的 loopback 和 Unix socket。 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/)
+
+### 已构建的二进制
+
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
 
 ```sh
