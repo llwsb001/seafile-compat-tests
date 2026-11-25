@@ -99,3 +99,10 @@ SEAFILE_TARGET_OBJECT_TEST_BIN ?=
 
 test-fileserver-objects:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_objects.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_OBJECT_TEST_BIN)"
+
+.PHONY: test-fileserver-notification
+SEAFILE_NOTIFICATION_SERVER_BIN ?=
+
+test-fileserver-notification:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_notification.py \
+		"$(FIXTURES_DIR)" "$(SEAFILE_TARGET_CORE_BIN)" "$(SEAFILE_TARGET_FILESERVER_BIN)" "$(SEAFILE_NOTIFICATION_SERVER_BIN)"
