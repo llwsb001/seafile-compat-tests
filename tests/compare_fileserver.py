@@ -113,12 +113,31 @@ def multipart_body(parts: list) -> tuple[str, bytes]:
     return f"multipart/form-data; boundary={boundary}", b"".join(buffers)
 
 
+def probe_upload_progress(port: int, progress_id: str, length: int, timeout: float) -> str:
+    path = "/upload_progress?" + urlencode({"X-Progress-ID": progress_id, "callback": "v7Progress"})
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        with closing(HTTPConnection(HOST, port, timeout=timeout)) as probe:
+            probe.request("GET", path)
+            with probe.getresponse() as response:
+                data = response.read().decode("utf-8")
+                if response.status == 200:
+                    if not data.startswith("v7Progress(") or not data.endswith(");"):
+                        raise ValueError("上传进度不是预期的 JSONP 响应")
+                    progress = json.loads(data[len("v7Progress("):-2])
+                    if 0 < progress["uploaded"] < progress["length"] == length:
+                        return "partial"
+        time.sleep(0.05)
+    raise ValueError("服务端没有返回未完成的上传进度")
+
+
 def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8) -> dict:
     path_values = {key: quote(str(value), safe="") for key, value in symbols.items()}
     path = request["path"].format_map(path_values)
     if not path.startswith("/"):
         raise ValueError("HTTP 路径必须从 / 开始")
-    if query := request.get("query"):
+    query = request.get("query", {})
+    if query:
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
@@ -150,7 +169,17 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
             except (ConnectionResetError, HTTPException):
                 pass
             return {"http": {"body": {"client": "interrupted"}}}
-        connection.request(request["method"], path, body=body, headers=headers)
+        progress = None
+        if request.get("probe_upload_progress"):
+            if "multipart" not in request or not (progress_id := query.get("X-Progress-ID")):
+                raise ValueError("上传进度场景需要 multipart 正文及 X-Progress-ID")
+            headers["Content-Length"] = str(len(body))
+            split = len(body) // 2
+            connection.request(request["method"], path, body=body[:split], headers=headers)
+            progress = probe_upload_progress(port, progress_id, len(body), timeout)
+            connection.send(body[split:])
+        else:
+            connection.request(request["method"], path, body=body, headers=headers)
         with connection.getresponse() as response:
             selected = {
                 name.lower(): [value for key, value in response.getheaders() if key.lower() == name.lower()]
@@ -183,7 +212,10 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
                 observed = {"size": size, "sha256": checksum.hexdigest()}
             else:
                 raise ValueError(f"未知 HTTP 响应记录方式 {mode}")
-            return {"http": {"status": response.status, "headers": selected, "body": observed}}
+            result = {"status": response.status, "headers": selected, "body": observed}
+            if progress:
+                result["progress"] = progress
+            return {"http": result}
 
 
 def await_http(port: int, process=None) -> None:
@@ -242,6 +274,12 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                 raise ValueError(f"{step['name']} 的并发数必须是正整数")
             if concurrency == 1:
                 result = http_request(port, request, symbols)
+                if "await_status" in step:
+                    deadline = time.monotonic() + 3
+                    while (result["http"]["status"] != step["await_status"]
+                           and time.monotonic() < deadline):
+                        time.sleep(0.05)
+                        result = http_request(port, request, symbols)
                 capture_source = result["http"]["body"]
             else:
                 if "capture" in step:
@@ -260,7 +298,14 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                     result = {"http": sorted(responses, key=lambda response: json.dumps(response, sort_keys=True))}
                 capture_source = None
         else:
-            result = {"rpc": call_raw(client, substitute(step["rpc"], symbols))}
+            request = substitute(step["rpc"], symbols)
+            result = {"rpc": call_raw(client, request)}
+            if "await_ret" in step:
+                deadline = time.monotonic() + 3
+                while (result["rpc"].get("ret") != step["await_ret"]
+                       and time.monotonic() < deadline):
+                    time.sleep(0.05)
+                    result = {"rpc": call_raw(client, request)}
             capture_source = result["rpc"]
         if alias := step.get("capture"):
             key = step.get("capture_key", "ret")
