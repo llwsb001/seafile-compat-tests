@@ -140,12 +140,21 @@
         }
       },
       {
-        "name": "group-member-can-list-nested-directory",
+        "name": "create-nested-virtual-view",
         "raw": {
-          "ret": null
+          "ret": "$nested"
         },
         "python": {
-          "ret": []
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "group-share-inherits-to-nested-view",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
         }
       },
       {
@@ -231,6 +240,12 @@
               "$virtual",
               "$origin",
               "/team",
+              "$origin_head"
+            ],
+            [
+              "$nested",
+              "$origin",
+              "/team/nested",
               "$origin_head"
             ]
           ]
