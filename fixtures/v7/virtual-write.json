@@ -1,0 +1,772 @@
+{
+  "profiles": {
+    "nested-virtual-writes": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test"
+      },
+      "c_setup": [
+        {
+          "name": "c-creates-origin",
+          "rpc": [
+            "seafile_create_repo",
+            "v7 virtual source",
+            "v7 virtual fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "origin"
+        },
+        {
+          "name": "c-creates-nested-path",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "team/nested",
+            "$owner"
+          ]
+        },
+        {
+          "name": "c-creates-neighbor",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "teammate/nested",
+            "$owner"
+          ]
+        },
+        {
+          "name": "upload-token-seed_upload",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$origin",
+            "{\"parent_dir\": \"/team/nested\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "seed_upload"
+        },
+        {
+          "name": "c-seeds-nonempty-tree",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{seed_upload}",
+            "response": "json",
+            "query": {
+              "ret-json": "1"
+            },
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/team/nested"
+              },
+              {
+                "name": "file",
+                "filename": "seed.txt",
+                "text": "seed"
+              }
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "create-virtual-from-origin",
+          "rpc": [
+            "create_virtual_repo",
+            "$origin",
+            "/team",
+            "team",
+            "v7 virtual writes",
+            "$owner",
+            ""
+          ],
+          "capture": "team"
+        },
+        {
+          "name": "initial-team-count-and-size",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 1,
+            "dir-count": 1,
+            "size": 4
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$team"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                4,
+                1
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  4,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "create-virtual-from-virtual",
+          "rpc": [
+            "create_virtual_repo",
+            "$team",
+            "nested",
+            "nested",
+            "v7 virtual writes",
+            "$owner",
+            ""
+          ],
+          "capture": "nested"
+        },
+        {
+          "name": "initial-nested-count-and-size",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 1,
+            "dir-count": 0,
+            "size": 4
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$nested"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                4,
+                1
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  4,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "virtual-permission-inherits-origin-owner",
+          "rpc": [
+            "check_permission_by_path",
+            "$nested",
+            "/",
+            "$owner"
+          ]
+        },
+        {
+          "name": "upload-token-nested_upload",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$nested",
+            "{\"parent_dir\": \"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "nested_upload"
+        },
+        {
+          "name": "nested-virtual-writes-file",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{nested_upload}",
+            "response": "json",
+            "query": {
+              "ret-json": "1"
+            },
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "filename": "nested.txt",
+                "text": "nested write"
+              }
+            ]
+          }
+        },
+        {
+          "name": "nested-has-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/nested.txt"
+          ],
+          "capture": "new_file"
+        },
+        {
+          "name": "origin-observes-virtual-write",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/nested/nested.txt"
+          ],
+          "await_ret": "$new_file"
+        },
+        {
+          "name": "parent-virtual-observes-nested-write",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$team",
+            "/nested/nested.txt"
+          ],
+          "await_ret": "$new_file"
+        },
+        {
+          "name": "neighbor-is-isolated",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/nested/nested.txt"
+          ]
+        },
+        {
+          "name": "nested-count-after-write",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 16
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$nested"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                16,
+                2
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  16,
+                  2
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "team-count-after-write",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 1,
+            "size": 16
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$team"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                16,
+                2
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  16,
+                  2
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "nested-mapping-is-current",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$nested"
+          ],
+          "inspect": {
+            "mapping": {
+              "sql": "SELECT v.path, v.base_commit = b.commit_id\n        FROM VirtualRepo v JOIN Branch b ON v.origin_repo = b.repo_id\n        WHERE v.repo_id = ? AND b.name = 'master'",
+              "params": [
+                "$nested"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "mapping": [
+              [
+                "/team/nested",
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "upload-token-origin_upload",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$origin",
+            "{\"parent_dir\": \"/team/nested\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "origin_upload"
+        },
+        {
+          "name": "origin-writes-into-virtual-path",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{origin_upload}",
+            "response": "json",
+            "query": {
+              "ret-json": "1"
+            },
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/team/nested"
+              },
+              {
+                "name": "file",
+                "filename": "origin.txt",
+                "text": "origin write"
+              }
+            ]
+          }
+        },
+        {
+          "name": "origin-file-is-addressable",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/nested/origin.txt"
+          ],
+          "capture": "origin_file"
+        },
+        {
+          "name": "nested-observes-origin-write",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/origin.txt"
+          ],
+          "await_ret": "$origin_file"
+        },
+        {
+          "name": "team-observes-origin-write",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$team",
+            "/nested/origin.txt"
+          ],
+          "await_ret": "$origin_file"
+        },
+        {
+          "name": "team-mapping-is-current",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$team"
+          ],
+          "inspect": {
+            "mapping": {
+              "sql": "SELECT v.path, v.base_commit = b.commit_id\n        FROM VirtualRepo v JOIN Branch b ON v.origin_repo = b.repo_id\n        WHERE v.repo_id = ? AND b.name = 'master'",
+              "params": [
+                "$team"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "mapping": [
+              [
+                "/team",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "nested-mapping-advances-with-origin",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$nested"
+          ],
+          "inspect": {
+            "mapping": {
+              "sql": "SELECT v.path, v.base_commit = b.commit_id\n        FROM VirtualRepo v JOIN Branch b ON v.origin_repo = b.repo_id\n        WHERE v.repo_id = ? AND b.name = 'master'",
+              "params": [
+                "$nested"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "mapping": [
+              [
+                "/team/nested",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "nested-count-after-origin-write",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 0,
+            "size": 28
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$nested"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                28,
+                3
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "team-count-after-origin-write",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$team"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                28,
+                3
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "restart-reads-nested-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/nested.txt"
+          ]
+        },
+        {
+          "name": "restart-reads-current-team-size",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$team"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                28,
+                3
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "upload-token-neighbor_upload",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$origin",
+            "{\"parent_dir\": \"/teammate/nested\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "neighbor_upload"
+        },
+        {
+          "name": "origin-writes-to-neighbor",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{neighbor_upload}",
+            "response": "json",
+            "query": {
+              "ret-json": "1"
+            },
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/teammate/nested"
+              },
+              {
+                "name": "file",
+                "filename": "outside.txt",
+                "text": "outside"
+              }
+            ]
+          }
+        },
+        {
+          "name": "source-has-neighbor-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/nested/outside.txt"
+          ]
+        },
+        {
+          "name": "virtual-cannot-see-neighbor-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/outside.txt"
+          ]
+        },
+        {
+          "name": "origin-count-after-both-writes",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$origin",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 4,
+            "dir-count": 4,
+            "size": 35
+          },
+          "go_inspect": {
+            "stats": {
+              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "stats": [
+              [
+                35,
+                4
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  35,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/nested/nested.txt"
+          ]
+        },
+        {
+          "name": "c-reads-virtual-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/origin.txt"
+          ]
+        },
+        {
+          "name": "upload-token-c_upload",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$nested",
+            "{\"parent_dir\": \"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "c_upload"
+        },
+        {
+          "name": "c-writes-after-handoff",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{c_upload}",
+            "response": "json",
+            "query": {
+              "ret-json": "1"
+            },
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "filename": "takeover.txt",
+                "text": "C takeover"
+              }
+            ]
+          }
+        },
+        {
+          "name": "c-has-file-after-handoff",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$nested",
+            "/takeover.txt"
+          ],
+          "capture": "takeover_file"
+        },
+        {
+          "name": "c-propagates-after-handoff",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/nested/takeover.txt"
+          ],
+          "await_ret": "$takeover_file"
+        },
+        {
+          "name": "c-stats-after-handoff",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 4,
+            "dir-count": 0,
+            "size": 38
+          }
+        }
+      ]
+    }
+  }
+}

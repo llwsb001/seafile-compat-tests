@@ -58,7 +58,7 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 
 `seed` 可按 v5 格式补充合成 SQLite 记录。`archive` 可为两份快照导入已有归档，其中 `path` 相对于 `fixtures/`，解包前校验 `sha256`。`config` 按配置节和键覆盖应用设置，运行器设置每次启动使用的 HTTP 地址、端口及 fileserver 模式。
 
-每个步骤有唯一名称，包含一组 `rpc` 参数或一个 `http` 请求。HTTP 需写明 `method`、`path`，可给出 `query`、`headers`、`json` 或 UTF-8 文本 `body`，还可用 `response_headers` 选取响应头。`response: "json"` 比较 JSON 结构，默认 `bytes` 流式计算响应长度和 SHA-256。路径中的 `{符号}` 作为 URL 片段编码，其他字段使用整值 `$符号`。
+每个步骤有唯一名称，包含一组 `rpc` 参数或一个 `http` 请求。HTTP 需写明 `method`、`path`，可给出 `query` 和 `headers`。请求体可用 `json`、UTF-8 文本 `body` 或二进制 `body_base64` 表示。`response_headers` 选取响应头。`response: "json"` 比较 JSON 结构，默认 `bytes` 流式计算响应长度和 SHA-256。路径中的 `{符号}` 作为 URL 片段编码，其他字段使用整值 `$符号`。
 
 `wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
 
@@ -84,6 +84,12 @@ make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
   SEAFILE_SYNC_CLIENT_BIN="$SEAFILE_SYNC_CLIENT_BIN"
 ```
 
+## 桌面同步写入
+
+`SCENARIO_SET=sync-write` 从同一个空库 head 开始重放两个分支。上传包来自锁定 C 二进制在独立 v2 副本中写入的合成文件。回放核对中断后暂存的对象、缺块和缺父提交响应、重启后的重试、首次快进，以及第二个分支的合并提交和两个父引用。同名冲突用 UTC 比对副本名称，核对两个文件的对象 ID。最后启动 C 接管，读取文件及其数据块。
+
+`make test-fileserver-sync-two-clients` 使用同一组真实客户端验收参数。两个独立客户端从同一空库克隆，离线各写一个文件，然后连回 Go。两端须检出相同的两份文件。C 接管 Go 的 SQLite 和对象目录后，再通过 C HTTP 下载并校验内容 SHA-256。
+
 ## 路由与调用方
 
 下表按 C 和当前 Go 的实际注册入口归类。方法列给出对应调用方的主要请求方向。每项的状态码及响应由后续场景逐步冻结。 [C 同步入口](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/http-server.c#L3084) · [C 文件下载](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/access-file.c#L2405) · [C 文件上传](https://github.com/llwsb001/seafile-server/blob/fa46d4c43a9a23ff2f70acf92c14e6cb28955664/server/upload-file.c#L3024) · [Go 路由](https://github.com/llwsb001/seafile-server/blob/47c0a8c/fileserver/fileserver.go#L350)
@@ -100,3 +106,5 @@ make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
 | `/upload-api/<token>`、`/upload-aj/<token>`、`/update-api/<token>`、`/update-aj/<token>` | POST | Seahub、浏览器和 API 客户端的上传与更新。 |
 | `/upload-blks-api/<token>`、`/upload-raw-blks-api/<token>` | POST | 客户端的分块上传。 |
 | `/update-blks-api/<token>`、`/upload_progress`、`/idx_progress` | POST 更新块，GET 查询进度 | C 注册的块更新和进度入口，当前 Go 待接入。 |
+
+`virtual-write` 通过目录计数 RPC 比对 C 与 Go 的实际文件树，再用 `go_inspect` 检查 Go 持久化的大小、文件数与当前 head。锁定 C 的后台统计可能在 SQLite 提交碰到写锁后保留旧缓存，目录计数从对象树直接读取。

@@ -2,7 +2,7 @@
 """Replay frozen SQLite v7 HTTP cases with real Seafile processes."""
 
 import argparse
-from base64 import urlsafe_b64decode
+from base64 import b64decode, urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager, nullcontext
@@ -143,7 +143,7 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
-    if len({"json", "body", "multipart"}.intersection(request)) > 1:
+    if len({"json", "body", "body_base64", "multipart"}.intersection(request)) > 1:
         raise ValueError("HTTP 请求声明了多种正文格式")
     if "json" in request:
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
@@ -151,6 +151,8 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "body_base64" in request:
+        body = b64decode(request["body_base64"], validate=True)
     elif "multipart" in request:
         content_type, body = multipart_body(request["multipart"])
         if any(key.lower() == "content-type" for key in headers):
@@ -301,7 +303,7 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
                     process.wait()
 
 
-def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict) -> list:
+def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict, *, go=False) -> list:
     observed = []
     started = int(time.time())
     for step in steps:
@@ -344,11 +346,13 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             args = [json.dumps(item["json"], ensure_ascii=False) if isinstance(item, dict) else item for item in request]
             result = {"rpc": call_raw(client, args)}
             if "await_ret" in step:
+                expected = substitute(step["await_ret"], symbols)
                 deadline = time.monotonic() + 3
-                while (result["rpc"].get("ret") != step["await_ret"]
+                while (result["rpc"].get("ret") != expected
                        and time.monotonic() < deadline):
                     time.sleep(0.05)
                     result = {"rpc": call_raw(client, args)}
+                check(step["name"], expected, result["rpc"].get("ret"))
             capture_source = result["rpc"]
         else:
             spec = substitute(step["zip_progress"], symbols)
@@ -360,8 +364,16 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                 raise ValueError(f"{step['name']} 的响应缺少捕获字段 {key}")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
-        if queries := step.get("inspect"):
-            result["sqlite"] = inspect_database(root, substitute(queries, symbols))
+        if queries := (step.get("go_inspect") if go else None) or step.get("inspect"):
+            queries = substitute(queries, symbols)
+            result["sqlite"] = inspect_database(root, queries)
+            if "await_sqlite" in step:
+                expected = substitute(step["await_sqlite"], symbols)
+                deadline = time.monotonic() + 5
+                while result["sqlite"] != expected and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    result["sqlite"] = inspect_database(root, queries)
+                check(step["name"], expected, result["sqlite"])
         fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
         observed.append(normalize({"name": step["name"], **result}, aliases, fields, started, int(time.time())))
     return observed
@@ -391,6 +403,7 @@ def observe(
         env = {
             "ENABLE_GO_FILESERVER": str(use_go).lower(),
             "ENABLE_NOTIFICATION_SERVER": "false",
+            "TZ": "UTC",
             "SITE_ROOT": "/",
         }
         if profile.get("notification"):
@@ -411,7 +424,7 @@ def observe(
                     "SEAFILE_LOG_TO_STDOUT": "true", **env,
                 }
                 with running_fileserver(go_http, root, socket_path.parent, port, http_env):
-                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases)
+                    observations[phase] = replay(client, root, port, profile[phase], symbols, aliases, go=True)
             else:
                 try:
                     await_http(port)
