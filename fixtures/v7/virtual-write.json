@@ -93,10 +93,16 @@
         {
           "name": "initial-team-count-and-size",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$team"
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 1,
+            "dir-count": 1,
+            "size": 4
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -111,6 +117,16 @@
                 1
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  4,
+                  1
+                ]
+              ]
+            }
           }
         },
         {
@@ -129,10 +145,16 @@
         {
           "name": "initial-nested-count-and-size",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$nested"
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 1,
+            "dir-count": 0,
+            "size": 4
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -147,6 +169,16 @@
                 1
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  4,
+                  1
+                ]
+              ]
+            }
           }
         },
         {
@@ -230,10 +262,16 @@
         {
           "name": "nested-count-after-write",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$nested"
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 16
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -248,15 +286,31 @@
                 2
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  16,
+                  2
+                ]
+              ]
+            }
           }
         },
         {
           "name": "team-count-after-write",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$team"
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 1,
+            "size": 16
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -271,6 +325,16 @@
                 2
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  16,
+                  2
+                ]
+              ]
+            }
           }
         },
         {
@@ -408,10 +472,16 @@
         {
           "name": "nested-count-after-origin-write",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$nested"
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 0,
+            "size": 28
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -426,15 +496,31 @@
                 3
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
           }
         },
         {
           "name": "team-count-after-origin-write",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$team"
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -449,6 +535,16 @@
                 3
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
           }
         },
         {
@@ -462,10 +558,16 @@
         {
           "name": "restart-reads-current-team-size",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$team"
+            "get_file_count_info_by_path",
+            "$team",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 3,
+            "dir-count": 1,
+            "size": 28
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -480,6 +582,16 @@
                 3
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  28,
+                  3
+                ]
+              ]
+            }
           }
         },
         {
@@ -535,10 +647,16 @@
         {
           "name": "origin-count-after-both-writes",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$origin"
+            "get_file_count_info_by_path",
+            "$origin",
+            "/"
           ],
-          "inspect": {
+          "await_ret": {
+            "file-count": 4,
+            "dir-count": 4,
+            "size": 35
+          },
+          "go_inspect": {
             "stats": {
               "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
               "params": [
@@ -553,6 +671,16 @@
                 4
               ]
             ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "stats": [
+                [
+                  35,
+                  4
+                ]
+              ]
+            }
           }
         }
       ],
@@ -628,24 +756,14 @@
         {
           "name": "c-stats-after-handoff",
           "rpc": [
-            "seafile_get_repo_owner",
-            "$nested"
+            "get_file_count_info_by_path",
+            "$nested",
+            "/"
           ],
-          "inspect": {
-            "stats": {
-              "sql": "SELECT s.size, f.file_count\n        FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id)\n        WHERE s.repo_id = ? AND b.name = 'master' AND b.commit_id = s.head_id",
-              "params": [
-                "$nested"
-              ]
-            }
-          },
-          "await_sqlite": {
-            "stats": [
-              [
-                38,
-                4
-              ]
-            ]
+          "await_ret": {
+            "file-count": 4,
+            "dir-count": 0,
+            "size": 38
           }
         }
       ]
