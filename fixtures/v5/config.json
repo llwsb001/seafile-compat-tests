@@ -1,0 +1,92 @@
+{
+  "profiles": {
+    "sqlite-config": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "longText": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx界"
+      },
+      "config_append": "[fileserver]\nuse_go_fileserver = false\n\n[history]\nkeep_days = 12 # file fallback\n\n[compat]\nstring = \"文件\\t设置\" # literal\nescaped = \\s leading\\nnext\\r\\t\\\\tail\\s\nint = +0012 # accepted for int\nint32-overflow = 2147483648\nint64 = -9007199254740999\nint64-trailing-space = 42 \nint64-overflow = 9223372036854775808\nboolean = 1 \nuppercase = True\nblank = \n",
+      "steps": [
+        {"name": "string-from-file", "request": ["get_server_config_string", "compat", "string"]},
+        {"name": "escaped-file-string", "request": ["get_server_config_string", "compat", "escaped"]},
+        {"name": "file-int-with-suffix", "request": ["get_server_config_int", "compat", "int"]},
+        {"name": "file-int-out-of-range", "request": ["get_server_config_int", "compat", "int32-overflow"]},
+        {"name": "file-int64-exact", "request": ["get_server_config_int64", "compat", "int64"]},
+        {"name": "file-int64-trailing-space", "request": ["get_server_config_int64", "compat", "int64-trailing-space"]},
+        {"name": "file-int64-saturates", "request": ["get_server_config_int64", "compat", "int64-overflow"]},
+        {"name": "file-one-is-true", "request": ["get_server_config_boolean", "compat", "boolean"]},
+        {"name": "file-boolean-is-case-sensitive", "request": ["get_server_config_boolean", "compat", "uppercase"]},
+        {"name": "blank-file-string", "request": ["get_server_config_string", "compat", "blank"]},
+        {"name": "blank-file-int", "request": ["get_server_config_int", "compat", "blank"]},
+        {"name": "missing-string", "request": ["get_server_config_string", "compat", "missing"]},
+        {"name": "missing-int", "request": ["get_server_config_int", "compat", "missing"]},
+        {"name": "missing-int64", "request": ["get_server_config_int64", "compat", "missing"]},
+        {"name": "missing-boolean", "request": ["get_server_config_boolean", "compat", "missing"]},
+        {"name": "null-group", "request": ["get_server_config_int", null, "missing"], "raw_only": true},
+        {"name": "null-key", "request": ["get_server_config_string", "compat", null], "raw_only": true},
+        {"name": "null-set-string", "request": ["set_server_config_string", "compat", "missing", null], "raw_only": true},
+        {"name": "history-from-file", "request": ["get_repo_history_limit", "$repo"]},
+        {
+          "name": "write-history-override",
+          "request": ["set_server_config_int", "history", "keep_days", 23],
+          "inspect": {
+            "history": {"sql": "SELECT value, property FROM SeafileConf WHERE cfg_group = 'history' AND cfg_key = 'keep_days'"}
+          }
+        },
+        {"name": "history-from-database", "request": ["get_repo_history_limit", "$repo"]},
+        {"name": "write-negative-history", "request": ["set_server_config_int", "history", "keep_days", -9]},
+        {"name": "negative-history-means-keep-all", "request": ["get_repo_history_limit", "$repo"]},
+        {"name": "restore-history-override", "request": ["set_server_config_int", "history", "keep_days", 23]},
+        {
+          "name": "write-string-override",
+          "request": ["set_server_config_string", "compat", "string", " \tSQLite 配置\n "],
+          "inspect": {
+            "string": {"sql": "SELECT value, property FROM SeafileConf WHERE cfg_group = 'compat' AND cfg_key = 'string'"}
+          }
+        },
+        {"name": "database-string-trims", "request": ["get_server_config_string", "compat", "string"]},
+        {"name": "write-blank-override", "request": ["set_server_config_string", "compat", "int", " \t"]},
+        {"name": "blank-database-int", "request": ["get_server_config_int", "compat", "int"]},
+        {"name": "blank-database-int64", "request": ["get_server_config_int64", "compat", "int"]},
+        {"name": "empty-override-does-not-fall-back", "request": ["get_server_config_string", "compat", "int"]},
+        {"name": "write-database-int-with-suffix", "request": ["set_server_config_string", "compat", "int", "19 # invalid"]},
+        {"name": "invalid-database-int-does-not-fall-back", "request": ["get_server_config_int", "compat", "int"]},
+        {"name": "update-int64", "request": ["set_server_config_int64", "compat", "int", 9007199254740999]},
+        {"name": "database-int64-exact", "request": ["get_server_config_int64", "compat", "int"]},
+        {"name": "database-int-wraps", "request": ["get_server_config_int", "compat", "int"]},
+        {"name": "write-negative-int64-boundary", "request": ["set_server_config_int64", "compat", "int64-min", -9223372036854775808]},
+        {"name": "read-negative-int64-boundary", "request": ["get_server_config_int64", "compat", "int64-min"]},
+        {"name": "write-database-out-of-range", "request": ["set_server_config_string", "compat", "int64-overflow", "-9223372036854775809"]},
+        {"name": "database-int64-saturates", "request": ["get_server_config_int64", "compat", "int64-overflow"]},
+        {"name": "write-database-one", "request": ["set_server_config_int", "compat", "boolean", 1]},
+        {"name": "database-one-is-false", "request": ["get_server_config_boolean", "compat", "boolean"]},
+        {"name": "write-boolean-nonzero", "request": ["set_server_config_boolean", "compat", "boolean", -3]},
+        {"name": "database-true", "request": ["get_server_config_boolean", "compat", "boolean"]},
+        {"name": "write-false", "request": ["set_server_config_boolean", "compat", "bool-false", 0]},
+        {"name": "database-false-text", "request": ["get_server_config_string", "compat", "bool-false"]},
+        {
+          "name": "long-string-stores-first-255-bytes",
+          "request": ["set_server_config_string", "compat", "long-text", "$longText"],
+          "inspect": {
+            "truncation": {"sql": "SELECT length(CAST(value AS BLOB)), hex(substr(CAST(value AS BLOB), -2)) FROM SeafileConf WHERE cfg_group = 'compat' AND cfg_key = 'long-text'"}
+          }
+        },
+        {"name": "truncated-utf8-response", "request": ["get_server_config_string", "compat", "long-text"], "raw_only": true}
+      ],
+      "after_restart": [
+        {"name": "string-after-restart", "request": ["get_server_config_string", "compat", "string"]},
+        {"name": "history-after-restart", "request": ["get_repo_history_limit", "$repo"]},
+        {"name": "boolean-after-restart", "request": ["get_server_config_boolean", "compat", "boolean"]},
+        {"name": "int64-after-restart", "request": ["get_server_config_int64", "compat", "int"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-reads-string", "request": ["get_server_config_string", "compat", "string"]},
+        {"name": "C-reads-history-override", "request": ["get_repo_history_limit", "$repo"]},
+        {"name": "C-reads-boolean", "request": ["get_server_config_boolean", "compat", "boolean"]},
+        {"name": "C-reads-int64", "request": ["get_server_config_int64", "compat", "int"]}
+      ]
+    }
+  }
+}
