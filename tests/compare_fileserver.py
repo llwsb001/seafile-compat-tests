@@ -2,7 +2,7 @@
 """Replay frozen SQLite v7 HTTP cases with real Seafile processes."""
 
 import argparse
-from base64 import urlsafe_b64decode
+from base64 import b64decode, urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager, nullcontext
@@ -141,7 +141,7 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
-    if len({"json", "body", "multipart"}.intersection(request)) > 1:
+    if len({"json", "body", "body_base64", "multipart"}.intersection(request)) > 1:
         raise ValueError("HTTP 请求声明了多种正文格式")
     if "json" in request:
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
@@ -149,6 +149,8 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "body_base64" in request:
+        body = b64decode(request["body_base64"], validate=True)
     elif "multipart" in request:
         content_type, body = multipart_body(request["multipart"])
         if any(key.lower() == "content-type" for key in headers):
@@ -354,6 +356,7 @@ def observe(
         env = {
             "ENABLE_GO_FILESERVER": str(use_go).lower(),
             "ENABLE_NOTIFICATION_SERVER": "false",
+            "TZ": "UTC",
             "SITE_ROOT": "/",
         }
         if profile.get("notification"):
