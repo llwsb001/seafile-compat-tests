@@ -5,7 +5,9 @@ import argparse
 from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
+from datetime import timedelta
+from email.utils import parsedate_to_datetime
 from hashlib import sha256 as digest
 import hmac
 from http.client import HTTPConnection, HTTPException
@@ -23,12 +25,14 @@ from urllib.parse import quote, urlencode
 from compare_permissions import call_raw, load_scenarios, prepare, read_json, sha256
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
 from compare_stage4 import capture, inspect_database, normalize, restore_archive, seed_databases
+from v7_seahub import serve_check_access
 
 
 HOST = "127.0.0.1"
 PHASES = ("c_setup", "steps", "after_restart", "after_c_handoff")
 START_TIMEOUT = 10
-FIXTURE_JWT_KEY = b"fixture-only-key"
+FIXTURE_JWT = "fixture-only-key"
+FIXTURE_JWT_KEY = FIXTURE_JWT.encode("ascii")
 
 
 def reserve_port(used: set[int]) -> int:
@@ -87,6 +91,28 @@ def notification_claims(response, started: int) -> dict:
     return claims | {"exp": "<72h>"}
 
 
+def multipart_body(parts: list) -> tuple[str, bytes]:
+    boundary = "sqlite-v7-fixture-form-boundary"
+    delimiter = ("--" + boundary).encode("ascii")
+    buffers = []
+    for part in parts:
+        name = part["name"]
+        if not name or not name.isascii() or not name.replace("_", "").isalnum():
+            raise ValueError("multipart 字段名无效")
+        disposition = f'Content-Disposition: form-data; name="{name}"'
+        if "filename" in part:
+            filename = part["filename"]
+            if any(character in filename for character in ('\r', '\n', '"', "\\")):
+                raise ValueError("multipart 样本文件名含保留字符")
+            disposition += f'; filename="{filename}"\r\nContent-Type: application/octet-stream'
+        body = part["text"].encode("utf-8")
+        if delimiter in body:
+            raise ValueError("multipart 样本正文含分隔符")
+        buffers.extend((delimiter, b"\r\n", disposition.encode("utf-8"), b"\r\n\r\n", body, b"\r\n"))
+    buffers.extend((delimiter, b"--\r\n"))
+    return f"multipart/form-data; boundary={boundary}", b"".join(buffers)
+
+
 def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8) -> dict:
     path_values = {key: quote(str(value), safe="") for key, value in symbols.items()}
     path = request["path"].format_map(path_values)
@@ -96,22 +122,47 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         path += "?" + urlencode(query, doseq=True)
     headers = dict(request.get("headers", {}))
     body = None
+    if len({"json", "body", "multipart"}.intersection(request)) > 1:
+        raise ValueError("HTTP 请求声明了多种正文格式")
     if "json" in request:
-        if "body" in request:
-            raise ValueError("HTTP 请求同时声明 json 与 body")
         body = json.dumps(request["json"], ensure_ascii=False).encode("utf-8")
         if not any(key.lower() == "content-type" for key in headers):
             headers["Content-Type"] = "application/json"
     elif "body" in request:
         body = request["body"].encode("utf-8")
+    elif "multipart" in request:
+        content_type, body = multipart_body(request["multipart"])
+        if any(key.lower() == "content-type" for key in headers):
+            raise ValueError("multipart 由回放器设置 Content-Type")
+        headers["Content-Type"] = content_type
     started = int(time.time())
     with closing(HTTPConnection(HOST, port, timeout=timeout)) as connection:
+        if request.get("interrupt_multipart"):
+            if "multipart" not in request:
+                raise ValueError("中断场景需要 multipart 正文")
+            headers["Content-Length"] = str(len(body))
+            partial_body = body.rsplit(b"\r\n", 2)[0][:-1]
+            connection.request(request["method"], path, body=partial_body, headers=headers)
+            connection.sock.shutdown(socket.SHUT_WR)
+            try:
+                with connection.getresponse() as response:
+                    response.read()
+            except (ConnectionResetError, HTTPException):
+                pass
+            return {"http": {"body": {"client": "interrupted"}}}
         connection.request(request["method"], path, body=body, headers=headers)
         with connection.getresponse() as response:
             selected = {
                 name.lower(): [value for key, value in response.getheaders() if key.lower() == name.lower()]
                 for name in request.get("response_headers", [])
             }
+            for name in request.get("response_http_dates", []):
+                values = selected[name.lower()]
+                for value in values:
+                    dt = parsedate_to_datetime(value)
+                    if dt.utcoffset() != timedelta(0) or abs(time.time() - dt.timestamp()) > timeout + 1:
+                        raise ValueError(f"{name} 不在回放时间范围内")
+                selected[name.lower()] = ["<http-date>"] * len(values)
             mode = request.get("response", "bytes")
             if mode == "json":
                 observed = json.loads(response.read())
@@ -213,6 +264,8 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             capture_source = result["rpc"]
         if alias := step.get("capture"):
             key = step.get("capture_key", "ret")
+            if isinstance(capture_source, dict) and key not in capture_source:
+                raise ValueError(f"{step['name']} 的响应缺少捕获字段 {key}")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
         if queries := step.get("inspect"):
@@ -228,6 +281,13 @@ def observe(
 ) -> dict:
     symbols = profile.get("symbols", {}).copy()
     aliases = {}
+    for name, source in profile.get("inputs", {}).items():
+        # Each fixture file is generated once on its own data copy.
+        path = root / f"input-{name}"
+        with path.open("xb") as output:
+            for part in source:
+                output.write(part["text"].encode("utf-8") * part.get("repeat", 1))
+        symbols[name] = str(path)
     seed_databases(root, substitute(profile.get("seed", []), symbols))
     observations = {}
     for phase in PHASES:
@@ -239,6 +299,7 @@ def observe(
         env = {
             "ENABLE_GO_FILESERVER": str(use_go).lower(),
             "ENABLE_NOTIFICATION_SERVER": "false",
+            "SITE_ROOT": "/",
         }
         if profile.get("notification"):
             env.update({
@@ -248,11 +309,13 @@ def observe(
         flags = ("--enable-management-rpcs",) if use_go and profile.get("management") else ()
         writes = use_go and profile.get("share_writes", False)
         core = go_core if use_go else c_core
-        with server(core, root, writes=writes, env_overrides=env, extra_args=flags) as (client, socket_path):
+        routes = substitute(profile["seahub"], symbols) if phase != "c_setup" and "seahub" in profile else None
+        seahub = serve_check_access(routes, FIXTURE_JWT) if routes is not None else nullcontext()
+        with seahub, server(core, root, writes=writes, env_overrides=env, extra_args=flags) as (client, socket_path):
             if use_go:
                 # Match the core's fixture-only JWT and keep the SQLite HTTP start isolated.
                 http_env = {
-                    "PATH": "/usr/local/bin:/usr/bin:/bin", "JWT_PRIVATE_KEY": FIXTURE_JWT_KEY.decode("ascii"),
+                    "PATH": "/usr/local/bin:/usr/bin:/bin", "JWT_PRIVATE_KEY": FIXTURE_JWT,
                     "SEAFILE_LOG_TO_STDOUT": "true", **env,
                 }
                 with running_fileserver(go_http, root, socket_path.parent, port, http_env):

@@ -87,3 +87,16 @@ test-fileserver-sync-client:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_sync_client.py \
 		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
 		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --client "$(SEAFILE_SYNC_CLIENT_BIN)"
+
+.PHONY: test-fileserver-controller
+SEAFILE_CONTROLLER_BIN ?=
+test-fileserver-controller:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_controller.py \
+		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
+		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --controller "$(SEAFILE_CONTROLLER_BIN)"
+
+.PHONY: test-fileserver-objects
+SEAFILE_TARGET_OBJECT_TEST_BIN ?=
+
+test-fileserver-objects:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_objects.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_OBJECT_TEST_BIN)"

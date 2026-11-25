@@ -1,0 +1,1337 @@
+{
+  "browser-download": {
+    "c_setup": [
+      {
+        "name": "create-fixture-folder",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "store-small-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "store-large-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "store-empty-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-virtual-repo",
+        "rpc": {
+          "ret": "$virtual"
+        }
+      },
+      {
+        "name": "create-encrypted-repo",
+        "rpc": {
+          "ret": "$encrypted"
+        }
+      },
+      {
+        "name": "unlock-fixture-for-write",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "store-encrypted-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "lookup-small-file",
+        "rpc": {
+          "ret": "$small"
+        }
+      },
+      {
+        "name": "lookup-large-file",
+        "rpc": {
+          "ret": "$large"
+        }
+      },
+      {
+        "name": "confirm-large-file-chunks",
+        "rpc": {
+          "ret": "7c70901d6e21e1dc7850ed2cbc1442a61356fd69\nd68de0c8e3ba78341b37a8bb9ca5f329ee335e0a\n"
+        }
+      },
+      {
+        "name": "lookup-empty-file",
+        "rpc": {
+          "ret": "$empty"
+        }
+      },
+      {
+        "name": "lookup-encrypted-file",
+        "rpc": {
+          "ret": "$secret"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "sign-download-token",
+        "rpc": {
+          "ret": "$download"
+        }
+      },
+      {
+        "name": "sign-view-token",
+        "rpc": {
+          "ret": "$view"
+        }
+      },
+      {
+        "name": "sign-link-download",
+        "rpc": {
+          "ret": "$link_token"
+        }
+      },
+      {
+        "name": "sign-block-token",
+        "rpc": {
+          "ret": "$block_token"
+        }
+      },
+      {
+        "name": "sign-empty-download",
+        "rpc": {
+          "ret": "$empty_token"
+        }
+      },
+      {
+        "name": "sign-large-download",
+        "rpc": {
+          "ret": "$large_token"
+        }
+      },
+      {
+        "name": "sign-virtual-download",
+        "rpc": {
+          "ret": "$virtual_token"
+        }
+      },
+      {
+        "name": "sign-encrypted-download",
+        "rpc": {
+          "ret": "$encrypted_token"
+        }
+      },
+      {
+        "name": "download-full-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "view-with-svg-sandbox",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "image/svg+xml"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "inline;filename*=utf-8''sample.svg;filename=\"sample.svg\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": [
+              "sandbox"
+            ]
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "link-token-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "4"
+            ],
+            "content-disposition": [
+              "inline;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 0-3/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 4,
+            "sha256": "54d1b453dc88244ef18fa83fc0e7e5f26d129b7aab221fba80617a327a7c9f21"
+          }
+        }
+      },
+      {
+        "name": "head-has-download-headers",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "conditional-web-download",
+        "http": {
+          "status": 304,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [],
+            "cache-control": [],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "closed-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "4"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 0-3/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 4,
+            "sha256": "54d1b453dc88244ef18fa83fc0e7e5f26d129b7aab221fba80617a327a7c9f21"
+          }
+        }
+      },
+      {
+        "name": "open-ended-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "12"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 13-24/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 12,
+            "sha256": "fae6943e690dab11c3adad546b27ea200dcfa1b02e75520ab4ff11d37ffda7ab"
+          }
+        }
+      },
+      {
+        "name": "suffix-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "5"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 20-24/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 5,
+            "sha256": "b356090f53805b865e4b75145658f4c91e1da8a0d7c78d1350b685b86a4a5502"
+          }
+        }
+      },
+      {
+        "name": "end-clamped-to-file",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "17"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 8-24/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 17,
+            "sha256": "c60817a74cf661f5b4ace5bb5c764f2df186b59f3be1f7336fde1c13aa0b59ad"
+          }
+        }
+      },
+      {
+        "name": "unsatisfiable-position",
+        "http": {
+          "status": 416,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes */25"
+            ],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "multiple-ranges-rejected",
+        "http": {
+          "status": 416,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes */25"
+            ],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "reversed-range",
+        "http": {
+          "status": 416,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes */25"
+            ],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "oversized-suffix",
+        "http": {
+          "status": 416,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes */25"
+            ],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "download-empty-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$empty"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''empty.txt;filename=\"empty.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "range-on-empty-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$empty"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "download-large-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$large"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "application/octet-stream"
+            ],
+            "content-length": [
+              "9437189"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''large.bin;filename=\"large.bin\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 9437189,
+            "sha256": "a9b2c7981e7cb8187493b08cc0059c6288f2f3e543836b472f7be5c069c49f4d"
+          }
+        }
+      },
+      {
+        "name": "range-across-large-file-chunks",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$large"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "application/octet-stream"
+            ],
+            "content-length": [
+              "11"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''large.bin;filename=\"large.bin\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 8388603-8388613/9437189"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 11,
+            "sha256": "9ea745fffcd80ddc2a0e2e91f145694bd9b78cb8a7b175bceb45a36d2ded2bcf"
+          }
+        }
+      },
+      {
+        "name": "large-file-ends-at-exact-byte",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$large"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "application/octet-stream"
+            ],
+            "content-length": [
+              "1"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''large.bin;filename=\"large.bin\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 9437188-9437188/9437189"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 1,
+            "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+          }
+        }
+      },
+      {
+        "name": "download-block",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename=\"cc49f55813b52a9db84cc8295863b42cb07f9b96\""
+            ],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "download-block-firefox",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=\"utf-8' 'cc49f55813b52a9db84cc8295863b42cb07f9b96\""
+            ],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "block-outside-file",
+        "http": {
+          "status": 400,
+          "headers": {
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-length": [
+              "0"
+            ]
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "download-through-virtual-store",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "locked-encrypted-download",
+        "http": {
+          "status": 400,
+          "headers": {
+            "etag": [
+              "$secret"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ]
+          },
+          "body": {
+            "size": 55,
+            "sha256": "e16fd8d7df9b32a77789d48b5e243e88c1db34b70f46a45c114dfbc205b879b4"
+          }
+        }
+      },
+      {
+        "name": "unlock-for-http",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "download-decrypted-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$secret"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''secret.txt;filename=\"secret.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "encrypted-range-serves-whole-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$secret"
+            ],
+            "last-modified": [
+              "<http-date>"
+            ],
+            "cache-control": [
+              "max-age=3600"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''secret.txt;filename=\"secret.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "seahub-token-download",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [],
+            "cache-control": [
+              "private, no-cache"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "seahub-token-preview-range",
+        "http": {
+          "status": 206,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [],
+            "cache-control": [
+              "private, no-cache"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "4"
+            ],
+            "content-disposition": [
+              "inline;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [],
+            "content-range": [
+              "bytes 0-3/25"
+            ],
+            "accept-ranges": [
+              "bytes"
+            ],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 4,
+            "sha256": "54d1b453dc88244ef18fa83fc0e7e5f26d129b7aab221fba80617a327a7c9f21"
+          }
+        }
+      },
+      {
+        "name": "seahub-etag-conditional",
+        "http": {
+          "status": 304,
+          "headers": {
+            "etag": [],
+            "last-modified": [],
+            "cache-control": [],
+            "content-type": [],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "seahub-cookie-empty-file",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$empty"
+            ],
+            "last-modified": [],
+            "cache-control": [
+              "private, no-cache"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "0"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''empty.txt;filename=\"empty.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "name": "seahub-virtual-download",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$small"
+            ],
+            "last-modified": [],
+            "cache-control": [
+              "private, no-cache"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''%E6%8A%A5%E5%91%8A%20%2B%40%3B%3D%27%202026.txt;filename=\"download.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "seahub-decrypted-download",
+        "http": {
+          "status": 200,
+          "headers": {
+            "etag": [
+              "$secret"
+            ],
+            "last-modified": [],
+            "cache-control": [
+              "private, no-cache"
+            ],
+            "content-type": [
+              "text/plain; charset=gbk"
+            ],
+            "content-length": [
+              "25"
+            ],
+            "content-disposition": [
+              "attachment;filename*=utf-8''secret.txt;filename=\"secret.txt\""
+            ],
+            "x-content-type-options": [
+              "nosniff"
+            ],
+            "access-control-allow-origin": [
+              "*"
+            ],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 25,
+            "sha256": "7f09ccec8b36ac7c7851158f638dc411a2c943f539f6ed9085392b83722e288f"
+          }
+        }
+      },
+      {
+        "name": "seahub-invalid-credentials",
+        "http": {
+          "status": 403,
+          "headers": {
+            "etag": [],
+            "last-modified": [],
+            "cache-control": [],
+            "content-type": [
+              "text/plain"
+            ],
+            "content-length": [
+              "14"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 14,
+            "sha256": "c9531ea52588b3e252610146998bc2d0d36240d3b941e68a94eafe45232df113"
+          }
+        }
+      },
+      {
+        "name": "seahub-missing-file",
+        "http": {
+          "status": 400,
+          "headers": {
+            "etag": [],
+            "last-modified": [],
+            "cache-control": [],
+            "content-type": [
+              "text/plain"
+            ],
+            "content-length": [
+              "19"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 19,
+            "sha256": "b0ad1cdf1acfbc44ce1af157b29b153244b26de239271b0f0ad63a53eeda7ae7"
+          }
+        }
+      },
+      {
+        "name": "seahub-directory-is-not-file",
+        "http": {
+          "status": 400,
+          "headers": {
+            "etag": [],
+            "last-modified": [],
+            "cache-control": [],
+            "content-type": [
+              "text/plain"
+            ],
+            "content-length": [
+              "19"
+            ],
+            "content-disposition": [],
+            "x-content-type-options": [],
+            "access-control-allow-origin": [],
+            "content-range": [],
+            "accept-ranges": [],
+            "content-security-policy": []
+          },
+          "body": {
+            "size": 19,
+            "sha256": "b0ad1cdf1acfbc44ce1af157b29b153244b26de239271b0f0ad63a53eeda7ae7"
+          }
+        }
+      },
+      {
+        "name": "seahub-operation-required",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "size": 14,
+            "sha256": "7754fc9b3c9c4018b0fbb1ac72d1786aaa7ee7b6172503a8c8e6015755ba48f9"
+          }
+        }
+      }
+    ]
+  }
+}
