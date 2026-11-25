@@ -58,9 +58,25 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 
 `wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
 
+`response: "status"` 比较状态和指定的响应头。`pack-fs` 逐帧校验 40 字节 ID、4 字节大端长度和载荷摘要。`sort_json_by` 对返回顺序未固定的 JSON 列表按指定字段排序。profile 的 `notification` 开启通知配置，`notification-jwt` 校验签名、账号、库 ID 和 72 小时有效期。
+
 `inputs` 在各数据副本生成由 UTF-8 文本及重复次数组成的合成文件，并把文件路径存为同名符号，可用于 `c_setup` 的 RPC 参数。`seahub` 声明内部鉴权请求和对应响应，未匹配的有效内部请求返回 403。`response_http_dates` 将选定响应头中的有效 UTC 时间校验后替换为固定标记。
 
 `capture` 可给 RPC 的 `ret` 或单个 HTTP JSON 响应字段取别名。用 `capture_key` 指定 HTTP 字段，用 `capture_pattern` 校验捕获值。`inspect` 使用 v5 的只读 SQLite 查询格式。已有 C 差异可用 `go_expected` 覆盖该步的完整 `http`、`rpc` 或 `sqlite` 观察项。C 冻结响应仍须独立通过。 [v5 样本格式](../v5/README.md)
+
+## 桌面同步读取
+
+`SCENARIO_SET=sync-read` 对拍批量与单库 head、完整与增量 FS 对象、对象帧、缺失对象、加密块、`block-map`、可访问库和通知 JWT。加密文件来自锁定的 v5 合成归档。
+
+真实客户端验收使用 `versions.lock` 锁定的 `seaf-daemon`。在可绑定本地 `8082` 的隔离 Linux 环境准备客户端和服务二进制。回放从零克隆加密库，用 C 写入一个新的文件，再用同一客户端的数据目录和 Go fileserver 完成增量下载。两次都校验检出文件的明文 SHA-256。 [客户端版本](../../versions.lock)
+
+```sh
+make test-fileserver-sync-client FIXTURES_DIR=fixtures/v7 \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_CORE_BIN="$SEAFILE_TARGET_CORE_BIN" \
+  SEAFILE_TARGET_FILESERVER_BIN="$SEAFILE_TARGET_FILESERVER_BIN" \
+  SEAFILE_SYNC_CLIENT_BIN="$SEAFILE_SYNC_CLIENT_BIN"
+```
 
 ## 路由与调用方
 

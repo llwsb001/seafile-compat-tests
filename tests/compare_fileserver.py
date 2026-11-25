@@ -2,15 +2,18 @@
 """Replay frozen SQLite v7 HTTP cases with real Seafile processes."""
 
 import argparse
+from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from configparser import ConfigParser
 from contextlib import closing, contextmanager, nullcontext
 from datetime import timedelta
 from email.utils import parsedate_to_datetime
 from hashlib import sha256 as digest
+import hmac
 from http.client import HTTPConnection, HTTPException
 import json
 from pathlib import Path
+import re
 import socket
 import sqlite3
 import subprocess
@@ -29,6 +32,7 @@ HOST = "127.0.0.1"
 PHASES = ("c_setup", "steps", "after_restart", "after_c_handoff")
 START_TIMEOUT = 10
 FIXTURE_JWT = "fixture-only-key"
+FIXTURE_JWT_KEY = FIXTURE_JWT.encode("ascii")
 
 
 def reserve_port(used: set[int]) -> int:
@@ -56,6 +60,35 @@ def configure(root: Path, port: int, *, go: bool, overrides: dict) -> None:
     })
     with conf.open("w", encoding="utf-8") as output:
         config.write(output)
+
+
+def read_object_frames(response) -> list[dict]:
+    frames = []
+    while header := response.read(44):
+        if len(header) != 44 or not re.fullmatch(rb"[a-f0-9]{40}", header[:40]):
+            raise ValueError("FS 对象帧头不完整或 ID 格式错误")
+        size = int.from_bytes(header[40:], "big")
+        payload = response.read(size)
+        if len(payload) != size:
+            raise ValueError("FS 对象帧长度与有效载荷不符")
+        frames.append({"id": header[:40].decode("ascii"), "size": size, "sha256": digest(payload).hexdigest()})
+    return frames
+
+
+def notification_claims(response, started: int) -> dict:
+    def decode(value):
+        return urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+    header, payload, signature = json.loads(response.read())["jwt_token"].split(".")
+    check("通知 JWT 签名算法", "HS256", json.loads(decode(header))["alg"])
+    expected_signature = hmac.digest(FIXTURE_JWT_KEY, f"{header}.{payload}".encode("ascii"), "sha256")
+    if not hmac.compare_digest(decode(signature), expected_signature):
+        raise ValueError("通知 JWT 签名不匹配")
+    claims = json.loads(decode(payload))
+    lifetime = 72 * 3600
+    if not started + lifetime <= claims["exp"] <= int(time.time()) + lifetime:
+        raise ValueError("通知 JWT 有效期不匹配")
+    return claims | {"exp": "<72h>"}
 
 
 def multipart_body(parts: list) -> tuple[str, bytes]:
@@ -102,6 +135,7 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
         if any(key.lower() == "content-type" for key in headers):
             raise ValueError("multipart 由回放器设置 Content-Type")
         headers["Content-Type"] = content_type
+    started = int(time.time())
     with closing(HTTPConnection(HOST, port, timeout=timeout)) as connection:
         if request.get("interrupt_multipart"):
             if "multipart" not in request:
@@ -132,6 +166,14 @@ def http_request(port: int, request: dict, symbols: dict, *, timeout: float = 8)
             mode = request.get("response", "bytes")
             if mode == "json":
                 observed = json.loads(response.read())
+                if sort_key := request.get("sort_json_by"):
+                    observed.sort(key=lambda row: row[sort_key])
+            elif mode == "status":
+                observed = None
+            elif mode == "pack-fs":
+                observed = read_object_frames(response)
+            elif mode == "notification-jwt":
+                observed = notification_claims(response, started)
             elif mode == "bytes":
                 checksum = digest()
                 size = 0
@@ -259,6 +301,11 @@ def observe(
             "ENABLE_NOTIFICATION_SERVER": "false",
             "SITE_ROOT": "/",
         }
+        if profile.get("notification"):
+            env.update({
+                "ENABLE_NOTIFICATION_SERVER": "true",
+                "INNER_NOTIFICATION_SERVER_URL": "http://127.0.0.1:1",
+            })
         flags = ("--enable-management-rpcs",) if use_go and profile.get("management") else ()
         writes = use_go and profile.get("share_writes", False)
         core = go_core if use_go else c_core

@@ -80,6 +80,14 @@ SEAFILE_TARGET_FILESERVER_BIN ?=
 test-fileserver:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_fileserver.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
 
+.PHONY: test-fileserver-sync-client
+SEAFILE_SYNC_CLIENT_BIN ?=
+
+test-fileserver-sync-client:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_sync_client.py \
+		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
+		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --client "$(SEAFILE_SYNC_CLIENT_BIN)"
+
 .PHONY: test-fileserver-controller
 SEAFILE_CONTROLLER_BIN ?=
 test-fileserver-controller:

@@ -1,0 +1,474 @@
+{
+  "tree-and-heads": {
+    "steps": [
+      {
+        "name": "issue-sync",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "permission-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "8e675e96ed1aacdd15b900b76324355b0e6f0398"
+          }
+        }
+      },
+      {
+        "name": "raw-commit",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-length": [
+              "533"
+            ]
+          },
+          "body": {
+            "size": 533,
+            "sha256": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5"
+          }
+        }
+      },
+      {
+        "name": "missing-commit",
+        "http": {
+          "status": 404,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "full-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "ac86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e",
+            "22f820445459a631a8f055a9d97113e5db9fba3c",
+            "fba017ac82c007510a4dbd3436063c5e9e978675"
+          ]
+        }
+      },
+      {
+        "name": "incremental-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "fba017ac82c007510a4dbd3436063c5e9e978675"
+          ]
+        }
+      },
+      {
+        "name": "same-tree",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": []
+        }
+      },
+      {
+        "name": "absent-head-tree",
+        "http": {
+          "status": 500,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "explicit-empty-client-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "head-multi",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+            "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9": "8e675e96ed1aacdd15b900b76324355b0e6f0398"
+          }
+        }
+      },
+      {
+        "name": "head-multi-invalid",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "invalid-token-block",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "notification-disabled",
+        "http": {
+          "status": 404,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "notification-disabled-missing-token",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": null
+        }
+      }
+    ]
+  },
+  "permissions-and-accessible": {
+    "steps": [
+      {
+        "name": "issue-sync",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "accessible-shared-group-and-public",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "version": 1,
+              "id": "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+              "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "name": "public",
+              "mtime": 1795611398,
+              "permission": "r",
+              "owner": "Organization",
+              "type": "grepo"
+            },
+            {
+              "version": 1,
+              "id": "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+              "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "name": "groups",
+              "mtime": 1795611398,
+              "permission": "rw",
+              "owner": "owner@example.test",
+              "type": "grepo"
+            },
+            {
+              "version": 1,
+              "id": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+              "head_commit_id": "cc46485b4817d6dbca0376865c9c90a8eeefc58f",
+              "name": "near",
+              "mtime": 1795611398,
+              "permission": "rw",
+              "owner": "owner@example.test",
+              "type": "grepo"
+            },
+            {
+              "version": 1,
+              "id": "596d6516-9c92-4106-8ff1-1ef808f62be4",
+              "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "name": "ancestor",
+              "mtime": 1795611398,
+              "permission": "r",
+              "owner": "owner@example.test",
+              "type": "grepo"
+            },
+            {
+              "version": 1,
+              "id": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+              "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "name": "priority",
+              "mtime": 1795611398,
+              "permission": "r",
+              "owner": "owner@example.test",
+              "type": "srepo"
+            },
+            {
+              "version": 1,
+              "id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+              "name": "personal",
+              "mtime": 1795611398,
+              "permission": "r",
+              "owner": "owner@example.test",
+              "type": "srepo"
+            },
+            {
+              "version": 1,
+              "id": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+              "head_commit_id": "ab10acbf10d60e33ce64d0ab328975d1a05966ad",
+              "name": "docs",
+              "mtime": 1795611398,
+              "permission": "r",
+              "owner": "owner@example.test",
+              "type": "srepo"
+            }
+          ]
+        }
+      },
+      {
+        "name": "accessible-invalid-repo",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "accessible-repo-token-mismatch",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "readonly-download",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "readonly-upload-denied",
+        "http": {
+          "status": 403,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "issue-virtual_sync",
+        "rpc": {
+          "ret": "$virtual_sync"
+        }
+      },
+      {
+        "name": "virtual-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "ab10acbf10d60e33ce64d0ab328975d1a05966ad"
+          }
+        }
+      }
+    ]
+  },
+  "encrypted-objects": {
+    "steps": [
+      {
+        "name": "issue-sync",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "encrypted-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "fa9f8e35e6a5c1bd5341289b1add41b0355449d1"
+          }
+        }
+      },
+      {
+        "name": "encrypted-commit",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 737,
+            "sha256": "d9254b74c0d2a89b15b40de013f6fb919c8f568b2e6e2938882973441a3c0dca"
+          }
+        }
+      },
+      {
+        "name": "encrypted-delta",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "eacd6cbc1a090f8bb30affa00b8d36ccfdd4cb55",
+            "8ff8b8900b71e5760a462ffd69fa0dce68a1546d"
+          ]
+        }
+      },
+      {
+        "name": "encrypted-tree-dir-only",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "8ff8b8900b71e5760a462ffd69fa0dce68a1546d"
+          ]
+        }
+      },
+      {
+        "name": "encrypted-pack-frames",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            {
+              "id": "8ff8b8900b71e5760a462ffd69fa0dce68a1546d",
+              "size": 154,
+              "sha256": "6997dc36a1c70487ff61be3f64c5b1224a8265cd2a40267430e9d45b4e1ef5cb"
+            },
+            {
+              "id": "eacd6cbc1a090f8bb30affa00b8d36ccfdd4cb55",
+              "size": 94,
+              "sha256": "6e67e7bc4818d8818a20c0208fbffd268b05425d8027895fa3d066a0e07ce3a4"
+            }
+          ]
+        }
+      },
+      {
+        "name": "pack-valid-then-missing",
+        "http": {
+          "status": 500,
+          "headers": {},
+          "body": [
+            {
+              "id": "8ff8b8900b71e5760a462ffd69fa0dce68a1546d",
+              "size": 154,
+              "sha256": "6997dc36a1c70487ff61be3f64c5b1224a8265cd2a40267430e9d45b4e1ef5cb"
+            }
+          ]
+        }
+      },
+      {
+        "name": "missing-fs-list",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "ffffffffffffffffffffffffffffffffffffffff"
+          ]
+        }
+      },
+      {
+        "name": "missing-block-list",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            "ffffffffffffffffffffffffffffffffffffffff"
+          ]
+        }
+      },
+      {
+        "name": "object-as-empty-array",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": []
+        }
+      },
+      {
+        "name": "encrypted-block",
+        "http": {
+          "status": 200,
+          "headers": {
+            "content-length": [
+              "48"
+            ]
+          },
+          "body": {
+            "size": 48,
+            "sha256": "0f3b5cc2b91409dde61a08fadd58e7c334ffded1edb8067caf0d6279194cbc01"
+          }
+        }
+      },
+      {
+        "name": "absent-block",
+        "http": {
+          "status": 500,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "encrypted-block-map",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": [
+            48
+          ]
+        }
+      },
+      {
+        "name": "empty-block-map",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": []
+        }
+      },
+      {
+        "name": "missing-file-map",
+        "http": {
+          "status": 404,
+          "headers": {},
+          "body": null
+        }
+      }
+    ]
+  },
+  "notification-enabled": {
+    "steps": [
+      {
+        "name": "issue-sync",
+        "rpc": {
+          "ret": "$sync"
+        }
+      },
+      {
+        "name": "notification-jwt",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "exp": "<72h>",
+            "repo_id": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+            "username": "owner@example.test"
+          }
+        }
+      },
+      {
+        "name": "notification-jwt-denied",
+        "http": {
+          "status": 400,
+          "headers": {},
+          "body": null
+        }
+      }
+    ]
+  }
+}
