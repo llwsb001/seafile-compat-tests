@@ -1,0 +1,603 @@
+{
+  "profiles": {
+    "tree-and-heads": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "origin": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "origin_parent": "db5f4a50fb9ecc7aca32243c59560368d9eb9336",
+        "origin_head": "8e675e96ed1aacdd15b900b76324355b0e6f0398",
+        "private": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "missing_repo": "ffff0000-0000-0000-0000-000000000000",
+        "missing_oid": "ffffffffffffffffffffffffffffffffffffffff",
+        "empty_oid": "0000000000000000000000000000000000000000"
+      },
+      "steps": [
+        {
+          "name": "issue-sync",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$origin",
+            "$owner"
+          ],
+          "capture": "sync",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "permission-download",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/permission-check/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "raw-commit",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/commit/{origin_head}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response_headers": [
+              "Content-Length"
+            ]
+          }
+        },
+        {
+          "name": "missing-commit",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/commit/{missing_oid}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status"
+          }
+        },
+        {
+          "name": "full-tree",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "server-head": "$origin_head"
+            }
+          }
+        },
+        {
+          "name": "incremental-tree",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "server-head": "$origin_head",
+              "client-head": "$origin_parent"
+            }
+          }
+        },
+        {
+          "name": "same-tree",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "server-head": "$origin_head",
+              "client-head": "$origin_head"
+            }
+          }
+        },
+        {
+          "name": "absent-head-tree",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "server-head": "$missing_oid"
+            }
+          }
+        },
+        {
+          "name": "explicit-empty-client-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "server-head": "$origin_head",
+              "client-head": ""
+            }
+          }
+        },
+        {
+          "name": "head-multi",
+          "http": {
+            "method": "POST",
+            "path": "/repo/head-commits-multi/",
+            "response": "json",
+            "json": [
+              "$origin",
+              "$private",
+              "$missing_repo",
+              "$origin"
+            ]
+          }
+        },
+        {
+          "name": "head-multi-invalid",
+          "http": {
+            "method": "POST",
+            "path": "/repo/head-commits-multi/",
+            "response": "status",
+            "json": [
+              "bad"
+            ]
+          }
+        },
+        {
+          "name": "invalid-token-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/block/{missing_oid}",
+            "response": "status"
+          }
+        },
+        {
+          "name": "notification-disabled",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/jwt-token",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status"
+          }
+        },
+        {
+          "name": "notification-disabled-missing-token",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/jwt-token",
+            "response": "status"
+          }
+        }
+      ]
+    },
+    "permissions-and-accessible": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "origin": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "origin_parent": "db5f4a50fb9ecc7aca32243c59560368d9eb9336",
+        "origin_head": "8e675e96ed1aacdd15b900b76324355b0e6f0398",
+        "private": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "missing_repo": "ffff0000-0000-0000-0000-000000000000",
+        "missing_oid": "ffffffffffffffffffffffffffffffffffffffff",
+        "empty_oid": "0000000000000000000000000000000000000000"
+      },
+      "steps": [
+        {
+          "name": "issue-sync",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$personal",
+            "$reader"
+          ],
+          "capture": "sync",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "accessible-shared-group-and-public",
+          "http": {
+            "method": "GET",
+            "path": "/accessible-repos/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "repo_id": "$personal"
+            },
+            "sort_json_by": "id"
+          }
+        },
+        {
+          "name": "accessible-invalid-repo",
+          "http": {
+            "method": "GET",
+            "path": "/accessible-repos/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "repo_id": "bad"
+            }
+          }
+        },
+        {
+          "name": "accessible-repo-token-mismatch",
+          "http": {
+            "method": "GET",
+            "path": "/accessible-repos/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "repo_id": "$private"
+            }
+          }
+        },
+        {
+          "name": "readonly-download",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{personal}/permission-check/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "op": "download"
+            }
+          }
+        },
+        {
+          "name": "readonly-upload-denied",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{personal}/permission-check/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status",
+            "query": {
+              "op": "upload"
+            }
+          }
+        },
+        {
+          "name": "issue-virtual_sync",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$virtual",
+            "$reader"
+          ],
+          "capture": "virtual_sync",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "virtual-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{virtual}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$virtual_sync"
+            },
+            "response": "json"
+          }
+        }
+      ]
+    },
+    "encrypted-objects": {
+      "snapshot": "permissions",
+      "management": true,
+      "archive": {
+        "path": "v5/encryption-data.tar.gz",
+        "sha256": "4315bea79b043485ee0887ee1471db2fd45ac9f7a390c445cdd3cd7ebda12cc4"
+      },
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "origin": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "origin_parent": "db5f4a50fb9ecc7aca32243c59560368d9eb9336",
+        "origin_head": "8e675e96ed1aacdd15b900b76324355b0e6f0398",
+        "private": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "missing_repo": "ffff0000-0000-0000-0000-000000000000",
+        "missing_oid": "ffffffffffffffffffffffffffffffffffffffff",
+        "empty_oid": "0000000000000000000000000000000000000000",
+        "enc": "c5015090-0666-46e6-bbd3-718ae2b601b1",
+        "enc_head": "fa9f8e35e6a5c1bd5341289b1add41b0355449d1",
+        "enc_parent": "8848dbe4ce029e8d043678e843da28b63cee318c",
+        "enc_root": "8ff8b8900b71e5760a462ffd69fa0dce68a1546d",
+        "enc_file": "eacd6cbc1a090f8bb30affa00b8d36ccfdd4cb55",
+        "enc_block": "db9eb7e644ba1c81bfb6b7f15eabddb2646b26ac"
+      },
+      "steps": [
+        {
+          "name": "issue-sync",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$enc",
+            "$owner"
+          ],
+          "capture": "sync",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "encrypted-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "encrypted-commit",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/commit/{enc_head}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            }
+          }
+        },
+        {
+          "name": "encrypted-delta",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "server-head": "$enc_head",
+              "client-head": "$enc_parent"
+            }
+          }
+        },
+        {
+          "name": "encrypted-tree-dir-only",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/fs-id-list/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "query": {
+              "server-head": "$enc_head",
+              "dir-only": ""
+            }
+          }
+        },
+        {
+          "name": "encrypted-pack-frames",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{enc}/pack-fs/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "pack-fs",
+            "json": [
+              "$enc_root",
+              "$enc_file"
+            ]
+          }
+        },
+        {
+          "name": "pack-valid-then-missing",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{enc}/pack-fs/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "pack-fs",
+            "json": [
+              "$enc_root",
+              "$missing_oid"
+            ]
+          }
+        },
+        {
+          "name": "missing-fs-list",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{enc}/check-fs/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "json": [
+              "$enc_root",
+              "$missing_oid",
+              20,
+              "bad",
+              "$enc_file"
+            ]
+          }
+        },
+        {
+          "name": "missing-block-list",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{enc}/check-blocks/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "json": [
+              "$enc_block",
+              "$missing_oid",
+              null,
+              "bad"
+            ]
+          }
+        },
+        {
+          "name": "object-as-empty-array",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{enc}/check-blocks/",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json",
+            "json": {
+              "unused": true
+            }
+          }
+        },
+        {
+          "name": "encrypted-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/block/{enc_block}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response_headers": [
+              "Content-Length"
+            ]
+          }
+        },
+        {
+          "name": "absent-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/block/{missing_oid}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status"
+          }
+        },
+        {
+          "name": "encrypted-block-map",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/block-map/{enc_file}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "empty-block-map",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/block-map/{empty_oid}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "missing-file-map",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{enc}/block-map/{missing_oid}",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "status"
+          }
+        }
+      ]
+    },
+    "notification-enabled": {
+      "snapshot": "permissions",
+      "management": true,
+      "notification": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "origin": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "origin_parent": "db5f4a50fb9ecc7aca32243c59560368d9eb9336",
+        "origin_head": "8e675e96ed1aacdd15b900b76324355b0e6f0398",
+        "private": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "virtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "missing_repo": "ffff0000-0000-0000-0000-000000000000",
+        "missing_oid": "ffffffffffffffffffffffffffffffffffffffff",
+        "empty_oid": "0000000000000000000000000000000000000000"
+      },
+      "steps": [
+        {
+          "name": "issue-sync",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$origin",
+            "$owner"
+          ],
+          "capture": "sync",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "notification-jwt",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/jwt-token",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "notification-jwt"
+          }
+        },
+        {
+          "name": "notification-jwt-denied",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{origin}/jwt-token",
+            "response": "status"
+          }
+        }
+      ]
+    }
+  }
+}
