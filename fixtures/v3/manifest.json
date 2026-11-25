@@ -1,0 +1,137 @@
+{
+  "fixture": "v3",
+  "c_commit": "fa46d4c43a9a23ff2f70acf92c14e6cb28955664",
+  "v2_manifest_sha256": "8a5769220d1b740730d398fd6a42d1a9f2bed8b31b32fc1a317663b13ed866d4",
+  "symbols": {
+    "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+    "personal": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+    "virtual": "f8201c09-e264-43fc-a062-1ddc27c9e25d",
+    "owner": "owner@example.test",
+    "owner_upper": "OWNER@EXAMPLE.TEST",
+    "reader": "reader@example.test",
+    "reader_upper": "READER@EXAMPLE.TEST",
+    "guest": "guest@example.test",
+    "member": "member@example.test",
+    "parent": 1,
+    "child": 2
+  },
+  "scenarios": {
+    "personal": {
+      "suite": "personal",
+      "snapshot": "permissions",
+      "watch": [["$repo", "$reader"], ["$repo", "$guest"], ["$personal", "$reader"]],
+      "steps": [
+        {"name": "missing-recipient", "request": ["seafile_add_share", "$repo", "$owner"], "raw": true},
+        {"name": "invalid-repo", "request": ["seafile_add_share", "invalid", "$owner", "$reader", "r"]},
+        {"name": "self-share", "request": ["seafile_add_share", "$repo", "$owner", "$owner", "r"]},
+        {"name": "invalid-permission", "request": ["seafile_add_share", "$repo", "$owner", "$reader", "illegal"]},
+        {"name": "change-missing-row", "request": ["set_share_permission", "$repo", "$owner", "$reader", "rw"]},
+        {"name": "locked-add", "request": ["seafile_add_share", "$repo", "$owner_upper", "$reader_upper", "r"], "lock": true},
+        {"name": "retry-add-with-uppercase", "request": ["seafile_add_share", "$repo", "$owner_upper", "$reader_upper", "r"]},
+        {"name": "duplicate-keeps-permission", "request": ["seafile_add_share", "$repo", "$owner", "$reader", "rw"]},
+        {"name": "another-recipient", "request": ["seafile_add_share", "$repo", "$owner", "$guest", "r"]},
+        {"name": "change-invalid-permission", "request": ["set_share_permission", "$repo", "$owner", "$reader", "illegal"]},
+        {"name": "change-with-uppercase", "request": ["set_share_permission", "$repo", "$owner_upper", "$reader_upper", "rw"]},
+        {"name": "remove-with-uppercase", "request": ["seafile_remove_share", "$repo", "$owner_upper", "$reader_upper"]},
+        {"name": "remove-with-lowercase", "request": ["seafile_remove_share", "$repo", "$owner", "$reader"]},
+        {"name": "repeat-remove", "request": ["seafile_remove_share", "$repo", "$owner", "$reader"]},
+        {"name": "remove-invalid-id-is-noop", "request": ["seafile_remove_share", "invalid", "$owner", "$reader"]},
+        {"name": "remove-missing-recipient", "request": ["seafile_remove_share", "$repo", "$owner"], "raw": true},
+        {"name": "update-preexisting-share", "request": ["set_share_permission", "$personal", "$owner", "$reader", "rw"]},
+        {"name": "remove-preexisting-share", "request": ["seafile_remove_share", "$personal", "$owner", "$reader"]},
+        {"name": "share-ready-for-handoff", "request": ["seafile_add_share", "$repo", "$owner", "$reader", "r"]}
+      ],
+      "handoff": [
+        {"name": "C-modifies-existing-personal-share", "request": ["set_share_permission", "$repo", "$owner", "$reader", "rw"]},
+        {"name": "C-removes-existing-personal-share", "request": ["seafile_remove_share", "$repo", "$owner", "$reader"]}
+      ],
+      "scope": [["seafile_add_share", "$repo", "$owner", "$reader", "r"], ["set_share_permission", "$repo", "$owner", "$reader", "rw"], ["seafile_remove_share", "$repo", "$owner", "$reader"]],
+      "concurrent_table": "SharedRepo",
+      "concurrent_user": "$reader",
+      "concurrent": [["seafile_add_share", "$repo", "$owner", "$reader", "r"], ["seafile_add_share", "$repo", "$owner", "$reader", "rw"]]
+    },
+    "group": {
+      "suite": "group",
+      "snapshot": "permissions",
+      "watch": [["$repo", "$reader"], ["$repo", "$member"], ["$repo", "$guest"]],
+      "steps": [
+        {"name": "group-missing-repo", "request": ["seafile_group_share_repo", null, "$parent", "$owner", "r"]},
+        {"name": "group-zero-id", "request": ["seafile_group_share_repo", "$repo", 0, "$owner", "r"]},
+        {"name": "group-invalid-repo", "request": ["seafile_group_share_repo", "invalid", "$parent", "$owner", "r"]},
+        {"name": "group-invalid-permission", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner", "bad"]},
+        {"name": "group-locked-add", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner_upper", "r"], "lock": true},
+        {"name": "group-retry-add-to-ancestor", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner_upper", "r"]},
+        {"name": "group-duplicate", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner", "rw"]},
+        {"name": "group-change-missing-row", "request": ["set_group_repo_permission", "$child", "$repo", "rw"]},
+        {"name": "group-change-invalid-permission", "request": ["set_group_repo_permission", "$parent", "$repo", "bad"]},
+        {"name": "group-update-permission", "request": ["set_group_repo_permission", "$parent", "$repo", "rw"]},
+        {"name": "group-add-child", "request": ["seafile_group_share_repo", "$repo", "$child", "$owner", "r"]},
+        {"name": "group-remove-ancestor-falls-back", "request": ["seafile_group_unshare_repo", "$repo", "$parent", "$owner"]},
+        {"name": "group-remove-child-denies", "request": ["seafile_group_unshare_repo", "$repo", "$child", "$owner"]},
+        {"name": "group-repeated-remove", "request": ["seafile_group_unshare_repo", "$repo", "$child", "$owner"]},
+        {"name": "group-ready-for-handoff", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner", "r"]}
+      ],
+      "handoff": [
+        {"name": "C-updates-existing-group-share", "request": ["set_group_repo_permission", "$parent", "$repo", "rw"]},
+        {"name": "C-removes-existing-group-share", "request": ["seafile_group_unshare_repo", "$repo", "$parent", "$owner"]}
+      ],
+      "scope": [["seafile_group_share_repo", "$repo", "$parent", "$owner", "r"], ["set_group_repo_permission", "$parent", "$repo", "rw"], ["seafile_group_unshare_repo", "$repo", "$parent", "$owner"]],
+      "concurrent_table": "RepoGroup",
+      "concurrent_user": "$reader",
+      "concurrent": [["seafile_group_share_repo", "$repo", "$parent", "$owner", "r"], ["seafile_group_share_repo", "$repo", "$parent", "$owner", "rw"]]
+    },
+    "public": {
+      "suite": "public",
+      "snapshot": "permissions",
+      "watch": [["$repo", "$guest"], ["$personal", "$guest"], ["$personal", "$reader"]],
+      "steps": [
+        {"name": "public-missing-repo", "request": ["set_inner_pub_repo"], "raw": true},
+        {"name": "public-invalid-repo", "request": ["set_inner_pub_repo", "invalid", "r"]},
+        {"name": "public-locked-set", "request": ["set_inner_pub_repo", "$repo", "r"], "lock": true},
+        {"name": "public-retry-set", "request": ["set_inner_pub_repo", "$repo", "r"]},
+        {"name": "public-replace", "request": ["set_inner_pub_repo", "$repo", "rw"]},
+        {"name": "public-null", "request": ["set_inner_pub_repo", "$repo", null]},
+        {"name": "public-remove-null-row", "request": ["unset_inner_pub_repo", "$repo"]},
+        {"name": "public-repeat-remove", "request": ["unset_inner_pub_repo", "$repo"]},
+        {"name": "public-does-not-override-personal", "request": ["set_inner_pub_repo", "$personal", "rw"]},
+        {"name": "public-remove-fallback", "request": ["unset_inner_pub_repo", "$personal"]},
+        {"name": "public-ready-for-handoff", "request": ["set_inner_pub_repo", "$repo", "r"]}
+      ],
+      "handoff": [
+        {"name": "C-replaces-existing-public-permission", "request": ["set_inner_pub_repo", "$repo", "rw"]},
+        {"name": "C-removes-existing-public-permission", "request": ["unset_inner_pub_repo", "$repo"]}
+      ],
+      "scope": [["set_inner_pub_repo", "$repo", "r"], ["unset_inner_pub_repo", "$repo"]],
+      "concurrent_table": "InnerPubRepo",
+      "concurrent_user": "$guest",
+      "concurrent": [["set_inner_pub_repo", "$repo", "r"], ["set_inner_pub_repo", "$repo", "rw"]]
+    },
+    "public-cloud": {
+      "suite": "public",
+      "snapshot": "cloud",
+      "watch": [["$repo", "$guest"], ["$personal", "$guest"], ["$personal", "$reader"]],
+      "steps": [
+        {"name": "public-missing-repo", "request": ["set_inner_pub_repo"], "raw": true},
+        {"name": "public-invalid-repo", "request": ["set_inner_pub_repo", "invalid", "r"]},
+        {"name": "public-locked-set", "request": ["set_inner_pub_repo", "$repo", "r"], "lock": true},
+        {"name": "public-retry-set", "request": ["set_inner_pub_repo", "$repo", "r"]},
+        {"name": "public-replace", "request": ["set_inner_pub_repo", "$repo", "rw"]},
+        {"name": "public-null", "request": ["set_inner_pub_repo", "$repo", null]},
+        {"name": "public-remove-null-row", "request": ["unset_inner_pub_repo", "$repo"]},
+        {"name": "public-repeat-remove", "request": ["unset_inner_pub_repo", "$repo"]},
+        {"name": "public-does-not-override-personal", "request": ["set_inner_pub_repo", "$personal", "rw"]},
+        {"name": "public-remove-fallback", "request": ["unset_inner_pub_repo", "$personal"]},
+        {"name": "public-ready-for-handoff", "request": ["set_inner_pub_repo", "$repo", "r"]}
+      ],
+      "handoff": [
+        {"name": "C-replaces-existing-public-permission", "request": ["set_inner_pub_repo", "$repo", "rw"]},
+        {"name": "C-removes-existing-public-permission", "request": ["unset_inner_pub_repo", "$repo"]}
+      ],
+      "scope": [["set_inner_pub_repo", "$repo", "r"], ["unset_inner_pub_repo", "$repo"]],
+      "concurrent_table": "InnerPubRepo",
+      "concurrent_user": "$guest",
+      "concurrent": [["set_inner_pub_repo", "$repo", "r"], ["set_inner_pub_repo", "$repo", "rw"]],
+      "cloud": true
+    }
+  }
+}

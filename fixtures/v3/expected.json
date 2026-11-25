@@ -1,0 +1,90 @@
+{
+  "personal": {
+    "sequence": [
+      {"name": "missing-recipient", "raw": {"ret": -1, "err_code": 503, "err_msg": "Missing args"}, "python": null, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "invalid-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid repo_id parameter"}, "python": {"error": "Invalid repo_id parameter"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "self-share", "raw": {"ret": -1, "err_code": 503, "err_msg": "Can not share repo to myself"}, "python": {"error": "Can not share repo to myself"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "invalid-permission", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid permission parameter"}, "python": {"error": "Invalid permission parameter"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "change-missing-row", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "locked-add", "raw": {"ret": -1}, "python": {"ret": -1}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "retry-add-with-uppercase", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": null}, {"ret": "r"}]},
+      {"name": "duplicate-keeps-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": "r"}, {"ret": null}, {"ret": "r"}]},
+      {"name": "another-recipient", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "guest@example.test", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "change-invalid-permission", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid permission parameter"}, "python": {"error": "Invalid permission parameter"}, "changes": {}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "change-with-uppercase", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "remove-with-uppercase", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": "rw"}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "remove-with-lowercase", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "rw"]]}}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "repeat-remove", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "remove-invalid-id-is-noop", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "remove-missing-recipient", "raw": {"ret": -1, "err_code": 503, "err_msg": "Missing args"}, "python": null, "changes": {}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": "r"}]},
+      {"name": "update-preexisting-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "owner@example.test", "reader@example.test", "rw"]], "removed": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "owner@example.test", "reader@example.test", "r"]]}}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": "rw"}]},
+      {"name": "remove-preexisting-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [], "removed": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "owner@example.test", "reader@example.test", "rw"]]}}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": null}]},
+      {"name": "share-ready-for-handoff", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]}
+    ],
+    "handoff": [
+      {"name": "C-modifies-existing-personal-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "C-removes-existing-personal-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"SharedRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "owner@example.test", "reader@example.test", "rw"]]}}, "permissions": [{"ret": null}, {"ret": "r"}, {"ret": null}]}
+    ]
+  },
+  "group": {
+    "sequence": [
+      {"name": "group-missing-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Bad input argument"}, "python": {"error": "Bad input argument"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-zero-id", "raw": {"ret": -1, "err_code": 503, "err_msg": "Bad input argument"}, "python": {"error": "Bad input argument"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-invalid-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid repo id"}, "python": {"error": "Invalid repo id"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-invalid-permission", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid permission parameter"}, "python": {"error": "Invalid permission parameter"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-locked-add", "raw": {"ret": -1}, "python": {"ret": -1}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-retry-add-to-ancestor", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "OWNER@EXAMPLE.TEST", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "group-duplicate", "raw": {"ret": -1}, "python": {"ret": -1}, "changes": {}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "group-change-missing-row", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "group-change-invalid-permission", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid permission parameter"}, "python": {"error": "Invalid permission parameter"}, "changes": {}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "group-update-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "OWNER@EXAMPLE.TEST", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "OWNER@EXAMPLE.TEST", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": "rw"}, {"ret": null}]},
+      {"name": "group-add-child", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 2, "owner@example.test", "r"]], "removed": []}}, "permissions": [{"ret": "rw"}, {"ret": "rw"}, {"ret": null}]},
+      {"name": "group-remove-ancestor-falls-back", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "OWNER@EXAMPLE.TEST", "rw"]]}}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]},
+      {"name": "group-remove-child-denies", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 2, "owner@example.test", "r"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-repeated-remove", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]},
+      {"name": "group-ready-for-handoff", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "owner@example.test", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": "r"}, {"ret": null}]}
+    ],
+    "handoff": [
+      {"name": "C-updates-existing-group-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "owner@example.test", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "owner@example.test", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": "rw"}, {"ret": null}]},
+      {"name": "C-removes-existing-group-share", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"RepoGroup": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", 1, "owner@example.test", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": null}]}
+    ]
+  },
+  "public": {
+    "sequence": [
+      {"name": "public-missing-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Bad args"}, "python": null, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-invalid-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid repo id"}, "python": {"error": "Invalid repo id"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-locked-set", "raw": {"ret": -1, "err_code": 500, "err_msg": "Internal error"}, "python": {"error": "Internal error"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-retry-set", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-replace", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-null", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", null]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-remove-null-row", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", null]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-repeat-remove", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-does-not-override-personal", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "rw"]], "removed": []}}, "permissions": [{"ret": null}, {"ret": "rw"}, {"ret": "r"}]},
+      {"name": "public-remove-fallback", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-ready-for-handoff", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]], "removed": []}}, "permissions": [{"ret": "r"}, {"ret": null}, {"ret": "r"}]}
+    ],
+    "handoff": [
+      {"name": "C-replaces-existing-public-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]]}}, "permissions": [{"ret": "rw"}, {"ret": null}, {"ret": "r"}]},
+      {"name": "C-removes-existing-public-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]}
+    ]
+  },
+  "public-cloud": {
+    "sequence": [
+      {"name": "public-missing-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Bad args"}, "python": null, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-invalid-repo", "raw": {"ret": -1, "err_code": 503, "err_msg": "Invalid repo id"}, "python": {"error": "Invalid repo id"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-locked-set", "raw": {"ret": -1, "err_code": 500, "err_msg": "Internal error"}, "python": {"error": "Internal error"}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-retry-set", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]], "removed": []}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-replace", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-null", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", null]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-remove-null-row", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", null]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-repeat-remove", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-does-not-override-personal", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "rw"]], "removed": []}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-remove-fallback", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "public-ready-for-handoff", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]], "removed": []}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]}
+    ],
+    "handoff": [
+      {"name": "C-replaces-existing-public-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "r"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]},
+      {"name": "C-removes-existing-public-permission", "raw": {"ret": 0}, "python": {"ret": 0}, "changes": {"InnerPubRepo": {"added": [], "removed": [["2526f1ca-635b-4eb4-baf3-0db7fc20ff77", "rw"]]}}, "permissions": [{"ret": null}, {"ret": null}, {"ret": "r"}]}
+    ]
+  }
+}
