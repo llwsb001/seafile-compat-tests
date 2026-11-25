@@ -1,0 +1,84 @@
+{
+  "profiles": {
+    "real-fileserver-restart": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test"
+      },
+      "steps": [
+        {
+          "name": "negotiate-protocol-version",
+          "http": {
+            "method": "GET",
+            "path": "/protocol-version",
+            "response": "json",
+            "response_headers": ["Content-Length"]
+          }
+        },
+        {
+          "name": "issue-owner-sync-token",
+          "rpc": ["seafile_generate_repo_token", "$repo", "$owner"],
+          "capture": "sync_token",
+          "capture_pattern": "[0-9a-f]{40}",
+          "inspect": {
+            "token": {
+              "sql": "SELECT repo_id, email, token FROM RepoUserToken WHERE repo_id = ? AND token = ?",
+              "params": ["$repo", "$sync_token"]
+            }
+          }
+        },
+        {
+          "name": "read-head-with-owner-token",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {"Seafile-Repo-Token": "$sync_token"},
+            "response": "json"
+          },
+          "capture": "head",
+          "capture_key": "head_commit_id",
+          "capture_pattern": "[0-9a-f]{40}",
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = ?",
+              "params": ["$repo", "master"]
+            }
+          }
+        },
+        {
+          "name": "read-commit-object",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/{head}",
+            "headers": {"Seafile-Repo-Token": "$sync_token"},
+            "response_headers": ["Content-Length"]
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "read-head-after-restart",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {"Seafile-Repo-Token": "$sync_token"},
+            "response": "json"
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-same-sqlite-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {"Seafile-Repo-Token": "$sync_token"},
+            "response": "json"
+          }
+        }
+      ]
+    }
+  }
+}

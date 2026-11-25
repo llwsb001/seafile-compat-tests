@@ -72,3 +72,10 @@ test-stage4:
 .PHONY: test-repo-create
 test-repo-create:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_repo_create.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")
+
+.PHONY: test-fileserver
+SEAFILE_TARGET_CORE_BIN ?=
+SEAFILE_TARGET_FILESERVER_BIN ?=
+
+test-fileserver:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_fileserver.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
