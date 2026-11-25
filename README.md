@@ -41,7 +41,7 @@ make test-data IMPL=go SEAFILE_SERVER_DIR=../seafile-server
 uv run python -m unittest discover -s tests
 ```
 
-`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口校验归档后解到临时目录，生产 Go 包从样本 SQLite 读取实际 head 并验证目录、文件、历史提交和块。`test-api` 待接入真实服务，当前返回非零退出码。
+`IMPL=go` 使用包含 `TestReadFixturesV1` 的 Seafile Server 版本。入口核对 SQLite 主库和归档的 SHA-256，再把归档解到临时目录。生产 Go 包从 SQLite 读取实际 head 并验证目录、文件、历史提交和块。`test-api` 待接入真实服务，当前返回非零退出码。
 
 `make baseline-up` 显示 C 基线构建说明。生成新样本时，用 `FIXTURE_OUT` 指向新的工作目录。
 
