@@ -1,0 +1,614 @@
+{
+  "profiles": {
+    "transfer-and-concurrent-publication": {
+      "snapshot": "permissions",
+      "management": true,
+      "config": {
+        "fileserver": {
+          "verify_client_blocks_after_sync": true
+        }
+      },
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "base": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+        "left_commit_id": "4f0fa23f20fb8dfd4dd796e519b477bc4dace1a9",
+        "left_root_id": "e82a803dbf50511f54bf02c248955019652a7410",
+        "left_file_id": "3e2b34bbff3c77d974f11cafb6840a4e63b0e687",
+        "left_block_id": "16bdc71ad5231611b8306ceeac059bbfe1f23cb0",
+        "left_filename": "left-device.txt",
+        "right_commit_id": "2cc45e5ea1fb2939c83ea3ec07b12361dbc71503",
+        "right_root_id": "cb3b32fb956092c570d535d9a83eee2653c05ebb",
+        "right_file_id": "44e99493c66412c6ba3e9f96a75b1210c9d4f0bf",
+        "right_block_id": "537114fcb65e07195a58488f169842e25d234bd2",
+        "right_filename": "right-device.txt"
+      },
+      "steps": [
+        {
+          "name": "issue-token",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$repo",
+            "$owner"
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "upload-permission",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/permission-check/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "op": "upload"
+            }
+          }
+        },
+        {
+          "name": "initial-commit-has-no-parent",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$base"
+            }
+          }
+        },
+        {
+          "name": "left-put-commit",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{left_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiNGYwZmEyM2YyMGZiOGRmZDRkZDc5NmU1MTliNDc3YmM0ZGFjZTFhOSIsICJyb290X2lkIjogImU4MmE4MDNkYmY1MDUxMWY1NGJmMDJjMjQ4OTU1MDE5NjUyYTc0MTAiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJsZWZ0LWRldmljZS50eHRcIiIsICJjdGltZSI6IDE3OTU2MjUyMjksICJwYXJlbnRfaWQiOiAiMGQ1YTRhNGFjNjEyMzgwYzJjYjI1YjliMzM0N2VlNzgwZmM3NWFiOSIsICJzZWNvbmRfcGFyZW50X2lkIjogbnVsbCwgInJlcG9fbmFtZSI6ICJwcml2YXRlIiwgInJlcG9fZGVzYyI6ICJTeW50aGV0aWMgcGVybWlzc2lvbiBmaXh0dXJlIiwgInJlcG9fY2F0ZWdvcnkiOiBudWxsLCAibm9fbG9jYWxfaGlzdG9yeSI6IDEsICJ2ZXJzaW9uIjogMX0="
+          }
+        },
+        {
+          "name": "reject-publication-without-fs",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$left_commit_id"
+            }
+          }
+        },
+        {
+          "name": "missing-fs-body",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": ""
+          }
+        },
+        {
+          "name": "interrupted-fs-transfer",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "ZTgyYTgwM2RiZjUwNTExZjU0YmYwMmMyNDg5NTUwMTk2NTJhNzQxMAAAAJ14nCWNyw6DIBBFf8Wwbht5CNhV/6PpAmRIJlE0QKyt8d+LdDVzbubc2YnDCCEncm+eO0FXJuHALBfWes8HpVyvhKd0MN5KLVojQHLbgtSKXBoyzQ6KwznV+o/oEeJZM78DxAdsZlpGuGVIuQoZp9Ogqu8k6xjrSxhMzcgIPl8drDgUYav3Cb/1QXu8CuXPUqmsK8SEczirjh/HPTpeM2UyYjM0YmJmZjNjNzdkOTc0ZjExY2FmYjY4NDBhNGU2M2IwZTY4NwAAAF94nBXLTQqAIBBA4avErFs4SvZzlYhoxgmkyMgIKrp7uvve4r1Aa+Bl9C5CV/SAlhzXOLlKG7SI1BhlWWRiVbVEs+CsDZOCoSwg+kfSZVTyee/ZmHjJEX3Ycg=="
+          }
+        },
+        {
+          "name": "partial-transfer-does-not-publish",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/check-fs/",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "json": [
+              "$left_root_id",
+              "$left_file_id"
+            ]
+          }
+        },
+        {
+          "name": "retry-fs-transfer",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "ZTgyYTgwM2RiZjUwNTExZjU0YmYwMmMyNDg5NTUwMTk2NTJhNzQxMAAAAJ14nCWNyw6DIBBFf8Wwbht5CNhV/6PpAmRIJlE0QKyt8d+LdDVzbubc2YnDCCEncm+eO0FXJuHALBfWes8HpVyvhKd0MN5KLVojQHLbgtSKXBoyzQ6KwznV+o/oEeJZM78DxAdsZlpGuGVIuQoZp9Ogqu8k6xjrSxhMzcgIPl8drDgUYav3Cb/1QXu8CuXPUqmsK8SEczirjh/HPTpeM2UyYjM0YmJmZjNjNzdkOTc0ZjExY2FmYjY4NDBhNGU2M2IwZTY4NwAAAF94nBXLTQqAIBBA4avErFs4SvZzlYhoxgmkyMgIKrp7uvve4r1Aa+Bl9C5CV/SAlhzXOLlKG7SI1BhlWWRiVbVEs+CsDZOCoSwg+kfSZVTyee/ZmHjJEX3Ycn0/VxIbpQ=="
+          }
+        },
+        {
+          "name": "empty-block-transfer",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": ""
+          }
+        },
+        {
+          "name": "missing-block-list",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$left_commit_id"
+            }
+          }
+        },
+        {
+          "name": "head-unchanged-before-restart",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "head-unchanged-after-restart",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "retry-commit-on-restart",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{left_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiNGYwZmEyM2YyMGZiOGRmZDRkZDc5NmU1MTliNDc3YmM0ZGFjZTFhOSIsICJyb290X2lkIjogImU4MmE4MDNkYmY1MDUxMWY1NGJmMDJjMjQ4OTU1MDE5NjUyYTc0MTAiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJsZWZ0LWRldmljZS50eHRcIiIsICJjdGltZSI6IDE3OTU2MjUyMjksICJwYXJlbnRfaWQiOiAiMGQ1YTRhNGFjNjEyMzgwYzJjYjI1YjliMzM0N2VlNzgwZmM3NWFiOSIsICJzZWNvbmRfcGFyZW50X2lkIjogbnVsbCwgInJlcG9fbmFtZSI6ICJwcml2YXRlIiwgInJlcG9fZGVzYyI6ICJTeW50aGV0aWMgcGVybWlzc2lvbiBmaXh0dXJlIiwgInJlcG9fY2F0ZWdvcnkiOiBudWxsLCAibm9fbG9jYWxfaGlzdG9yeSI6IDEsICJ2ZXJzaW9uIjogMX0="
+          }
+        },
+        {
+          "name": "retry-fs-on-restart",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "ZTgyYTgwM2RiZjUwNTExZjU0YmYwMmMyNDg5NTUwMTk2NTJhNzQxMAAAAJ14nCWNyw6DIBBFf8Wwbht5CNhV/6PpAmRIJlE0QKyt8d+LdDVzbubc2YnDCCEncm+eO0FXJuHALBfWes8HpVyvhKd0MN5KLVojQHLbgtSKXBoyzQ6KwznV+o/oEeJZM78DxAdsZlpGuGVIuQoZp9Ogqu8k6xjrSxhMzcgIPl8drDgUYav3Cb/1QXu8CuXPUqmsK8SEczirjh/HPTpeM2UyYjM0YmJmZjNjNzdkOTc0ZjExY2FmYjY4NDBhNGU2M2IwZTY4NwAAAF94nBXLTQqAIBBA4avErFs4SvZzlYhoxgmkyMgIKrp7uvve4r1Aa+Bl9C5CV/SAlhzXOLlKG7SI1BhlWWRiVbVEs+CsDZOCoSwg+kfSZVTyee/ZmHjJEX3Ycn0/VxIbpQ=="
+          }
+        },
+        {
+          "name": "left-put-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "bGVmdCBzeW50aGV0aWMgZGVza3RvcCB1cGxvYWQK"
+          }
+        },
+        {
+          "name": "duplicate-left-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "bGVmdCBzeW50aGV0aWMgZGVza3RvcCB1cGxvYWQK"
+          }
+        },
+        {
+          "name": "fast-forward-first",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$left_commit_id"
+            }
+          }
+        },
+        {
+          "name": "first-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "right-put-commit",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{right_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiMmNjNDVlNWVhMWZiMjkzOWM4M2VhM2VjMDdiMTIzNjFkYmM3MTUwMyIsICJyb290X2lkIjogImNiM2IzMmZiOTU2MDkyYzU3MGQ1MzVkOWE4M2VlZTI2NTNjMDVlYmIiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJyaWdodC1kZXZpY2UudHh0XCIiLCAiY3RpbWUiOiAxNzk1NjI1MjI5LCAicGFyZW50X2lkIjogIjBkNWE0YTRhYzYxMjM4MGMyY2IyNWI5YjMzNDdlZTc4MGZjNzVhYjkiLCAic2Vjb25kX3BhcmVudF9pZCI6IG51bGwsICJyZXBvX25hbWUiOiAicHJpdmF0ZSIsICJyZXBvX2Rlc2MiOiAiU3ludGhldGljIHBlcm1pc3Npb24gZml4dHVyZSIsICJyZXBvX2NhdGVnb3J5IjogbnVsbCwgIm5vX2xvY2FsX2hpc3RvcnkiOiAxLCAidmVyc2lvbiI6IDF9"
+          }
+        },
+        {
+          "name": "right-recv-fs",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "Y2IzYjMyZmI5NTYwOTJjNTcwZDUzNWQ5YTgzZWVlMjY1M2MwNWViYgAAAJ54nCWNyw7CIBBFf8WwVlMepR1X/odxQWHQSewjQGq16b9LcTX33OTcWZmjgEOK7HK4rYxcvkwpBFAgrdaKC6s7IxE8aNPUHRe8suCUrzrPjgfWjw6zIyVv2z+SJwz7zPgeMFxxMf30wnPCmIqQqN8N3kCtRS0E5HIwpWOBHs90cjiTzcZShEjf8oFv90zpMxXKccYQaRz2re0Hpjk6SjQ0ZTk5NDkzYzY2NDEyYzZiYTNlOWY5NmE3NWIxMjEwYzlkNGYwYmYAAABfeJyrVkrKyU/Ojs9MKVayUohWMjU2NzQ0SUtOMjNNNTA3tDRNNLUwsbBIMzSztDAxSjUyTTEyNklKMVKK1VFQKs6sSgXqMjYEsksqC0BsELMstag4Mz8PxKsFAApmGlE="
+          }
+        },
+        {
+          "name": "right-put-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{right_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "cmlnaHQgc3ludGhldGljIGRlc2t0b3AgdXBsb2FkCg=="
+          }
+        },
+        {
+          "name": "merge-second-from-old-head",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$right_commit_id"
+            }
+          }
+        },
+        {
+          "name": "merged-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          },
+          "capture": "merge",
+          "capture_key": "head_commit_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "merged-parents-and-root",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/{merge}",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "merged-left-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "merged-right-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{right_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "head-in-c-after-restart",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "c-loads-left-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/left-device.txt"
+          ]
+        },
+        {
+          "name": "c-loads-right-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/right-device.txt"
+          ]
+        },
+        {
+          "name": "c-reads-left-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "c-reads-right-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{right_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ]
+    },
+    "merge-same-filename": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "base": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+        "left_commit_id": "da80574a59cb986797961dc3aa1a8abc9d9e9e24",
+        "left_block_id": "16bdc71ad5231611b8306ceeac059bbfe1f23cb0",
+        "right_commit_id": "6280e87569dc0b4f0a967b705926059865824644",
+        "right_block_id": "537114fcb65e07195a58488f169842e25d234bd2"
+      },
+      "steps": [
+        {
+          "name": "issue-token",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$repo",
+            "$owner"
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "left-put-commit",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{left_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiZGE4MDU3NGE1OWNiOTg2Nzk3OTYxZGMzYWExYThhYmM5ZDllOWUyNCIsICJyb290X2lkIjogImQxOTM2ZDBjNGZhY2EyODYzYjBmZjdhNmVhZmNkZWFmZDA1M2VkOGYiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJzaGFyZWQucmVwb3J0LnR4dFwiIiwgImN0aW1lIjogMTc5NTYyNTQzMCwgInBhcmVudF9pZCI6ICIwZDVhNGE0YWM2MTIzODBjMmNiMjViOWIzMzQ3ZWU3ODBmYzc1YWI5IiwgInNlY29uZF9wYXJlbnRfaWQiOiBudWxsLCAicmVwb19uYW1lIjogInByaXZhdGUiLCAicmVwb19kZXNjIjogIlN5bnRoZXRpYyBwZXJtaXNzaW9uIGZpeHR1cmUiLCAicmVwb19jYXRlZ29yeSI6IG51bGwsICJub19sb2NhbF9oaXN0b3J5IjogMSwgInZlcnNpb24iOiAxfQ=="
+          }
+        },
+        {
+          "name": "left-recv-fs",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "ZDE5MzZkMGM0ZmFjYTI4NjNiMGZmN2E2ZWFmY2RlYWZkMDUzZWQ4ZgAAAJ54nCWNQQ7CIBBFr2JYmwYKBerKexgXUIZIYqEZiFab3l2Kq/nvJ+/PRlxAiCWTy+m2keDqJRx6y4W13vNJKTcq4RmbjLdSC2oESG4pSK3I+UTm5KA6nDOt/xh8ADxm0jsCXmE18/KErkAuTShhPgymxkH2g+C0ltG0juSHQXAdwpKwdGVtRg7f9oLu90rlszSq8QWYQ4rH2P4DTjk7UTNlMmIzNGJiZmYzYzc3ZDk3NGYxMWNhZmI2ODQwYTRlNjNiMGU2ODcAAABfeJwVy00KgCAQQOGrxKxbOEr2c5WIaMYJpMjICCq6e7r73uK9QGvgZfQuQlf0gJYc1zi5Shu0iNQYZVlkYlW1RLPgrA2TgqEsIPpH0mVU8nnv2Zh4yRF92HJ9P1cSG6U="
+          }
+        },
+        {
+          "name": "left-put-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "bGVmdCBzeW50aGV0aWMgZGVza3RvcCB1cGxvYWQK"
+          }
+        },
+        {
+          "name": "left-publish",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$left_commit_id"
+            }
+          }
+        },
+        {
+          "name": "right-put-commit",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{right_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiNjI4MGU4NzU2OWRjMGI0ZjBhOTY3YjcwNTkyNjA1OTg2NTgyNDY0NCIsICJyb290X2lkIjogImE2ODNmMmIyODMzM2UyNGI0YWU3N2M1YzdiZWNiZDk3YmZiMTk4MmMiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJzaGFyZWQucmVwb3J0LnR4dFwiIiwgImN0aW1lIjogMTc5NTYyNTQzMCwgInBhcmVudF9pZCI6ICIwZDVhNGE0YWM2MTIzODBjMmNiMjViOWIzMzQ3ZWU3ODBmYzc1YWI5IiwgInNlY29uZF9wYXJlbnRfaWQiOiBudWxsLCAicmVwb19uYW1lIjogInByaXZhdGUiLCAicmVwb19kZXNjIjogIlN5bnRoZXRpYyBwZXJtaXNzaW9uIGZpeHR1cmUiLCAicmVwb19jYXRlZ29yeSI6IG51bGwsICJub19sb2NhbF9oaXN0b3J5IjogMSwgInZlcnNpb24iOiAxfQ=="
+          }
+        },
+        {
+          "name": "right-recv-fs",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "YTY4M2YyYjI4MzMzZTI0YjRhZTc3YzVjN2JlY2JkOTdiZmIxOTgyYwAAAJ54nCWNQQ6DIBBFr2JYN0YEUbryHk0XKEM6SQUzkNbWePciXc1/P3l/dmaRwKfIrtVtZ2jzZVKC1lKLWSnJ21lNRoB2Wpm+m3jLm1lb6ZrJsUvFlmAhO0LwYfgjOgQ6Z8LbA42wmWV9Qp0gpiIkXE6D97pTbSdFk0tvSsfiwxDYmmANlOq0FSPit7zgxz1T+qyFcnwBRQz+HDt+6gM6yjQ0ZTk5NDkzYzY2NDEyYzZiYTNlOWY5NmE3NWIxMjEwYzlkNGYwYmYAAABfeJyrVkrKyU/Ojs9MKVayUohWMjU2NzQ0SUtOMjNNNTA3tDRNNLUwsbBIMzSztDAxSjUyTTEyNklKMVKK1VFQKs6sSgXqMjYEsksqC0BsELMstag4Mz8PxKsFAApmGlE="
+          }
+        },
+        {
+          "name": "right-put-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{right_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "cmlnaHQgc3ludGhldGljIGRlc2t0b3AgdXBsb2FkCg=="
+          }
+        },
+        {
+          "name": "right-publish",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$right_commit_id"
+            }
+          }
+        },
+        {
+          "name": "merged-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          },
+          "capture": "merge",
+          "capture_key": "head_commit_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "merged-conflict-parents",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/{merge}",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "merged-files",
+          "rpc": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$merge",
+            "/"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-loads-conflicting-files",
+          "rpc": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$merge",
+            "/"
+          ]
+        },
+        {
+          "name": "c-reads-original",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "c-reads-conflict-copy",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{right_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

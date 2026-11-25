@@ -1,0 +1,2 @@
+Synthetic SQLite cross-library move fixture.
+Seafile 对拍内容。

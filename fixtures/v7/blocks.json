@@ -1,0 +1,633 @@
+{
+  "profiles": {
+    "blocks-and-resume": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test"
+      },
+      "c_setup": [
+        {
+          "name": "c-creates-library",
+          "rpc": [
+            "seafile_create_repo",
+            "v7 upload",
+            "transfer fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "repo"
+        }
+      ],
+      "steps": [
+        {
+          "name": "issue-sync-token",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$repo",
+            "$owner"
+          ],
+          "capture": "sync"
+        },
+        {
+          "name": "capture-before-blocks",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          },
+          "capture": "before_block",
+          "capture_key": "head_commit_id"
+        },
+        {
+          "name": "issue-raw-block-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "raw"
+        },
+        {
+          "name": "issue-block-commit-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "upload-blks-api",
+            "$owner",
+            0
+          ],
+          "capture": "blocks"
+        },
+        {
+          "name": "issue-block-update-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "dummy",
+            "update-blks-api",
+            "$owner",
+            0
+          ],
+          "capture": "update"
+        },
+        {
+          "name": "raw-block-upload-with-repeat",
+          "http": {
+            "method": "POST",
+            "path": "/upload-raw-blks-api/{raw}",
+            "multipart": [
+              {
+                "name": "file",
+                "text": "first block\n",
+                "filename": "b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f"
+              },
+              {
+                "name": "file",
+                "text": "first block\n",
+                "filename": "b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f"
+              }
+            ],
+            "response": "json"
+          }
+        },
+        {
+          "name": "commit-while-block-is-missing",
+          "http": {
+            "method": "POST",
+            "path": "/upload-blks-api/{blocks}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file_name",
+                "text": "blocks.txt"
+              },
+              {
+                "name": "file_size",
+                "text": "25"
+              },
+              {
+                "name": "blockids",
+                "text": "[\"b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\", \"e91db33b8738323703491e1f83af86301175ce33\"]"
+              }
+            ],
+            "response": "bytes",
+            "query": {
+              "commitonly": 1
+            }
+          }
+        },
+        {
+          "name": "uncommitted-block-does-not-change-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        },
+        {
+          "name": "raw-second-block-upload",
+          "http": {
+            "method": "POST",
+            "path": "/upload-raw-blks-api/{raw}",
+            "multipart": [
+              {
+                "name": "file",
+                "text": "second block\n",
+                "filename": "e91db33b8738323703491e1f83af86301175ce33"
+              }
+            ],
+            "response": "json"
+          }
+        },
+        {
+          "name": "commit-existing-blocks",
+          "http": {
+            "method": "POST",
+            "path": "/upload-blks-api/{blocks}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file_name",
+                "text": "blocks.txt"
+              },
+              {
+                "name": "file_size",
+                "text": "25"
+              },
+              {
+                "name": "blockids",
+                "text": "[\"b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\", \"e91db33b8738323703491e1f83af86301175ce33\"]"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "commitonly": 1,
+              "ret-json": 1
+            }
+          }
+        },
+        {
+          "name": "update-requires-commitonly",
+          "http": {
+            "method": "POST",
+            "path": "/update-blks-api/{update}",
+            "multipart": [
+              {
+                "name": "target_file",
+                "text": "/blocks.txt"
+              },
+              {
+                "name": "file_size",
+                "text": "12"
+              },
+              {
+                "name": "blockids",
+                "text": "[\"b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\"]"
+              }
+            ],
+            "response": "bytes"
+          }
+        },
+        {
+          "name": "update-with-existing-block",
+          "http": {
+            "method": "POST",
+            "path": "/update-blks-api/{update}",
+            "multipart": [
+              {
+                "name": "target_file",
+                "text": "/blocks.txt"
+              },
+              {
+                "name": "file_size",
+                "text": "12"
+              },
+              {
+                "name": "blockids",
+                "text": "[\"b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\"]"
+              }
+            ],
+            "response": "bytes",
+            "query": {
+              "commitonly": 1
+            }
+          }
+        },
+        {
+          "name": "updated-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/blocks.txt"
+          ]
+        },
+        {
+          "name": "upload-progress-missing-id",
+          "http": {
+            "method": "GET",
+            "path": "/upload_progress",
+            "response": "bytes"
+          }
+        },
+        {
+          "name": "upload-progress-missing-callback",
+          "http": {
+            "method": "GET",
+            "path": "/upload_progress",
+            "response": "bytes",
+            "query": {
+              "X-Progress-ID": "v7-missing"
+            }
+          }
+        },
+        {
+          "name": "upload-progress-unknown-id",
+          "http": {
+            "method": "GET",
+            "path": "/upload_progress",
+            "response": "bytes",
+            "query": {
+              "X-Progress-ID": "v7-missing",
+              "callback": "uploadProgress"
+            }
+          }
+        },
+        {
+          "name": "index-progress-missing-id",
+          "http": {
+            "method": "GET",
+            "path": "/idx_progress",
+            "response": "bytes"
+          }
+        },
+        {
+          "name": "index-progress-unknown-id",
+          "http": {
+            "method": "GET",
+            "path": "/idx_progress",
+            "response": "bytes",
+            "query": {
+              "task_id": "v7-missing"
+            }
+          }
+        },
+        {
+          "name": "issue-resume-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "resume"
+        },
+        {
+          "name": "capture-before-resume",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          },
+          "capture": "before_resume",
+          "capture_key": "head_commit_id"
+        },
+        {
+          "name": "bad-range",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "text": "1234",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "bytes",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 4-3/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            }
+          }
+        },
+        {
+          "name": "bad-offset-with-no-session",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "text": "5678",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "bytes",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 4-7/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            }
+          }
+        },
+        {
+          "name": "first-chunk-old-mtime",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file_mtime",
+                "text": "2023-09-27T18:18:24+08:00"
+              },
+              {
+                "name": "file",
+                "text": "old1",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 0-3/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            }
+          }
+        },
+        {
+          "name": "offset-known-mtime",
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            1695809904
+          ]
+        },
+        {
+          "name": "offset-resets-on-mtime-change",
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            1695809905
+          ]
+        },
+        {
+          "name": "first-chunk-new-mtime",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file_mtime",
+                "text": "2023-09-27T18:18:25+08:00"
+              },
+              {
+                "name": "file",
+                "text": "1234",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1,
+              "X-Progress-ID": "v7-live"
+            },
+            "headers": {
+              "Content-Range": "bytes 0-3/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            },
+            "probe_upload_progress": true
+          }
+        },
+        {
+          "name": "completed-upload-progress-is-cleared",
+          "await_status": 400,
+          "http": {
+            "method": "GET",
+            "path": "/upload_progress",
+            "query": {
+              "X-Progress-ID": "v7-live",
+              "callback": "v7Progress"
+            }
+          }
+        },
+        {
+          "name": "client-interrupts-last-chunk",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "text": "5678",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 4-7/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            },
+            "interrupt_multipart": true
+          }
+        },
+        {
+          "name": "offset-after-client-interruption",
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            0
+          ]
+        },
+        {
+          "name": "head-unchanged-while-upload-incomplete",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "headers": {
+              "Seafile-Repo-Token": "$sync"
+            },
+            "response": "json"
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "renew-resume-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "{\"parent_dir\":\"/\"}",
+            "upload",
+            "$owner",
+            0
+          ],
+          "capture": "resume_new"
+        },
+        {
+          "name": "offset-survives-restart",
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            0
+          ]
+        },
+        {
+          "name": "bad-offset-after-restart",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume_new}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "text": "4567",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "bytes",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 3-6/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            }
+          }
+        },
+        {
+          "name": "finish-upload",
+          "http": {
+            "method": "POST",
+            "path": "/upload-api/{resume_new}",
+            "multipart": [
+              {
+                "name": "parent_dir",
+                "text": "/"
+              },
+              {
+                "name": "file",
+                "text": "5678",
+                "filename": "resume.txt"
+              }
+            ],
+            "response": "json",
+            "query": {
+              "ret-json": 1
+            },
+            "headers": {
+              "Content-Range": "bytes 4-7/8",
+              "Content-Disposition": "attachment; filename=\"resume.txt\""
+            }
+          }
+        },
+        {
+          "name": "offset-cleared-after-success",
+          "await_ret": 0,
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            0
+          ]
+        },
+        {
+          "name": "completed-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/resume.txt"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-sees-no-upload-temp-file",
+          "rpc": [
+            "seafile_get_upload_tmp_file_offset",
+            "$repo",
+            "/resume.txt",
+            0
+          ]
+        },
+        {
+          "name": "c-reads-completed-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/resume.txt"
+          ]
+        },
+        {
+          "name": "c-reads-block-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/blocks.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

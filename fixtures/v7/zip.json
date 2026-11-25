@@ -1,0 +1,1212 @@
+{
+  "profiles": {
+    "browser-zip-and-file-links": {
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "missing": "missing-web-token"
+      },
+      "snapshot": "permissions",
+      "inputs": {
+        "content_a": [
+          {
+            "text": "first ZIP fixture\n"
+          }
+        ],
+        "content_b": [
+          {
+            "text": "second ZIP fixture\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-top-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "归档",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-empty-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "空",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-a",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-b",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "b",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-shared-file",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档",
+            "报告.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-a",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档/a",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-b",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_b",
+            "/归档/b",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "read-archive-root",
+          "rpc": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/归档"
+          ],
+          "capture": "root",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "read-shared-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/归档/报告.txt"
+          ],
+          "capture": "file_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "seahub": [
+        {
+          "request": {
+            "token": "fixture-file-share",
+            "cookie": "sessionid=fixture-only"
+          },
+          "status": 200,
+          "response": {
+            "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "file_path": "/归档/报告.txt",
+            "parent_dir": "",
+            "share_type": "f"
+          }
+        },
+        {
+          "request": {
+            "token": "fixture-file-share",
+            "cookie": null
+          },
+          "status": 403,
+          "response": {
+            "error_msg": "Permission denied."
+          }
+        },
+        {
+          "request": {
+            "token": "fixture-expired-share",
+            "cookie": null
+          },
+          "status": 400,
+          "response": {
+            "error_msg": "Link is expired."
+          }
+        },
+        {
+          "request": {
+            "token": "fixture-no-share",
+            "cookie": null
+          },
+          "status": 404,
+          "response": {
+            "error_msg": "Link does not exist."
+          }
+        },
+        {
+          "request": {
+            "token": "fixture-directory-share",
+            "cookie": null
+          },
+          "status": 200,
+          "response": {
+            "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "file_path": "",
+            "parent_dir": "/归档",
+            "share_type": "d"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "prepare-folder",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "folder-ready",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "download-folder",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response": "zip",
+            "response_headers": [
+              "Content-Type",
+              "Content-Length",
+              "Content-Disposition",
+              "Cache-Control",
+              "Last-Modified"
+            ],
+            "response_http_dates": [
+              "Last-Modified"
+            ],
+            "zip_encoding": "utf-8"
+          }
+        },
+        {
+          "name": "folder-progress-removed",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "folder-token-consumed",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "prepare-share-multi",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "parent_dir": "/归档",
+                "file_list": [
+                  "a/same.txt",
+                  "b/same.txt",
+                  "报告.txt",
+                  "空"
+                ],
+                "is_windows": 0
+              }
+            },
+            "download-multi-link",
+            "$owner",
+            1
+          ],
+          "capture": "multi",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "multi-ready",
+          "zip_progress": {
+            "token": "$multi",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "download-share-multi",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{multi}",
+            "response": "zip",
+            "response_headers": [
+              "Content-Type",
+              "Content-Length",
+              "Content-Disposition",
+              "Cache-Control",
+              "Last-Modified"
+            ],
+            "response_http_dates": [
+              "Last-Modified"
+            ],
+            "response_date_filename": true,
+            "zip_encoding": "utf-8"
+          }
+        },
+        {
+          "name": "multi-progress-removed",
+          "zip_progress": {
+            "token": "$multi",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "prepare-cancel-target",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "cancel",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "cancel-target-ready",
+          "zip_progress": {
+            "token": "$cancel",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "cancel-archive",
+          "rpc": [
+            "cancel_zip_task",
+            "$cancel"
+          ]
+        },
+        {
+          "name": "read-canceled-progress",
+          "zip_progress": {
+            "token": "$cancel",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "canceled-progress-removed",
+          "zip_progress": {
+            "token": "$cancel",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "canceled-archive-unavailable",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{cancel}",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "prepare-conditional-target",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "conditional",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "conditional-target-ready",
+          "zip_progress": {
+            "token": "$conditional",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "conditional-archive",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{conditional}",
+            "response_headers": [],
+            "headers": {
+              "If-Modified-Since": "Tue, 21 Oct 2025 00:00:00 GMT"
+            }
+          }
+        },
+        {
+          "name": "conditional-progress-removed",
+          "zip_progress": {
+            "token": "$conditional",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "missing-zip-token",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{missing}",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "invalid-zip-selection",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "dir_name": "归档"
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ]
+        },
+        {
+          "name": "share-download",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-file-share/",
+            "response_headers": [
+              "ETag",
+              "Cache-Control",
+              "Content-Disposition",
+              "Content-Type",
+              "Content-Length",
+              "Content-Range"
+            ],
+            "headers": {
+              "Cookie": "sessionid=fixture-only"
+            }
+          }
+        },
+        {
+          "name": "share-preview-range",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-file-share/",
+            "response_headers": [
+              "ETag",
+              "Cache-Control",
+              "Content-Disposition",
+              "Content-Type",
+              "Content-Length",
+              "Content-Range"
+            ],
+            "headers": {
+              "Cookie": "sessionid=fixture-only",
+              "Range": "bytes=0-3"
+            },
+            "query": {
+              "op": "view"
+            }
+          }
+        },
+        {
+          "name": "share-conditional",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-file-share/",
+            "response_headers": [
+              "ETag",
+              "Cache-Control",
+              "Content-Disposition",
+              "Content-Type",
+              "Content-Length",
+              "Content-Range"
+            ],
+            "headers": {
+              "Cookie": "sessionid=fixture-only",
+              "If-None-Match": "$file_id"
+            }
+          },
+          "go_expected": {
+            "http": {
+              "status": 304,
+              "headers": {
+                "etag": [],
+                "cache-control": [],
+                "content-disposition": [],
+                "content-type": [],
+                "content-length": [],
+                "content-range": []
+              },
+              "body": {
+                "size": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          }
+        },
+        {
+          "name": "share-permission-denied",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-file-share/",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "share-expired",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-expired-share/",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "share-missing",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-no-share/",
+            "response_headers": []
+          }
+        },
+        {
+          "name": "share-kind-mismatch",
+          "http": {
+            "method": "GET",
+            "path": "/f/fixture-directory-share/",
+            "response_headers": []
+          }
+        }
+      ]
+    },
+    "zip-encrypted": {
+      "symbols": {
+        "owner": "owner@example.test",
+        "password": "synthetic-zip-repo-pass"
+      },
+      "snapshot": "permissions",
+      "management": true,
+      "inputs": {
+        "content_a": [
+          {
+            "text": "first ZIP fixture\n"
+          }
+        ],
+        "content_b": [
+          {
+            "text": "second ZIP fixture\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-encrypted-archive-repo",
+          "rpc": [
+            "seafile_create_repo",
+            "Encrypted archive",
+            "",
+            "$owner",
+            "$password",
+            2,
+            null,
+            null
+          ],
+          "capture": "repo",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "unlock-archive-for-writing",
+          "rpc": [
+            "seafile_set_passwd",
+            "$repo",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "create-encrypted-archive-folder",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "归档",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-encrypted-archive-file",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档",
+            "报告.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "read-encrypted-archive-root",
+          "rpc": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/归档"
+          ],
+          "capture": "root",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "steps": [
+        {
+          "name": "prepare-locked-archive",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "locked",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "locked-archive-fails",
+          "zip_progress": {
+            "token": "$locked",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "locked-archive-progress-removed",
+          "zip_progress": {
+            "token": "$locked",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "unlock-archive-for-download",
+          "rpc": [
+            "seafile_set_passwd",
+            "$repo",
+            "$owner",
+            "$password"
+          ]
+        },
+        {
+          "name": "prepare-encrypted-archive",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "encrypted-archive-ready",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "download-decrypted-archive",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response": "zip",
+            "response_headers": [
+              "Content-Type",
+              "Content-Length",
+              "Content-Disposition",
+              "Cache-Control",
+              "Last-Modified"
+            ],
+            "response_http_dates": [
+              "Last-Modified"
+            ],
+            "zip_encoding": "utf-8"
+          }
+        }
+      ]
+    },
+    "zip-expiry": {
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "missing": "missing-web-token"
+      },
+      "snapshot": "permissions",
+      "inputs": {
+        "content_a": [
+          {
+            "text": "first ZIP fixture\n"
+          }
+        ],
+        "content_b": [
+          {
+            "text": "second ZIP fixture\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-top-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "归档",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-empty-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "空",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-a",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-b",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "b",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-shared-file",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档",
+            "报告.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-a",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档/a",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-b",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_b",
+            "/归档/b",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "read-archive-root",
+          "rpc": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/归档"
+          ],
+          "capture": "root",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "read-shared-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/归档/报告.txt"
+          ],
+          "capture": "file_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "config": {
+        "fileserver": {
+          "web_token_expire_time": 1
+        }
+      },
+      "steps": [
+        {
+          "name": "prepare-expiring-archive",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "expiring-archive-ready",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "expired-archive-token",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response_headers": []
+          },
+          "wait_seconds": 2.1
+        },
+        {
+          "name": "expired-token-progress-still-visible",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "once"
+          }
+        }
+      ]
+    },
+    "zip-size-limit": {
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "missing": "missing-web-token"
+      },
+      "snapshot": "permissions",
+      "inputs": {
+        "content_a": [
+          {
+            "text": "first ZIP fixture\n"
+          }
+        ],
+        "content_b": [
+          {
+            "text": "second ZIP fixture\n"
+          }
+        ],
+        "large_content": [
+          {
+            "text": "L",
+            "repeat": 1000001
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-top-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "归档",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-empty-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "空",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-a",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-b",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "b",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-shared-file",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档",
+            "报告.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-a",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档/a",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-b",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_b",
+            "/归档/b",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-over-limit",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$large_content",
+            "/归档",
+            "large.bin",
+            "$owner"
+          ]
+        },
+        {
+          "name": "read-archive-root",
+          "rpc": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/归档"
+          ],
+          "capture": "root",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "read-shared-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/归档/报告.txt"
+          ],
+          "capture": "file_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "config": {
+        "fileserver": {
+          "max_download_dir_size": 1
+        }
+      },
+      "steps": [
+        {
+          "name": "prepare-oversized-archive",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 0
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "oversized-archive-fails",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "failed-progress-removed",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "once"
+          }
+        },
+        {
+          "name": "oversized-archive-cannot-download",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response_headers": []
+          }
+        }
+      ]
+    },
+    "zip-windows-encoding": {
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "missing": "missing-web-token"
+      },
+      "snapshot": "permissions",
+      "inputs": {
+        "content_a": [
+          {
+            "text": "first ZIP fixture\n"
+          }
+        ],
+        "content_b": [
+          {
+            "text": "second ZIP fixture\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-top-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/",
+            "归档",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-empty-directory",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "空",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-a",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-source-b",
+          "rpc": [
+            "seafile_post_dir",
+            "$repo",
+            "/归档",
+            "b",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-shared-file",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档",
+            "报告.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-a",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_a",
+            "/归档/a",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "write-file-b",
+          "rpc": [
+            "seafile_post_file",
+            "$repo",
+            "$content_b",
+            "/归档/b",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "read-archive-root",
+          "rpc": [
+            "seafile_get_dir_id_by_path",
+            "$repo",
+            "/归档"
+          ],
+          "capture": "root",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "read-shared-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/归档/报告.txt"
+          ],
+          "capture": "file_id",
+          "capture_pattern": "[0-9a-f]{40}"
+        }
+      ],
+      "config": {
+        "zip": {
+          "windows_encoding": "GBK"
+        }
+      },
+      "steps": [
+        {
+          "name": "prepare-windows-archive",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            {
+              "json": {
+                "obj_id": "$root",
+                "dir_name": "归档",
+                "parent_dir": "/",
+                "is_windows": 1
+              }
+            },
+            "download-dir",
+            "$owner",
+            1
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f-]{36}"
+        },
+        {
+          "name": "windows-archive-ready",
+          "zip_progress": {
+            "token": "$token",
+            "readiness": "ready"
+          }
+        },
+        {
+          "name": "download-windows-archive",
+          "http": {
+            "method": "GET",
+            "path": "/zip/{token}",
+            "response": "zip",
+            "response_headers": [
+              "Content-Type",
+              "Content-Length",
+              "Content-Disposition",
+              "Cache-Control",
+              "Last-Modified"
+            ],
+            "response_http_dates": [
+              "Last-Modified"
+            ],
+            "zip_encoding": "gbk"
+          }
+        }
+      ]
+    }
+  }
+}
