@@ -312,8 +312,19 @@ def export(repos):
         for o in objects:
             f.write(json.dumps(o, ensure_ascii=False) + "\n")
 
+    shutil.copyfile(tar_path, os.path.join(OUT, "storage.tar"))
+    with open(os.path.join(OUT, "storage.tar"), "rb") as f:
+        tar_sha = hashlib.sha256(f.read()).hexdigest()
+    with open(os.path.join(OUT, "storage.tar.sha256"), "w") as f:
+        f.write(tar_sha + "\n")
+
+    with open(os.path.join(OUT, "db", "seafile.db"), "rb") as f:
+        db_sha = hashlib.sha256(f.read()).hexdigest()
+
     manifest = {
         "fixture": "v1",
+        "seafile_db_sha256": db_sha,
+        "storage_tar_sha256": tar_sha,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "repos": repos,
         "counts": {
