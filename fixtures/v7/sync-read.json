@@ -408,7 +408,7 @@
             "response": "json",
             "query": {
               "server-head": "$enc_head",
-              "dir-only": ""
+              "dir-only": "1"
             }
           }
         },
