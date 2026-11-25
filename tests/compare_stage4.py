@@ -3,10 +3,13 @@
 
 import argparse
 from contextlib import closing, ExitStack
+from hashlib import sha256 as digest
 import json
 from pathlib import Path
 import socket
 import sqlite3
+import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 import time
 
@@ -61,6 +64,43 @@ def seed_databases(root, statements):
             connections[database].execute(statement["sql"], statement.get("params", []))
 
 
+def verify_decryption(root, spec, response):
+    version = spec["version"]
+    key_info = response.get("ret")
+    key_length = 32 if version == 1 else 64
+    if not isinstance(key_info, dict):
+        raise ValueError("派生密钥响应缺失")
+    key, iv = key_info.get("key"), key_info.get("iv")
+    if not isinstance(key, str) or len(key) != key_length or not isinstance(iv, str) or len(iv) != 32:
+        raise ValueError("派生密钥或 IV 的长度不匹配")
+    cipher = {1: "aes-128-cbc", 2: "aes-256-cbc", 3: "aes-128-ecb", 4: "aes-256-cbc"}[version]
+    cipher_key = key[:32] if version == 3 else key
+    command = ["openssl", "enc", "-d", "-" + cipher, "-K", cipher_key]
+    if version != 3:
+        command.extend(("-iv", iv))
+    ciphertext = root / "data" / spec["block"]
+    try:
+        result = subprocess.run(command, input=ciphertext.read_bytes(), capture_output=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        raise ValueError("合成样本解密超时") from None
+    plaintext_sha256 = digest(result.stdout).hexdigest()
+    if result.returncode != 0 or plaintext_sha256 != spec["plaintext_sha256"]:
+        raise ValueError("合成样本的明文 SHA-256 不匹配")
+    return {
+        "key_sha256": digest(key.encode("ascii")).hexdigest(),
+        "iv_sha256": digest(iv.encode("ascii")).hexdigest(),
+        "plaintext_sha256": plaintext_sha256,
+    }
+
+
+def restore_archive(fixtures, root, spec):
+    archive = fixtures / spec["path"]
+    if sha256(archive) != spec["sha256"]:
+        raise ValueError(f"v5 归档 SHA-256 不匹配：{archive.name}")
+    with tarfile.open(archive, "r:gz") as bundle:
+        bundle.extractall(root, filter="data")
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
@@ -86,6 +126,8 @@ def replay(client, root, steps, symbols, aliases, earliest):
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
             observed["sqlite"] = inspect_database(root, queries)
+        if spec := step.get("decrypt"):
+            observed["decryption"] = verify_decryption(root, spec, raw)
         time_fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
         time_fields.update({name: (1_000_000, "<unix-microseconds>")
                             for name in step.get("microsecond_fields", [])})
@@ -161,6 +203,8 @@ def main():
                     root = Path(directory)
                     for role in ("baseline", "target"):
                         prepare(v2, scenario, root / role)
+                        if archive := profile.get("archive"):
+                            restore_archive(fixtures, root / role, archive)
                     old = observe(baseline, baseline, root / "baseline", profile, go=False)
                     compare_go = target_go and not profile.get("c_only", False)
                     new = observe(target if compare_go else baseline, baseline, root / "target", profile, go=compare_go)
@@ -176,7 +220,7 @@ def main():
                     json.dump(recorded, output, ensure_ascii=False, indent=2)
                     output.write("\n")
         return 0
-    except (KeyError, OSError, ValueError, sqlite3.Error) as err:
+    except (KeyError, OSError, ValueError, sqlite3.Error, tarfile.TarError) as err:
         parser.exit(1, f"v5 对拍失败：{err}\n")
 
 
