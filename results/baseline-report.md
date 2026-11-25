@@ -31,3 +31,14 @@ PYTHONPATH=$PWD:$PYTHONPATH LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH \
 - 覆盖：库操作、文件增删改、目录列表、上传（含大文件）、GC、群组、分享权限、回收站、用户管理、密码与加密库。
 - 未覆盖：Go fileserver（需 MySQL）、HTTPS、Seahub Web 层、真实客户端同步（属第 3 层测试）。
 - 上游 CI 的 `main()` 只有 mysql 分支，sqlite 路径在 2026-11 的上游代码里处于"能跑但要补配置"的状态。
+
+## 环境可重建（已验证）
+
+容器随时回收，`/usr/local` 和 apt 状态都会丢。因此所有自建产物装在 `~/opt/seafile-baseline`：
+
+- `scripts/bootstrap.sh` 从 `~/seafile-src` 里的 pinned 源码（缺了就按 hash 拉）重新编译 5 个组件，产出 prefix。
+- `scripts/env.sh` 只把 `prefix/bin`、`prefix/lib`、`prefix/lib/python3.12/site-packages` 加进环境。
+
+验证方式：换一个全新空 prefix（`/tmp/bs-test/prefix`），只用 `PATH=prefix/bin:/opt/go/bin:/usr/bin:/bin` 和 `LD_LIBRARY_PATH=prefix/lib` 重跑，结果仍是 **117 passed**。说明 C 部分对 `/usr/local` 没有任何隐藏依赖。
+
+仍然需要 root 的只有 apt 系统库（glib、valac、libevent 等）；`scripts/cache-debs.sh` 可把它们缓存到 `~/opt/seafile-debs` 供离线恢复。

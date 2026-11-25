@@ -20,6 +20,17 @@ results/             每次运行的输出，目录名带实现与时间戳
 scripts/             锁定源码版本、生成 fixtures、差分比对
 ```
 
+## 恢复环境（容器随时回收）
+
+一切自建产物都在用户目录，不依赖 `/usr/local`，也不依赖 apt 已装状态：
+
+```bash
+scripts/bootstrap.sh      # 装系统依赖 + 编译 libsearpc/hiredis/libevhtp/ccnet/seafile-server 到 ~/opt/seafile-baseline
+source scripts/env.sh     # 装载 PATH / LD_LIBRARY_PATH / PYTHONPATH
+```
+
+源码在 `~/seafile-src`，按 `versions.lock` 的 hash 取。apt 包可用 `scripts/cache-debs.sh` 预先缓存到 `~/opt/seafile-debs`，供离线恢复。
+
 ## 四条命令
 
 ```bash
