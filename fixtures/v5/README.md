@@ -63,3 +63,15 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
 PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
   uv run --script tests/gen_encryption_snapshot.py "$SEAFILE_BASELINE_BIN" fixtures/v2 /tmp/stage4-encryption
 ```
+
+## 组织与成员
+
+`organizations` 使用 v2 中共用同一成员的两个组织，验证组织名、URL 前缀、成员角色、分页、群组关系、重启和 C 接管。SQLite 检查覆盖 `orgmgr.db`、`groupmgr.db` 和 `usermgr.db`。
+
+冻结的 C 结果记录了三类差异。组织群组列表在 C 的组织库找不到群组表。删除组织时 C 会删除其他组织仍引用的全局账号和群组。群组关联写入或组织删除中途失败时，C 可能留下已提交的部分状态。对应步骤用 `go_expected` 校验 Go 的列表、隔离和跨库回滚。解除组织群组关联使用 Go 的 Unix Searpc 测试单独验收。
+
+```sh
+make test-stage4 FIXTURES_DIR=fixtures/v5 SCENARIO_SET=organizations \
+  SEAFILE_SERVER_DIR="$SEAFILE_SERVER_DIR" SEAFILE_BASELINE_BIN="$SEAFILE_BASELINE_BIN" \
+  SEAFILE_TARGET_IMPL="$SEAFILE_TARGET_IMPL" SEAFILE_TARGET_BIN="$SEAFILE_TARGET_BIN"
+```

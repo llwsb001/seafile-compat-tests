@@ -1,0 +1,1204 @@
+{
+  "profiles": {
+    "organization-and-members": {
+      "snapshot": "permissions",
+      "management": true,
+      "steps": [
+        {
+          "name": "initial-count",
+          "request": [
+            "count_orgs"
+          ]
+        },
+        {
+          "name": "organizations",
+          "request": [
+            "get_all_orgs",
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "organizations-second-page",
+          "request": [
+            "get_all_orgs",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "organizations-empty-page",
+          "request": [
+            "get_all_orgs",
+            9,
+            2
+          ]
+        },
+        {
+          "name": "organization-by-id",
+          "request": [
+            "get_org_by_id",
+            1
+          ]
+        },
+        {
+          "name": "organization-by-prefix",
+          "request": [
+            "get_org_by_url_prefix",
+            "example-south"
+          ]
+        },
+        {
+          "name": "unknown-org",
+          "request": [
+            "get_org_by_id",
+            900
+          ]
+        },
+        {
+          "name": "unknown-prefix",
+          "request": [
+            "get_org_by_url_prefix",
+            "no-org"
+          ]
+        },
+        {
+          "name": "invalid-org",
+          "request": [
+            "get_org_by_id",
+            -1
+          ]
+        },
+        {
+          "name": "null-prefix",
+          "request": [
+            "get_org_by_url_prefix",
+            null
+          ]
+        },
+        {
+          "name": "shared-owner-in-two-organizations",
+          "request": [
+            "get_orgs_by_user",
+            "owner@example.test"
+          ]
+        },
+        {
+          "name": "case-sensitive-org-members",
+          "request": [
+            "get_orgs_by_user",
+            "OWNER@EXAMPLE.TEST"
+          ]
+        },
+        {
+          "name": "org-members-first",
+          "request": [
+            "get_org_emailusers",
+            "example-north",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "org-members-second",
+          "request": [
+            "get_org_emailusers",
+            "example-north",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "org-members-all",
+          "request": [
+            "get_org_emailusers",
+            "example-north",
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "org-members-missing",
+          "request": [
+            "get_org_emailusers",
+            "unknown-org",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "null-prefix-for-members",
+          "request": [
+            "get_org_emailusers",
+            null,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "create-org",
+          "request": [
+            "create_org",
+            "Example East",
+            "example-east",
+            "guest@example.test"
+          ],
+          "inspect": {
+            "new_org": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, org_name, url_prefix, creator FROM Organization WHERE org_id = 3"
+            },
+            "creator": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser WHERE org_id = 3 ORDER BY email"
+            }
+          }
+        },
+        {
+          "name": "duplicate-prefix",
+          "request": [
+            "create_org",
+            "Duplicate",
+            "example-east",
+            "guest@example.test"
+          ],
+          "inspect": {
+            "new_org": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, org_name, url_prefix, creator FROM Organization WHERE org_id = 3"
+            },
+            "creator": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser WHERE org_id = 3 ORDER BY email"
+            }
+          }
+        },
+        {
+          "name": "missing-creator",
+          "request": [
+            "create_org",
+            "No creator",
+            "none",
+            null
+          ]
+        },
+        {
+          "name": "auto-creator-staff",
+          "request": [
+            "is_org_staff",
+            3,
+            "guest@example.test"
+          ]
+        },
+        {
+          "name": "lookup-new-org",
+          "request": [
+            "get_org_by_url_prefix",
+            "example-east"
+          ],
+          "microsecond_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "rename-new-org",
+          "request": [
+            "set_org_name",
+            3,
+            "East renamed"
+          ]
+        },
+        {
+          "name": "renamed-org-by-id",
+          "request": [
+            "get_org_by_id",
+            3
+          ],
+          "microsecond_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "add-shared-member-to-east",
+          "request": [
+            "add_org_user",
+            3,
+            "reader@example.test",
+            0
+          ]
+        },
+        {
+          "name": "duplicate-member",
+          "request": [
+            "add_org_user",
+            3,
+            "reader@example.test",
+            1
+          ]
+        },
+        {
+          "name": "member-in-north",
+          "request": [
+            "org_user_exists",
+            1,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "member-in-east",
+          "request": [
+            "org_user_exists",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "member-not-in-south",
+          "request": [
+            "org_user_exists",
+            2,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "unrelated-staff-missing",
+          "request": [
+            "is_org_staff",
+            2,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "set-staff-east",
+          "request": [
+            "set_org_staff",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "verify-east-staff",
+          "request": [
+            "is_org_staff",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "north-staff-unchanged",
+          "request": [
+            "is_org_staff",
+            1,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "unset-staff-east",
+          "request": [
+            "unset_org_staff",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "verify-east-no-staff",
+          "request": [
+            "is_org_staff",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "remove-east-member",
+          "request": [
+            "remove_org_user",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "remove-east-member-retry",
+          "request": [
+            "remove_org_user",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "east-member-removed",
+          "request": [
+            "org_user_exists",
+            3,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "north-member-retained",
+          "request": [
+            "org_user_exists",
+            1,
+            "reader@example.test"
+          ]
+        },
+        {
+          "name": "add-membership-for-no-local-account",
+          "request": [
+            "add_org_user",
+            2,
+            "directory-user@example.test",
+            0
+          ]
+        },
+        {
+          "name": "local-account-filtered-after-page",
+          "request": [
+            "get_org_emailusers",
+            "example-south",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "next-local-account-page",
+          "request": [
+            "get_org_emailusers",
+            "example-south",
+            1,
+            1
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "created-org-persisted",
+          "request": [
+            "get_org_by_id",
+            3
+          ],
+          "microsecond_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "remaining-member-role",
+          "request": [
+            "is_org_staff",
+            1,
+            "reader@example.test"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-sees-created-org",
+          "request": [
+            "get_org_by_url_prefix",
+            "example-east"
+          ],
+          "microsecond_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "c-sees-member-removal",
+          "request": [
+            "org_user_exists",
+            3,
+            "reader@example.test"
+          ]
+        }
+      ]
+    },
+    "organization-group-links": {
+      "snapshot": "permissions",
+      "management": true,
+      "steps": [
+        {
+          "name": "unlinked-group-test",
+          "request": [
+            "is_org_group",
+            2
+          ]
+        },
+        {
+          "name": "unlinked-group-owner",
+          "request": [
+            "get_org_id_by_group",
+            2
+          ]
+        },
+        {
+          "name": "link-existing-group",
+          "request": [
+            "add_org_group",
+            1,
+            2
+          ]
+        },
+        {
+          "name": "duplicate-group-link",
+          "request": [
+            "add_org_group",
+            1,
+            2
+          ]
+        },
+        {
+          "name": "group-is-linked",
+          "request": [
+            "is_org_group",
+            2
+          ]
+        },
+        {
+          "name": "organization-by-group",
+          "request": [
+            "get_org_id_by_group",
+            2
+          ]
+        },
+        {
+          "name": "create-org-group",
+          "request": [
+            "create_org_group",
+            1,
+            "North hierarchy",
+            "owner@example.test",
+            -1
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          }
+        },
+        {
+          "name": "create-org-child-group",
+          "request": [
+            "create_org_group",
+            1,
+            "North child",
+            "owner@example.test",
+            4
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          }
+        },
+        {
+          "name": "org-group-page",
+          "request": [
+            "get_org_groups",
+            1,
+            1,
+            1
+          ],
+          "microsecond_fields": [
+            "timestamp"
+          ],
+          "go_expected": {
+            "raw": {
+              "ret": [
+                {
+                  "id": 4,
+                  "group-name": "North hierarchy",
+                  "creator-name": "owner@example.test",
+                  "parent-group-id": -1,
+                  "timestamp": "<unix-microseconds>",
+                  "source": "DB"
+                }
+              ]
+            },
+            "python": {
+              "ret": [
+                {
+                  "id": 4,
+                  "group_name": "North hierarchy",
+                  "creator_name": "owner@example.test",
+                  "parent_group_id": -1,
+                  "timestamp": "<unix-microseconds>",
+                  "source": "DB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "org-top-groups",
+          "request": [
+            "get_org_top_groups",
+            1
+          ],
+          "microsecond_fields": [
+            "timestamp"
+          ],
+          "go_expected": {
+            "raw": {
+              "ret": [
+                {
+                  "id": 4,
+                  "group-name": "North hierarchy",
+                  "creator-name": "owner@example.test",
+                  "parent-group-id": -1,
+                  "timestamp": "<unix-microseconds>",
+                  "source": "DB"
+                }
+              ]
+            },
+            "python": {
+              "ret": [
+                {
+                  "id": 4,
+                  "group_name": "North hierarchy",
+                  "creator_name": "owner@example.test",
+                  "parent_group_id": -1,
+                  "timestamp": "<unix-microseconds>",
+                  "source": "DB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "org-groups-by-user",
+          "request": [
+            "get_org_groups_by_user",
+            "member@example.test",
+            1
+          ],
+          "go_expected": {
+            "raw": {
+              "ret": [
+                {
+                  "id": 2,
+                  "group-name": "Team",
+                  "creator-name": "owner@example.test",
+                  "parent-group-id": 1,
+                  "timestamp": 1795611398371628,
+                  "source": "DB"
+                }
+              ]
+            },
+            "python": {
+              "ret": [
+                {
+                  "id": 2,
+                  "group_name": "Team",
+                  "creator_name": "owner@example.test",
+                  "parent_group_id": 1,
+                  "timestamp": 1795611398371628,
+                  "source": "DB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "another-org-has-no-groups",
+          "request": [
+            "get_org_groups",
+            2,
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "second-org-by-user-has-no-groups",
+          "request": [
+            "get_org_groups_by_user",
+            "owner@example.test",
+            2
+          ]
+        },
+        {
+          "name": "bad-org-group-id",
+          "request": [
+            "get_org_groups",
+            -1,
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "null-group-user",
+          "request": [
+            "get_org_groups_by_user",
+            null,
+            1
+          ]
+        },
+        {
+          "name": "invalid-group-create",
+          "request": [
+            "create_org_group",
+            -1,
+            "Invalid",
+            "owner@example.test",
+            -1
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "created-org-group-link-persisted",
+          "request": [
+            "get_org_id_by_group",
+            5
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-sees-group-link",
+          "request": [
+            "is_org_group",
+            4
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          }
+        }
+      ]
+    },
+    "shared-organization-members-and-groups": {
+      "snapshot": "permissions",
+      "management": true,
+      "steps": [
+        {
+          "name": "remove-an-organization-with-shared-members",
+          "request": [
+            "remove_org",
+            1
+          ],
+          "inspect": {
+            "organizations": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id FROM Organization ORDER BY org_id"
+            },
+            "members": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser ORDER BY org_id, email"
+            },
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "accounts": {
+              "database": "usermgr.db",
+              "sql": "SELECT email FROM EmailUser WHERE email IN ('owner@example.test', 'reader@example.test') ORDER BY email"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id FROM \"Group\" WHERE group_id IN (2, 3) ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "organizations": [
+                [
+                  2
+                ]
+              ],
+              "members": [
+                [
+                  2,
+                  "owner@example.test",
+                  1
+                ]
+              ],
+              "links": [
+                [
+                  2,
+                  3
+                ]
+              ],
+              "accounts": [
+                [
+                  "owner@example.test"
+                ]
+              ],
+              "groups": [
+                [
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "remove-again",
+          "request": [
+            "remove_org",
+            1
+          ],
+          "inspect": {
+            "organizations": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id FROM Organization ORDER BY org_id"
+            },
+            "members": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser ORDER BY org_id, email"
+            },
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "accounts": {
+              "database": "usermgr.db",
+              "sql": "SELECT email FROM EmailUser WHERE email IN ('owner@example.test', 'reader@example.test') ORDER BY email"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id FROM \"Group\" WHERE group_id IN (2, 3) ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "organizations": [
+                [
+                  2
+                ]
+              ],
+              "members": [
+                [
+                  2,
+                  "owner@example.test",
+                  1
+                ]
+              ],
+              "links": [
+                [
+                  2,
+                  3
+                ]
+              ],
+              "accounts": [
+                [
+                  "owner@example.test"
+                ]
+              ],
+              "groups": [
+                [
+                  3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "name": "remaining-org-member",
+          "request": [
+            "org_user_exists",
+            2,
+            "owner@example.test"
+          ]
+        },
+        {
+          "name": "remaining-org-group-link",
+          "request": [
+            "get_org_id_by_group",
+            3
+          ]
+        }
+      ],
+      "seed": [
+        {
+          "database": "orgmgr.db",
+          "sql": "INSERT INTO OrgGroup (org_id, group_id) VALUES (1, 2), (1, 3), (2, 3)"
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restarted-organization-count",
+          "request": [
+            "count_orgs"
+          ],
+          "inspect": {
+            "organizations": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id FROM Organization ORDER BY org_id"
+            },
+            "members": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser ORDER BY org_id, email"
+            },
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "accounts": {
+              "database": "usermgr.db",
+              "sql": "SELECT email FROM EmailUser WHERE email IN ('owner@example.test', 'reader@example.test') ORDER BY email"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id FROM \"Group\" WHERE group_id IN (2, 3) ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "organizations": [
+                [
+                  2
+                ]
+              ],
+              "members": [
+                [
+                  2,
+                  "owner@example.test",
+                  1
+                ]
+              ],
+              "links": [
+                [
+                  2,
+                  3
+                ]
+              ],
+              "accounts": [
+                [
+                  "owner@example.test"
+                ]
+              ],
+              "groups": [
+                [
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "c-reads-retained-shared-membership",
+          "request": [
+            "org_user_exists",
+            2,
+            "owner@example.test"
+          ]
+        }
+      ]
+    },
+    "organization-group-link-failure": {
+      "snapshot": "permissions",
+      "management": true,
+      "steps": [
+        {
+          "name": "fail-to-link-created-group",
+          "request": [
+            "create_org_group",
+            1,
+            "Link fails",
+            "owner@example.test",
+            -1
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "links": [],
+              "groups": [],
+              "paths": []
+            }
+          }
+        }
+      ],
+      "seed": [
+        {
+          "database": "orgmgr.db",
+          "sql": "CREATE TRIGGER fail_org_group BEFORE INSERT ON OrgGroup BEGIN SELECT RAISE(ABORT, 'fixture'); END"
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "failed-create-has-no-org-link",
+          "request": [
+            "is_org_group",
+            4
+          ],
+          "inspect": {
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"
+            },
+            "paths": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "links": [],
+              "groups": [],
+              "paths": []
+            }
+          }
+        }
+      ]
+    },
+    "organization-removal-failure": {
+      "snapshot": "permissions",
+      "management": true,
+      "steps": [
+        {
+          "name": "fail-final-organization-delete",
+          "request": [
+            "remove_org",
+            1
+          ],
+          "inspect": {
+            "organizations": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id FROM Organization ORDER BY org_id"
+            },
+            "members": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser ORDER BY org_id, email"
+            },
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "accounts": {
+              "database": "usermgr.db",
+              "sql": "SELECT email FROM EmailUser WHERE email IN ('owner@example.test', 'reader@example.test') ORDER BY email"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id FROM \"Group\" WHERE group_id IN (2, 3) ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "raw": {
+              "ret": -1,
+              "err_code": 0,
+              "err_msg": "Failed to remove organization"
+            },
+            "python": {
+              "error": "Failed to remove organization"
+            },
+            "sqlite": {
+              "organizations": [
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "members": [
+                [
+                  1,
+                  "owner@example.test",
+                  1
+                ],
+                [
+                  1,
+                  "reader@example.test",
+                  0
+                ],
+                [
+                  2,
+                  "owner@example.test",
+                  1
+                ]
+              ],
+              "links": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "accounts": [
+                [
+                  "owner@example.test"
+                ],
+                [
+                  "reader@example.test"
+                ]
+              ],
+              "groups": [
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "seed": [
+        {
+          "database": "orgmgr.db",
+          "sql": "INSERT INTO OrgGroup (org_id, group_id) VALUES (1, 2), (1, 3), (2, 3)"
+        },
+        {
+          "database": "orgmgr.db",
+          "sql": "CREATE TRIGGER fail_org_delete BEFORE DELETE ON Organization WHEN OLD.org_id = 1 BEGIN SELECT RAISE(ABORT, 'fixture'); END"
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "failed-delete-keeps-org",
+          "request": [
+            "count_orgs"
+          ],
+          "inspect": {
+            "organizations": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id FROM Organization ORDER BY org_id"
+            },
+            "members": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, email, is_staff FROM OrgUser ORDER BY org_id, email"
+            },
+            "links": {
+              "database": "orgmgr.db",
+              "sql": "SELECT org_id, group_id FROM OrgGroup ORDER BY org_id, group_id"
+            },
+            "accounts": {
+              "database": "usermgr.db",
+              "sql": "SELECT email FROM EmailUser WHERE email IN ('owner@example.test', 'reader@example.test') ORDER BY email"
+            },
+            "groups": {
+              "database": "groupmgr.db",
+              "sql": "SELECT group_id FROM \"Group\" WHERE group_id IN (2, 3) ORDER BY group_id"
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "organizations": [
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "members": [
+                [
+                  1,
+                  "owner@example.test",
+                  1
+                ],
+                [
+                  1,
+                  "reader@example.test",
+                  0
+                ],
+                [
+                  2,
+                  "owner@example.test",
+                  1
+                ]
+              ],
+              "links": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "accounts": [
+                [
+                  "owner@example.test"
+                ],
+                [
+                  "reader@example.test"
+                ]
+              ],
+              "groups": [
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
