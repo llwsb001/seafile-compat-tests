@@ -3,7 +3,7 @@
     "directory-and-nested-virtual": {
       "snapshot": "permissions",
       "management": true,
-      "symbols": {"owner": "owner@example.test"},
+      "symbols": {"owner": "owner@example.test", "other_owner": "other@example.test"},
       "c_setup": [
         {
           "name": "C-creates-source",
@@ -21,8 +21,8 @@
       ],
       "steps": [
         {
-          "name": "create-virtual-library",
-          "request": ["create_virtual_repo", "$origin", "team/", "v6 team", "compatibility fixture", "$owner", ""],
+          "name": "virtual-inherits-owner-from-origin",
+          "request": ["create_virtual_repo", "$origin", "team/", "v6 team", "compatibility fixture", "$other_owner", ""],
           "capture": "virtual",
           "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
         },
@@ -52,6 +52,23 @@
           },
           "commits": {"nested": {"repo": "$nested", "store": "$origin", "oid": "$nested_head", "source_oid": "$origin_head", "source_path": "/team/nested"}},
           "time_fields": ["ctime"]
+        },
+        {
+          "name": "absolute-origin-path-reuses-nested-virtual",
+          "request": ["create_virtual_repo", "$origin", "/team/nested///", "ignored", "ignored", "$other_owner", ""]
+        },
+        {
+          "name": "root-path-is-invalid",
+          "request": ["create_virtual_repo", "$origin", "///", "ignored", "ignored", "$owner", ""]
+        },
+        {
+          "name": "missing-directory-is-invalid",
+          "request": ["create_virtual_repo", "$virtual", "missing", "ignored", "ignored", "$owner", ""],
+          "inspect": {
+            "published": {
+              "sql": "SELECT path FROM VirtualRepo WHERE origin_repo = ? ORDER BY path", "params": ["$origin"]
+            }
+          }
         }
       ],
       "after_restart": [
