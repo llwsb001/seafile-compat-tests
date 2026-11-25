@@ -213,6 +213,24 @@ def observe(binary, c_binary, root, profile, *, go):
     return output
 
 
+def expected_for_go(baseline, profile):
+    expected = {}
+    differences = 0
+    symbols = profile.get("symbols", {})
+    for phase, responses in baseline.items():
+        expected[phase] = []
+        for step, response in zip(profile[phase], responses, strict=True):
+            if "go_expected" not in step:
+                expected[phase].append(response)
+                continue
+            override = substitute(step["go_expected"], symbols)
+            if phase in ("c_setup", "after_c_handoff") or not override or override.keys() - {"raw", "python", "sqlite"}:
+                raise ValueError(f"{step['name']} 的 go_expected 字段无效")
+            expected[phase].append(response | override)
+            differences += 1
+    return expected, differences
+
+
 def main(version="v5", description=__doc__):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("fixtures", type=Path)
@@ -267,10 +285,12 @@ def main(version="v5", description=__doc__):
                     new = observe(target if compare_go else baseline, baseline, root / "target", profile, go=compare_go)
                     if not args.record:
                         check(f"{name} 冻结响应与 C", expected[name], old)
-                    check(f"{name} C 与待测实例", old, new)
+                    expected_target, differences = expected_for_go(old, profile) if compare_go else (old, 0)
+                    check(f"{name} 待测实例与预期", expected_target, new)
                     count = sum(map(len, new.values()))
                     implementation = "C/Go" if compare_go else "C/C"
-                    print(f"{path.stem}/{name}：{implementation} {count} 个步骤零差异")
+                    result = f"通过，其中 {differences} 个步骤按 Go 单独校验" if differences else "零差异"
+                    print(f"{path.stem}/{name}：{implementation} {count} 个步骤{result}")
                     recorded[name] = old
             if args.record:
                 with args.record.open("x", encoding="utf-8") as output:
