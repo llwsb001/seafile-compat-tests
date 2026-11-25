@@ -1,0 +1,53 @@
+{
+  "read-snapshot": {
+    "steps": [
+      {
+        "name": "source-snapshot-owner",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "owner": [
+            [
+              "owner@example.test"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "source-snapshot-permission",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "permission-after-restart",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-same-owner",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        }
+      }
+    ]
+  }
+}

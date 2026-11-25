@@ -63,3 +63,8 @@ test-share-writes:
 
 test-web-tokens:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_web_tokens.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")
+
+.PHONY: test-stage4
+
+test-stage4:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_stage4.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_BIN),"$(SEAFILE_TARGET_BIN)")
