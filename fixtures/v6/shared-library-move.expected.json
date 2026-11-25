@@ -1,0 +1,132 @@
+{
+  "collaborator-moves-into-another-owners-library": {
+    "c_setup": [
+      {
+        "name": "set-target-owner",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "share-target-for-editing",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "capture-source-oid",
+        "raw": {
+          "ret": "$file"
+        },
+        "python": {
+          "ret": "$file"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "verify-distinct-owner",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        }
+      },
+      {
+        "name": "verify-collaborator-can-write",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "move-into-shared-target",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "target": [
+            [
+              "$target_head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "source-file-is-removed",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "destination-reads-the-same-object",
+        "raw": {
+          "ret": "$file"
+        },
+        "python": {
+          "ret": "$file"
+        },
+        "files": {
+          "moved": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-reads-the-same-object",
+        "raw": {
+          "ret": "$file"
+        },
+        "python": {
+          "ret": "$file"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-the-same-object",
+        "raw": {
+          "ret": "$file"
+        },
+        "python": {
+          "ret": "$file"
+        }
+      }
+    ]
+  }
+}
