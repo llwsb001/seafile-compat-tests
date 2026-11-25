@@ -1,0 +1,231 @@
+{
+  "directory-and-nested-virtual": {
+    "c_setup": [
+      {
+        "name": "C-creates-source",
+        "raw": {
+          "ret": "$origin"
+        },
+        "python": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "C-writes-nested-directories",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$origin_head"
+            ]
+          ]
+        },
+        "commits": {
+          "origin": {
+            "root_entries": [
+              "team"
+            ],
+            "description": "Added directory \"team/nested\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "virtual-inherits-owner-from-origin",
+        "raw": {
+          "ret": "$virtual"
+        },
+        "python": {
+          "ret": "$virtual"
+        }
+      },
+      {
+        "name": "normalized-path-reuses-library",
+        "raw": {
+          "ret": "$virtual"
+        },
+        "python": {
+          "ret": "$virtual"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "$virtual",
+              "$origin",
+              "/team",
+              "$origin_head"
+            ]
+          ],
+          "head": [
+            [
+              "$virtual_head"
+            ]
+          ],
+          "info": [
+            [
+              "v6 team",
+              1,
+              0,
+              "owner@example.test",
+              0,
+              null
+            ]
+          ],
+          "owner": [
+            [
+              "owner@example.test"
+            ]
+          ]
+        },
+        "commits": {
+          "virtual": {
+            "root_entries": [
+              "nested"
+            ],
+            "description": "compatibility fixture",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "create-virtual-from-virtual",
+        "raw": {
+          "ret": "$nested"
+        },
+        "python": {
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "nested-source-mapping",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "mapping": [
+            [
+              "$origin",
+              "/team/nested",
+              "$origin_head"
+            ]
+          ],
+          "head": [
+            [
+              "$nested_head"
+            ]
+          ]
+        },
+        "commits": {
+          "nested": {
+            "root_entries": [],
+            "description": "compatibility fixture",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "absolute-origin-path-reuses-nested-virtual",
+        "raw": {
+          "ret": "$nested"
+        },
+        "python": {
+          "ret": "$nested"
+        }
+      },
+      {
+        "name": "root-path-is-invalid",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Invalid path"
+        },
+        "python": {
+          "error": "Invalid path"
+        }
+      },
+      {
+        "name": "missing-directory-is-invalid",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Bad path"
+        },
+        "python": {
+          "error": "Bad path"
+        },
+        "sqlite": {
+          "published": [
+            [
+              "/team"
+            ],
+            [
+              "/team/nested"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "virtual-root-after-restart",
+        "raw": {
+          "ret": [
+            {
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "nested",
+              "mode": 16384,
+              "version": 1,
+              "mtime": "<unix-seconds>",
+              "size": 0,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 16384,
+              "modifier": null,
+              "mtime": "<unix-seconds>",
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "nested",
+              "permission": null,
+              "size": 0,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-opens-nested-library",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ]
+  }
+}

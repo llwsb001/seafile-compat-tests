@@ -1,0 +1,630 @@
+{
+  "local-account-lifecycle": {
+    "steps": [
+      {
+        "name": "wrong-password-does-not-upgrade",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "hash": [
+            [
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "name": "upgrade-unsalted-sha1",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "hash": [
+            [
+              "PBKDF2SHA256$10000$",
+              148
+            ]
+          ]
+        }
+      },
+      {
+        "name": "upgrade-salted-sha256",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "hash": [
+            [
+              "PBKDF2SHA256$10000$",
+              148
+            ]
+          ]
+        }
+      },
+      {
+        "name": "upgraded-password-works",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "add-case-insensitive-local-user",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "reject-duplicate-user",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "get-by-generated-numeric-id",
+        "raw": {
+          "ret": {
+            "id": 103,
+            "email": "added@example.test",
+            "is-staff": false,
+            "is-active": true,
+            "ctime": "<unix-microseconds>",
+            "source": "DB",
+            "role": "",
+            "password": {
+              "length": 148
+            },
+            "reference-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "ctime": "<unix-microseconds>",
+            "email": "added@example.test",
+            "id": 103,
+            "is_active": true,
+            "is_staff": false,
+            "password": {
+              "length": 148
+            },
+            "reference_id": null,
+            "role": "",
+            "source": "DB"
+          }
+        }
+      },
+      {
+        "name": "non-login-bookkeeping-account",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "bookkeeping-password-rejected",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "set-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "replace-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "disable-without-password-change",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "disabled-user-remains-in-database",
+        "raw": {
+          "ret": {
+            "id": 103,
+            "email": "added@example.test",
+            "is-staff": true,
+            "is-active": false,
+            "ctime": "<unix-microseconds>",
+            "source": "DB",
+            "role": "librarian",
+            "password": {
+              "length": 148
+            },
+            "reference-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "ctime": "<unix-microseconds>",
+            "email": "added@example.test",
+            "id": 103,
+            "is_active": false,
+            "is_staff": true,
+            "password": {
+              "length": 148
+            },
+            "reference_id": null,
+            "role": "librarian",
+            "source": "DB"
+          }
+        }
+      },
+      {
+        "name": "password-rpc-only-checks-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "reenable-and-change-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "old-password-rejected",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "list-page-with-seed-users",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "email": "reader@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398353895,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            },
+            {
+              "id": 3,
+              "email": "member@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398357185,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398353895,
+              "email": "reader@example.test",
+              "id": 2,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            },
+            {
+              "ctime": 1795611398357185,
+              "email": "member@example.test",
+              "id": 3,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "list-by-addresses-keeps-C-order",
+        "raw": {
+          "ret": [
+            {
+              "id": 2,
+              "email": "reader@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398353895,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            },
+            {
+              "id": 1,
+              "email": "owner@example.test",
+              "is-staff": true,
+              "is-active": true,
+              "ctime": 1795611398349343,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            },
+            {
+              "id": 3,
+              "email": "member@example.test",
+              "is-staff": false,
+              "is-active": true,
+              "ctime": 1795611398357185,
+              "source": "DB",
+              "role": "",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": 1795611398353895,
+              "email": "reader@example.test",
+              "id": 2,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            },
+            {
+              "ctime": 1795611398349343,
+              "email": "owner@example.test",
+              "id": 1,
+              "is_active": true,
+              "is_staff": true,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            },
+            {
+              "ctime": 1795611398357185,
+              "email": "member@example.test",
+              "id": 3,
+              "is_active": true,
+              "is_staff": false,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "search-specific-account",
+        "raw": {
+          "ret": [
+            {
+              "id": 103,
+              "email": "added@example.test",
+              "is-staff": true,
+              "is-active": true,
+              "ctime": "<unix-microseconds>",
+              "source": "DB",
+              "role": "librarian",
+              "password": {
+                "length": 148
+              },
+              "reference-id": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "ctime": "<unix-microseconds>",
+              "email": "added@example.test",
+              "id": 103,
+              "is_active": true,
+              "is_staff": true,
+              "password": {
+                "length": 148
+              },
+              "reference_id": null,
+              "role": "librarian",
+              "source": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "name": "existing-active-filter-result",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "existing-inactive-filter-result",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "count-active-accounts",
+        "raw": {
+          "ret": 8
+        },
+        "python": {
+          "ret": 8
+        }
+      },
+      {
+        "name": "count-inactive-accounts",
+        "raw": {
+          "ret": 2
+        },
+        "python": {
+          "ret": 2
+        }
+      },
+      {
+        "name": "rename-updates-references",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "owner": [
+            [
+              "renamed@example.test"
+            ]
+          ],
+          "shares": [
+            [
+              "other@example.test",
+              "renamed@example.test",
+              "rw"
+            ],
+            [
+              "renamed@example.test",
+              "other@example.test",
+              "r"
+            ]
+          ],
+          "token": [
+            [
+              "renamed@example.test"
+            ]
+          ],
+          "peer": [
+            [
+              1
+            ]
+          ],
+          "folder": [
+            [
+              "renamed@example.test"
+            ]
+          ],
+          "quota": [
+            [
+              12345
+            ]
+          ],
+          "group": [
+            [
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "name": "old-login-rejected",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "renamed-account-keeps-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "new-password-persists",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "token-listed-under-new-account",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "repo-owner": "renamed@example.test",
+              "email": "renamed@example.test",
+              "token": {
+                "length": 40
+              },
+              "peer-id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer-ip": null,
+              "peer-name": null,
+              "sync-time": 0,
+              "client-ver": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_ver": null,
+              "email": "renamed@example.test",
+              "peer_id": "abcdefghijklmnopqrstuvwxyz0123456789abcd",
+              "peer_ip": null,
+              "peer_name": null,
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "repo_owner": "renamed@example.test",
+              "sync_time": 0,
+              "token": {
+                "length": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "remove-user-and-role",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "role": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "removed-login-rejected",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-upgraded-renamed-account",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-writes-new-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-validates-new-password",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-reads-removed-account",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ]
+  }
+}

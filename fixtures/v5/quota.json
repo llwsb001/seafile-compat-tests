@@ -1,0 +1,125 @@
+{
+  "profiles": {
+    "quota-with-shares": {
+      "snapshot": "permissions",
+      "management": true,
+      "config_append": "[fileserver]\nuse_go_fileserver = false\n\n[quota]\ndefault = 2Kb\n",
+      "symbols": {
+        "owner": "owner@example.test",
+        "virtualOwner": "virtual-owner@example.test",
+        "empty": "empty@example.test",
+        "origin": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "shared": "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+        "ownerVirtual": "daa1e795-8e28-439a-956c-ee6eb953ae57",
+        "otherVirtual": "39462fe9-d263-4ed6-bf0d-99246e786d4d",
+        "missing": "00000000-0000-0000-0000-000000000000"
+      },
+      "seed": [
+        {"sql": "INSERT OR IGNORE INTO RepoSize (repo_id, size, head_id) SELECT repo_id, 0, '' FROM Repo"},
+        {"sql": "UPDATE RepoSize SET size = ? WHERE repo_id = ?", "params": [120, "$origin"]},
+        {"sql": "UPDATE RepoSize SET size = ? WHERE repo_id = ?", "params": [30, "$shared"]},
+        {"sql": "UPDATE RepoSize SET size = ? WHERE repo_id = ?", "params": [400, "$ownerVirtual"]},
+        {"sql": "UPDATE RepoSize SET size = ? WHERE repo_id = ?", "params": [700, "$otherVirtual"]},
+        {"sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?", "params": ["$virtualOwner", "$otherVirtual"]},
+        {
+          "sql": "INSERT INTO SharedRepo (repo_id,from_email,to_email,permission) VALUES (?, ?, ?, 'r'), (?, ?, ?, 'r')",
+          "params": ["$origin", "$owner", "$owner", "$origin", "$owner", "READER@example.test"]
+        },
+        {
+          "sql": "INSERT INTO RepoGroup (repo_id,group_id,user_name,permission) VALUES (?,2,?,'r'), (?,3,?,'r')",
+          "params": ["$origin", "$owner", "$origin", "$owner"]
+        },
+        {
+          "database": "groupmgr.db",
+          "sql": "INSERT INTO GroupUser (group_id,user_name,is_staff) VALUES (3,?,0)",
+          "params": ["reader@example.test"]
+        }
+      ],
+      "steps": [
+        {"name": "file-default-in-decimal-kb", "request": ["get_user_quota", "$owner"]},
+        {"name": "ordinary-repo-usage-excludes-virtual", "request": ["seafile_get_user_quota_usage", "$owner"]},
+        {"name": "different-virtual-owner-has-no-usage", "request": ["seafile_get_user_quota_usage", "$virtualOwner"]},
+        {"name": "empty-user-usage", "request": ["seafile_get_user_quota_usage", "$empty"]},
+        {"name": "owner-share-usage-deduplicates-users-in-each-repo", "request": ["seafile_get_user_share_usage", "$owner"]},
+        {"name": "shares-on-virtual-owner-are-counted", "request": ["seafile_get_user_share_usage", "$virtualOwner"]},
+        {"name": "empty-user-share-usage", "request": ["seafile_get_user_share_usage", "$empty"]},
+        {"name": "usage-list-excludes-virtual-only-owners", "request": ["list_user_quota_usage"]},
+        {"name": "file-default-allows-below-limit", "request": ["check_quota", "$origin", 1849]},
+        {"name": "file-default-rejects-exact-limit", "request": ["check_quota", "$origin", 1850]},
+        {"name": "missing-owner-check", "request": ["check_quota", "$missing", 0]},
+        {"name": "null-check-argument", "request": ["check_quota", null, 1], "raw_only": true},
+        {"name": "null-usage-argument", "request": ["seafile_get_user_quota_usage", null], "raw_only": true},
+        {"name": "null-share-argument", "request": ["seafile_get_user_share_usage", null], "raw_only": true},
+        {"name": "null-get-argument", "request": ["get_user_quota", null], "raw_only": true},
+        {"name": "null-set-argument", "request": ["set_user_quota", null, 1], "raw_only": true},
+        {
+          "name": "set-int64-explicit-quota",
+          "request": ["set_user_quota", "$owner", 9007199254740999],
+          "inspect": {"quota": {"sql": "SELECT quota FROM UserQuota WHERE user = ?", "params": ["$owner"]}}
+        },
+        {"name": "get-int64-explicit-quota", "request": ["get_user_quota", "$owner"]},
+        {"name": "replace-explicit-quota", "request": ["set_user_quota", "$owner", 500]},
+        {"name": "give-other-virtual-owner-a-different-quota", "request": ["set_user_quota", "$virtualOwner", 20000]},
+        {"name": "origin-test-below-explicit-limit", "request": ["check_quota", "$origin", 349]},
+        {"name": "origin-test-at-explicit-limit", "request": ["check_quota", "$origin", 350]},
+        {"name": "origin-test-after-explicit-limit", "request": ["check_quota", "$origin", 351]},
+        {"name": "virtual-owner-check-bills-origin-below-limit", "request": ["check_quota", "$otherVirtual", 349]},
+        {"name": "virtual-owner-check-bills-origin-at-limit", "request": ["check_quota", "$otherVirtual", 350]},
+        {"name": "database-configuration-exact-unit", "request": ["set_server_config_string", "quota", "default", "3m"]},
+        {"name": "database-default-is-decimal-mb", "request": ["get_user_quota", "$empty"]},
+        {"name": "default-is-ignored-when-explicit-quota-is-positive", "request": ["get_user_quota", "$owner"]},
+        {"name": "nonpositive-row-defers-to-default", "request": ["set_user_quota", "$empty", -2]},
+        {"name": "minus-two-row-falls-back-to-database-default", "request": ["get_user_quota", "$empty"]},
+        {"name": "set-bare-number-default", "request": ["set_server_config_string", "quota", "default", "4"]},
+        {"name": "bare-default-is-decimal-gb", "request": ["get_user_quota", "$empty"]},
+        {"name": "set-terabyte-default", "request": ["set_server_config_string", "quota", "default", "5TB"]},
+        {"name": "terabyte-default-is-decimal", "request": ["get_user_quota", "$empty"]},
+        {"name": "set-invalid-default", "request": ["set_server_config_string", "quota", "default", "1 GB"]},
+        {"name": "invalid-config-is-unlimited", "request": ["get_user_quota", "$empty"]}
+      ],
+      "after_restart": [
+        {"name": "quota-survives-restart", "request": ["get_user_quota", "$owner"]},
+        {"name": "virtual-owner-check-survives-restart", "request": ["check_quota", "$otherVirtual", 350]},
+        {"name": "share-count-survives-restart", "request": ["seafile_get_user_share_usage", "$owner"]}
+      ],
+      "after_c_handoff": [
+        {"name": "C-reads-explicit-quota", "request": ["get_user_quota", "$owner"]},
+        {"name": "C-checks-origin-quota-for-virtual-repo", "request": ["check_quota", "$otherVirtual", 350]},
+        {"name": "C-reads-unlimited-default", "request": ["get_user_quota", "$empty"]}
+      ]
+    },
+    "missing-default-and-share-size": {
+      "snapshot": "permissions",
+      "management": true,
+      "config_append": "[fileserver]\nuse_go_fileserver = false\n",
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9"
+      },
+      "steps": [
+        {"name": "missing-default-is-unlimited", "request": ["get_user_quota", "$owner"]},
+        {"name": "unlimited-quota-allows-large-upload", "request": ["check_quota", "$repo", 9223372036854775807]},
+        {"name": "shared-repo-without-size-counts-zero", "request": ["seafile_get_user_share_usage", "$owner"]}
+      ]
+    },
+    "missing-shared-group": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9"
+      },
+      "seed": [
+        {"sql": "DELETE FROM RepoSize"},
+        {
+          "sql": "INSERT INTO RepoGroup (repo_id, group_id, user_name, permission) VALUES (?, 1234567, ?, 'r')",
+          "params": ["$repo", "$owner"]
+        }
+      ],
+      "steps": [
+        {"name": "missing-group-members-returns-error", "request": ["seafile_get_user_share_usage", "$owner"]},
+        {"name": "empty-usage-list", "request": ["list_user_quota_usage"]}
+      ]
+    }
+  }
+}

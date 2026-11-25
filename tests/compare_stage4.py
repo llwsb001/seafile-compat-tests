@@ -2,17 +2,22 @@
 """Replay isolated SQLite stage-4 RPC cases on C and Go."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, ExitStack
+from hashlib import sha256 as digest
 import json
 from pathlib import Path
+import re
 import socket
 import sqlite3
+import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 import time
 
 from compare_permissions import DATABASES, call_raw, load_scenarios, prepare, read_json, sha256
 from compare_read_rpc import normalized_response, typed_response
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
+from verify_fixtures import commit_id, fs_id, object_path, read_object
 
 
 SENSITIVE_FIELDS = {"password", "passwd", "password-hash", "pwd-hash", "key", "iv", "token"}
@@ -23,9 +28,10 @@ def normalize(value, aliases, time_fields, earliest, latest):
         result = {}
         for key, item in value.items():
             if key in time_fields:
-                if type(item) is not int or not earliest <= item <= latest:
-                    raise ValueError(f"{key} 不是回放期间生成的 Unix 秒")
-                result[key] = "<unix-seconds>"
+                unit, marker = time_fields[key]
+                if type(item) is not int or not earliest <= item // unit <= latest:
+                    raise ValueError(f"{key} 不在回放时间范围内")
+                result[key] = marker
             elif key.replace("_", "-") in SENSITIVE_FIELDS and isinstance(item, str) and item not in aliases:
                 result[key] = {"length": len(item)}
             else:
@@ -48,11 +54,113 @@ def inspect_database(root, queries):
     return results
 
 
+def seed_databases(root, statements):
+    with ExitStack() as transactions:
+        connections = {}
+        for statement in statements:
+            database = root / DATABASES[statement.get("database", "seafile.db")]
+            if database not in connections:
+                connection = transactions.enter_context(closing(sqlite3.connect(database.as_uri() + "?mode=rw", uri=True)))
+                transactions.enter_context(connection)
+                connections[database] = connection
+            connections[database].execute(statement["sql"], statement.get("params", []))
+
+
+def verify_decryption(root, spec, response):
+    version = spec["version"]
+    key_info = response.get("ret")
+    key_length = 32 if version == 1 else 64
+    if not isinstance(key_info, dict):
+        raise ValueError("派生密钥响应缺失")
+    key, iv = key_info.get("key"), key_info.get("iv")
+    if not isinstance(key, str) or len(key) != key_length or not isinstance(iv, str) or len(iv) != 32:
+        raise ValueError("派生密钥或 IV 的长度不匹配")
+    cipher = {1: "aes-128-cbc", 2: "aes-256-cbc", 3: "aes-128-ecb", 4: "aes-256-cbc"}[version]
+    cipher_key = key[:32] if version == 3 else key
+    command = ["openssl", "enc", "-d", "-" + cipher, "-K", cipher_key]
+    if version != 3:
+        command.extend(("-iv", iv))
+    ciphertext = root / "data" / spec["block"]
+    try:
+        result = subprocess.run(command, input=ciphertext.read_bytes(), capture_output=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        raise ValueError("合成样本解密超时") from None
+    plaintext_sha256 = digest(result.stdout).hexdigest()
+    if result.returncode != 0 or plaintext_sha256 != spec["plaintext_sha256"]:
+        raise ValueError("合成样本的明文 SHA-256 不匹配")
+    return {
+        "key_sha256": digest(key.encode("ascii")).hexdigest(),
+        "iv_sha256": digest(iv.encode("ascii")).hexdigest(),
+        "plaintext_sha256": plaintext_sha256,
+    }
+
+
+def restore_archive(fixtures, root, spec):
+    archive = fixtures / spec["path"]
+    if sha256(archive) != spec["sha256"]:
+        raise ValueError(f"v5 归档 SHA-256 不匹配：{archive.name}")
+    with tarfile.open(archive, "r:gz") as bundle:
+        bundle.extractall(root, filter="data")
+
+
+def capture(value, alias, symbols, aliases, pattern=None):
+    if (not isinstance(value, str) or not value or alias in symbols or value in aliases
+            or (pattern and not re.fullmatch(pattern, value))):
+        raise ValueError(f"{alias} 无法作为唯一符号记录")
+    symbols[alias] = value
+    aliases[value] = "$" + alias
+
+
+def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None, parents=None):
+    storage = root / "data/storage"
+    for identifier in (repo, store):
+        if not re.fullmatch(r"[0-9a-f-]{36}", identifier):
+            raise ValueError("库 ID 格式错误")
+    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+        raise ValueError("提交 ID 格式错误")
+    def read_commit(owner, identifier):
+        data, _ = read_object(object_path(storage, "commits", owner, identifier), "commits")
+        obj = json.loads(data)
+        check("提交对象 ID", identifier, commit_id(data))
+        check("提交对象库 ID", owner, obj["repo_id"])
+        return obj
+
+    def read_directory(identifier):
+        if not re.fullmatch(r"[0-9a-f]{40}", identifier):
+            raise ValueError("目录 ID 格式错误")
+        if identifier == "0" * 40:
+            return []
+        data, _ = read_object(object_path(storage, "fs", store, identifier), "fs")
+        check("目录对象 ID", identifier, fs_id(data))
+        return json.loads(data)["dirents"]
+
+    commit = read_commit(repo, oid)
+    if parents is not None:
+        actual_parents = [commit[key] for key in ("parent_id", "second_parent_id")
+                          if commit.get(key) is not None]
+        check("提交的父提交", parents, actual_parents)
+    root_id = commit["root_id"]
+    if source_oid is not None:
+        current_id = read_commit(store, source_oid)["root_id"]
+        for name in source_path.strip("/").split("/"):
+            entries = [entry for entry in read_directory(current_id)
+                       if entry["name"] == name and entry["mode"] & 0o040000]
+            if len(entries) != 1:
+                raise ValueError(f"源库未找到唯一目录 {name}")
+            current_id = entries[0]["id"]
+        check("虚拟库与源库目录对象", current_id, root_id)
+    return {
+        "root_entries": [entry["name"] for entry in read_directory(root_id)],
+        "description": commit["description"],
+        "ctime": commit["ctime"],
+    }
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
     for item in steps:
-        step = substitute(item, symbols)
+        step = substitute({key: value for key, value in item.items() if key != "commits"}, symbols)
         method, *params = step["request"]
         typed = None
         if step.get("raw_only"):
@@ -65,15 +173,26 @@ def replay(client, root, steps, symbols, aliases, earliest):
                 raise ValueError(f"{step['name']} 没有原始响应")
             typed = json.loads(normalized_response(typed))
         if alias := step.get("capture"):
-            value = raw.get("ret")
-            if not isinstance(value, str) or not value or alias in symbols or value in aliases:
-                raise ValueError(f"{step['name']} 返回值无法作为唯一符号记录")
-            symbols[alias] = value
-            aliases[value] = "$" + alias
+            capture(raw.get("ret"), alias, symbols, aliases, step.get("capture_pattern"))
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
-            observed["sqlite"] = inspect_database(root, queries)
-        yield normalize(observed, aliases, step.get("time_fields", []), earliest, int(time.time()))
+            rows = inspect_database(root, queries)
+            for label, query in queries.items():
+                if alias := query.get("capture"):
+                    if len(rows[label]) != 1 or len(rows[label][0]) != 1:
+                        raise ValueError(f"{label} 必须返回一个单元格")
+                    capture(rows[label][0][0], alias, symbols, aliases, query.get("capture_pattern"))
+            observed["sqlite"] = rows
+        if commits := item.get("commits"):
+            observed["commits"] = {
+                label: inspect_commit(root, **substitute(spec, symbols)) for label, spec in commits.items()
+            }
+        if spec := step.get("decrypt"):
+            observed["decryption"] = verify_decryption(root, spec, raw)
+        time_fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
+        time_fields.update({name: (1_000_000, "<unix-microseconds>")
+                            for name in step.get("microsecond_fields", [])})
+        yield normalize(observed, aliases, time_fields, earliest, int(time.time()))
 
 
 def observe(binary, c_binary, root, profile, *, go):
@@ -81,14 +200,15 @@ def observe(binary, c_binary, root, profile, *, go):
         with (root / "seafile.conf").open("a", encoding="utf-8") as settings:
             settings.write("\n" + config + "\n")
     symbols = profile.get("symbols", {}).copy()
+    seed_databases(root, substitute(profile.get("seed", []), symbols))
     aliases = {}
     earliest = int(time.time())
     output = {}
-    for phase in ("steps", "after_restart", "after_c_handoff"):
+    for phase in ("c_setup", "steps", "after_restart", "after_c_handoff"):
         if phase not in profile:
             continue
-        use_go = go and phase != "after_c_handoff"
-        start = c_binary if phase == "after_c_handoff" else binary
+        use_go = go and phase in ("steps", "after_restart")
+        start = binary if use_go else c_binary
         management = use_go and profile.get("management", False)
         writes = use_go and profile.get("share_writes", False)
         extra_args = ("--enable-management-rpcs",) if management else ()
@@ -97,8 +217,26 @@ def observe(binary, c_binary, root, profile, *, go):
     return output
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def expected_for_go(baseline, profile):
+    expected = {}
+    differences = 0
+    symbols = profile.get("symbols", {})
+    for phase, responses in baseline.items():
+        expected[phase] = []
+        for step, response in zip(profile[phase], responses, strict=True):
+            if "go_expected" not in step:
+                expected[phase].append(response)
+                continue
+            override = substitute(step["go_expected"], symbols)
+            if phase in ("c_setup", "after_c_handoff") or not override or override.keys() - {"raw", "python", "sqlite"}:
+                raise ValueError(f"{step['name']} 的 go_expected 字段无效")
+            expected[phase].append(response | override)
+            differences += 1
+    return expected, differences
+
+
+def main(version="v5", description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("fixtures", type=Path)
     parser.add_argument("suite")
     parser.add_argument("baseline", type=Path)
@@ -118,8 +256,8 @@ def main():
         fixtures = args.fixtures.resolve()
         manifest = read_json(fixtures / "manifest.json")
         v2 = fixtures.parent / "v2"
-        if manifest["fixture"] != "v5" or manifest["c_commit"] != BASELINE_COMMIT:
-            raise ValueError("v5 基线版本不匹配")
+        if manifest["fixture"] != version or manifest["c_commit"] != BASELINE_COMMIT:
+            raise ValueError(f"{version} 基线版本不匹配")
         if sha256(v2 / "manifest.json") != manifest["v2_manifest_sha256"]:
             raise ValueError("v2 清单 SHA-256 不匹配")
         paths = [fixtures / f"{args.suite}.json"]
@@ -144,21 +282,27 @@ def main():
                     root = Path(directory)
                     for role in ("baseline", "target"):
                         prepare(v2, scenario, root / role)
+                        if archive := profile.get("archive"):
+                            restore_archive(fixtures, root / role, archive)
                     old = observe(baseline, baseline, root / "baseline", profile, go=False)
-                    new = observe(target, baseline, root / "target", profile, go=target_go)
+                    compare_go = target_go and not profile.get("c_only", False)
+                    new = observe(target if compare_go else baseline, baseline, root / "target", profile, go=compare_go)
                     if not args.record:
                         check(f"{name} 冻结响应与 C", expected[name], old)
-                    check(f"{name} C 与待测实例", old, new)
+                    expected_target, differences = expected_for_go(old, profile) if compare_go else (old, 0)
+                    check(f"{name} 待测实例与预期", expected_target, new)
                     count = sum(map(len, new.values()))
-                    print(f"{path.stem}/{name}：{count} 个步骤零差异")
+                    implementation = "C/Go" if compare_go else "C/C"
+                    result = f"通过，其中 {differences} 个步骤按 Go 单独校验" if differences else "零差异"
+                    print(f"{path.stem}/{name}：{implementation} {count} 个步骤{result}")
                     recorded[name] = old
             if args.record:
                 with args.record.open("x", encoding="utf-8") as output:
                     json.dump(recorded, output, ensure_ascii=False, indent=2)
                     output.write("\n")
         return 0
-    except (KeyError, OSError, ValueError, sqlite3.Error) as err:
-        parser.exit(1, f"v5 对拍失败：{err}\n")
+    except (KeyError, OSError, ValueError, sqlite3.Error, tarfile.TarError) as err:
+        parser.exit(1, f"{version} 对拍失败：{err}\n")
 
 
 if __name__ == "__main__":

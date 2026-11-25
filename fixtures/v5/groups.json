@@ -1,0 +1,131 @@
+{
+  "profiles": {
+    "read-only": {
+      "snapshot": "permissions",
+      "symbols": {
+        "parent": 1,
+        "child": 2,
+        "standalone": 3,
+        "reader": "reader@example.test",
+        "owner": "owner@example.test"
+      },
+      "steps": [
+        {"name": "all-groups-page", "request": ["get_all_groups", 1, 1, null]},
+        {"name": "all-groups-empty-page", "request": ["get_all_groups", 3, 1, null]},
+        {"name": "ancestor-of-child", "request": ["get_ancestor_groups", "$child"]},
+        {"name": "standalone-ancestor-is-self", "request": ["get_ancestor_groups", "$standalone"]},
+        {"name": "top-group", "request": ["get_top_groups", 1]},
+        {"name": "sqlite-top-group-without-org", "request": ["get_top_groups", 0]},
+        {"name": "child-of-parent", "request": ["get_child_groups", "$parent"]},
+        {"name": "descendants-include-parent", "request": ["get_descendants_groups", "$parent"]},
+        {"name": "standalone-descendants-empty", "request": ["get_descendants_groups", "$standalone"]},
+        {"name": "departments", "request": ["list_all_departments"]},
+        {"name": "groups-search-by-name", "request": ["search_groups", "TEAM", 0, 1]},
+        {"name": "missing-groups-search", "request": ["search_groups", "missing", -1, -1]},
+        {"name": "get-group-members-page", "request": ["get_group_members", "$child", 1, 2]},
+        {"name": "members-from-descendants", "request": ["get_members_with_prefix", "$parent", "r"]},
+        {"name": "all-members-from-descendants", "request": ["get_members_with_prefix", "$parent", null]},
+        {"name": "standalone-members-prefix", "request": ["get_members_with_prefix", "$standalone", "own"]},
+        {"name": "search-members", "request": ["search_group_members", "$child", "example.test"]},
+        {"name": "unique-members-across-groups", "request": ["get_groups_members", "[2, 1, 2]"]},
+        {"name": "empty-groups-list", "request": ["get_groups_members", "[]"]},
+        {"name": "invalid-group-ids", "request": ["get_groups_members", "[1, 0]"]},
+        {"name": "staff-present", "request": ["check_group_staff", "$parent", "$owner", 0]},
+        {"name": "member-is-not-staff", "request": ["check_group_staff", "$child", "$reader", 1]},
+        {"name": "invalid-staff-argument", "request": ["check_group_staff", 0, "$owner", 1]}
+      ]
+    },
+    "lifecycle": {
+      "snapshot": "permissions",
+      "management": true,
+      "share_writes": true,
+      "symbols": {
+        "parent": 4,
+        "child": 5,
+        "system_group": 6,
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "owner_upper": "OWNER@EXAMPLE.TEST",
+        "member": "member@example.test",
+        "reader": "reader@example.test",
+        "reader_upper": "READER@EXAMPLE.TEST"
+      },
+      "steps": [
+        {"name": "invalid-create-arguments", "request": ["create_group", null, "$owner", null, 0]},
+        {"name": "create-with-missing-parent-rolls-back", "request": ["create_group", "Failed", "$owner", null, 999],
+         "inspect": {
+           "groups": {"database": "groupmgr.db", "sql": "SELECT group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"},
+           "members": {"database": "groupmgr.db", "sql": "SELECT group_id FROM GroupUser WHERE group_id >= 4 ORDER BY group_id"},
+           "structure": {"database": "groupmgr.db", "sql": "SELECT group_id FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"}
+         }},
+        {"name": "create-root-reuses-next-id", "request": ["create_group", "Engineering", "$owner_upper", null, -1]},
+        {"name": "create-child", "request": ["create_group", "Migration", "$member", null, "$parent"],
+         "inspect": {
+           "groups": {"database": "groupmgr.db", "sql": "SELECT group_id, group_name, creator_name, parent_group_id FROM \"Group\" WHERE group_id >= 4 ORDER BY group_id"},
+           "members": {"database": "groupmgr.db", "sql": "SELECT group_id, user_name, is_staff FROM GroupUser WHERE group_id >= 4 ORDER BY group_id"},
+           "structure": {"database": "groupmgr.db", "sql": "SELECT group_id, path FROM GroupStructure WHERE group_id >= 4 ORDER BY group_id"}
+         }},
+        {"name": "create-system-group", "request": ["create_group", "Automation", "system admin", null, 0]},
+        {"name": "system-group-has-no-member", "request": ["get_group_members", "$system_group", -1, -1]},
+        {"name": "child-with-microsecond-timestamp", "request": ["get_group", "$child"], "microsecond_fields": ["timestamp"]},
+        {"name": "child-ancestor-lookup", "request": ["get_ancestor_groups", "$child"], "microsecond_fields": ["timestamp"]},
+        {"name": "cannot-remove-nonempty-parent", "request": ["remove_group", "$parent"]},
+        {"name": "add-uppercase-member", "request": ["group_add_member", "$child", "$owner", "$reader_upper"]},
+        {"name": "duplicate-member", "request": ["group_add_member", "$child", "$owner", "$reader"]},
+        {"name": "inherited-parent-admin", "request": ["check_group_staff", "$child", "$owner", 1]},
+        {"name": "direct-parent-admin-not-child-admin", "request": ["check_group_staff", "$child", "$owner", 0]},
+        {"name": "add-parent-share", "request": ["seafile_group_share_repo", "$repo", "$parent", "$owner", "r"]},
+        {"name": "child-member-inherits-share", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "add-child-share", "request": ["seafile_group_share_repo", "$repo", "$child", "$owner", "rw"]},
+        {"name": "direct-group-share-upgrades", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "effective-shares-use-group-names", "request": ["get_group_repos_by_user", "$reader"]},
+        {"name": "grant-admin", "request": ["group_set_admin", "$child", "$reader"]},
+        {"name": "admin-visible", "request": ["check_group_staff", "$child", "$reader", 0]},
+        {"name": "revoke-admin", "request": ["group_unset_admin", "$child", "$reader"]},
+        {"name": "revoke-admin-again", "request": ["group_unset_admin", "$child", "$reader"]},
+        {"name": "no-longer-admin", "request": ["check_group_staff", "$child", "$reader", 0]},
+        {"name": "cannot-remove-yourself-with-member-rpc", "request": ["group_remove_member", "$child", "$reader", "$reader"]},
+        {"name": "quit-group", "request": ["quit_group", "$child", "$reader"]},
+        {"name": "quit-revokes-share", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "rejoin-group", "request": ["group_add_member", "$child", "$owner", "$reader"]},
+        {"name": "remove-member", "request": ["group_remove_member", "$child", "$owner", "$reader"]},
+        {"name": "remove-member-again", "request": ["group_remove_member", "$child", "$owner", "$reader"]},
+        {"name": "add-before-group-removal", "request": ["group_add_member", "$child", "$owner", "$reader"]},
+        {"name": "rename-child", "request": ["set_group_name", "$child", "Release"]},
+        {"name": "set-child-creator", "request": ["set_group_creator", "$child", "$owner_upper"]},
+        {"name": "renamed-child", "request": ["get_group", "$child"], "microsecond_fields": ["timestamp"]},
+        {"name": "remove-child", "request": ["remove_group", "$child"],
+         "inspect": {
+           "group": {"database": "groupmgr.db", "sql": "SELECT group_id FROM \"Group\" WHERE group_id = ?", "params": ["$child"]},
+           "members": {"database": "groupmgr.db", "sql": "SELECT user_name FROM GroupUser WHERE group_id = ?", "params": ["$child"]},
+           "structure": {"database": "groupmgr.db", "sql": "SELECT path FROM GroupStructure WHERE group_id = ?", "params": ["$child"]},
+           "shares": {"sql": "SELECT group_id, permission FROM RepoGroup WHERE repo_id = ? ORDER BY group_id", "params": ["$repo"]}
+         }},
+        {"name": "remove-child-again", "request": ["remove_group", "$child"]},
+        {"name": "removed-child-no-longer-authorizes", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "removed-child-no-longer-member", "request": ["is_group_user", "$child", "$reader", 1]},
+        {"name": "share-records-await-explicit-cleanup", "request": ["seafile_get_shared_groups_by_repo", "$repo"]},
+        {"name": "cleanup-child-share", "request": ["seafile_remove_repo_group", "$child", null]},
+        {"name": "only-parent-share-remains", "request": ["seafile_get_shared_groups_by_repo", "$repo"]},
+        {"name": "add-member-globally-removable", "request": ["group_add_member", "$parent", "$owner", "$reader"]},
+        {"name": "parent-member-sees-share", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "remove-user-across-groups", "request": ["remove_group_user", "$reader"]},
+        {"name": "removed-user-loses-share", "request": ["check_permission", "$repo", "$reader"]},
+        {"name": "owner-keeps-group-membership", "request": ["get_group_members", "$parent", -1, -1]}
+      ],
+      "after_restart": [
+        {"name": "deleted-child-after-restart", "request": ["get_group", "$child"]},
+        {"name": "no-orphan-member-after-restart", "request": ["get_group_members", "$child", -1, -1]},
+        {"name": "parent-after-restart", "request": ["get_group", "$parent"], "microsecond_fields": ["timestamp"]},
+        {"name": "permission-still-revoked-after-restart", "request": ["check_permission", "$repo", "$reader"]}
+      ],
+      "after_c_handoff": [
+        {"name": "c-renames-go-created-parent", "request": ["set_group_name", "$parent", "New Department"]},
+        {"name": "c-reads-renamed-parent", "request": ["get_group", "$parent"], "microsecond_fields": ["timestamp"]},
+        {"name": "c-removes-parent", "request": ["remove_group", "$parent"]},
+        {"name": "c-cleans-go-created-share", "request": ["seafile_remove_repo_group", "$parent", "$owner"]},
+        {"name": "c-sees-no-remaining-group-shares", "request": ["seafile_get_shared_groups_by_repo", "$repo"]}
+      ]
+    }
+  }
+}

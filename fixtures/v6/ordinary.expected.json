@@ -1,0 +1,124 @@
+{
+  "empty-library": {
+    "steps": [
+      {
+        "name": "create-empty-library",
+        "raw": {
+          "ret": "$repo"
+        },
+        "python": {
+          "ret": "$repo"
+        }
+      },
+      {
+        "name": "inspect-initial-publication",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "repo": [
+            [
+              "$repo"
+            ]
+          ],
+          "owner": [
+            [
+              "owner@example.test"
+            ]
+          ],
+          "head": [
+            [
+              "$head"
+            ]
+          ],
+          "info": [
+            [
+              "v6 ordinary",
+              1,
+              0,
+              "owner@example.test",
+              0,
+              null
+            ]
+          ],
+          "virtual": []
+        },
+        "commits": {
+          "initial": {
+            "root_entries": [],
+            "description": "Created library",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "creation-does-not-publish-update",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "empty-root-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-opens-empty-root",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "C-writes-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-publishes-next-commit",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$new_head"
+            ]
+          ]
+        },
+        "commits": {
+          "after_write": {
+            "root_entries": [
+              "handoff.txt"
+            ],
+            "description": "Added \"handoff.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ]
+  }
+}

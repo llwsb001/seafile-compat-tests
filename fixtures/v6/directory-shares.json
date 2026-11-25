@@ -1,0 +1,74 @@
+{
+  "profiles": {
+    "user-and-group-share": {
+      "snapshot": "permissions",
+      "management": true,
+      "share_writes": true,
+      "symbols": {"owner": "owner@example.test", "reader": "reader@example.test", "member": "member@example.test", "group": 2},
+      "c_setup": [
+        {
+          "name": "C-creates-source",
+          "request": ["seafile_create_repo", "v6 share source", "compatibility fixture", "$owner", null, 2, null, null],
+          "capture": "origin"
+        },
+        {"name": "C-creates-team-directory", "request": ["seafile_mkdir_with_parents", "$origin", "/", "team/nested", "$owner"]},
+        {
+          "name": "C-creates-sibling-directory",
+          "request": ["seafile_mkdir_with_parents", "$origin", "/", "sibling", "$owner"],
+          "inspect": {"head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$origin"], "capture": "origin_head"}},
+          "commits": {"origin": {"repo": "$origin", "store": "$origin", "oid": "$origin_head"}},
+          "time_fields": ["ctime"]
+        }
+      ],
+      "steps": [
+        {
+          "name": "share-team-with-user",
+          "request": ["share_subdir_to_user", "$origin", "/team", "$owner", "$reader", "r", ""],
+          "capture": "virtual"
+        },
+        {
+          "name": "share-same-directory-with-group",
+          "request": ["share_subdir_to_group", "$origin", "/team", "$owner", "$group", "rw", ""],
+          "inspect": {
+            "mapping": {"sql": "SELECT repo_id, origin_repo, path, base_commit FROM VirtualRepo WHERE origin_repo = ? ORDER BY path", "params": ["$origin"]},
+            "head": {"sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'", "params": ["$virtual"], "capture": "virtual_head"},
+            "user_shares": {"sql": "SELECT from_email, to_email, permission FROM SharedRepo WHERE repo_id = ?", "params": ["$virtual"]},
+            "group_shares": {"sql": "SELECT group_id, user_name, permission FROM RepoGroup WHERE repo_id = ?", "params": ["$virtual"]}
+          },
+          "commits": {"virtual": {"repo": "$virtual", "store": "$origin", "oid": "$virtual_head", "source_oid": "$origin_head", "source_path": "/team"}},
+          "time_fields": ["ctime"]
+        },
+        {"name": "personal-share-priority", "request": ["check_permission", "$virtual", "$reader"]},
+        {"name": "group-share-permission", "request": ["check_permission", "$virtual", "$member"]},
+        {"name": "share-does-not-grant-origin-access", "request": ["check_permission", "$origin", "$reader"]},
+        {"name": "sibling-remains-private", "request": ["get_shared_repo_by_path", "$origin", "/sibling", "$reader", 0]},
+        {"name": "create-nested-virtual-view", "request": ["create_virtual_repo", "$virtual", "/nested", "nested", "nested", "$owner", ""], "capture": "nested"},
+        {"name": "group-share-inherits-to-nested-view", "request": ["check_permission", "$nested", "$member"]},
+        {"name": "user-change", "request": ["update_share_subdir_perm_for_user", "$origin", "/team", "$owner", "$reader", "rw"]},
+        {"name": "group-change", "request": ["update_share_subdir_perm_for_group", "$origin", "/team", "$owner", "$group", "r"]},
+        {"name": "nested-inherits-updated-group-permission", "request": ["check_permission", "$nested", "$member"]}
+      ],
+      "after_restart": [
+        {"name": "user-restart", "request": ["check_permission", "$virtual", "$reader"]},
+        {"name": "group-restart", "request": ["check_permission", "$virtual", "$member"]},
+        {"name": "nested-inherits-group-permission-after-restart", "request": ["check_permission", "$nested", "$member"]},
+        {"name": "user-revoke", "request": ["unshare_subdir_for_user", "$origin", "/team", "$owner", "$reader"]},
+        {"name": "inherits-group-after-user-revoke", "request": ["check_permission", "$virtual", "$reader"]},
+        {"name": "group-revoke", "request": ["unshare_subdir_for_group", "$origin", "/team", "$owner", "$group"]},
+        {"name": "nested-loses-group-permission-after-revocation", "request": ["check_permission", "$nested", "$member"]}
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-sees-revocation",
+          "request": ["check_permission", "$virtual", "$reader"],
+          "inspect": {
+            "user_shares": {"sql": "SELECT to_email, permission FROM SharedRepo WHERE repo_id = ?", "params": ["$virtual"]},
+            "group_shares": {"sql": "SELECT group_id, permission FROM RepoGroup WHERE repo_id = ?", "params": ["$virtual"]},
+            "mapping": {"sql": "SELECT repo_id, origin_repo, path, base_commit FROM VirtualRepo WHERE origin_repo = ? ORDER BY path", "params": ["$origin"]}
+          }
+        },
+        {"name": "C-sees-nested-revocation", "request": ["check_permission", "$nested", "$member"]}
+      ]
+    }
+  }
+}
