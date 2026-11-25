@@ -364,7 +364,8 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                 raise ValueError(f"{step['name']} 的响应缺少捕获字段 {key}")
             value = capture_source[key] if isinstance(capture_source, dict) else capture_source
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
-        if queries := (step.get("go_inspect") if go else None) or step.get("inspect"):
+        queries = step.get("go_inspect", step.get("inspect")) if go else step.get("inspect")
+        if queries:
             queries = substitute(queries, symbols)
             result["sqlite"] = inspect_database(root, queries)
             if "await_sqlite" in step:

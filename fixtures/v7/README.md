@@ -16,6 +16,8 @@ Web 令牌场景验证用途、过期及重启。八个客户端同时请求单�
 
 Linux 测试容器的 C ZIP 可用原始 UTF-8 字节记录名称。回放在 ZIP 未设置 UTF-8 标志时按场景指定的编码读取。分享链接的 304 仍按 Go 省略 `Content-Length` 的已有预期验证。 [锁定 Seahub 的 ZIP 准备](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/api2/endpoints/zip_task.py) · [进度及取消调用](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/frontend/src/components/dialog/zip-download-dialog.js)
 
+`virtual-file-rpc` 通过现有 Searpc 接口回放嵌套共享目录的空文件、建目录、递归建目录、改名、移动和删除，并检查普通源库写入如何同步到虚拟视图。两个案例共 46 步，覆盖从父视图继承的写权限、同源视图、相邻路径、虚拟库映射及 C 接管后继续写入。创建和删除后的大小、文件数与当前 head 归属由 Go 侧按确定值验收，C 的大小更新在线程池中调度，同一变更后的采样时点会得到旧统计。
+
 ## 运行
 
 在 Linux 准备清单锁定的 C 二进制、动态库、`pysearpc` 和 `uv`，从兼容仓库执行。让 `PYTHONPATH` 包含锁定的 `pysearpc`。
@@ -59,6 +61,8 @@ make test-fileserver-objects FIXTURES_DIR=fixtures/v7 \
 `seed` 可按 v5 格式补充合成 SQLite 记录。`archive` 可为两份快照导入已有归档，其中 `path` 相对于 `fixtures/`，解包前校验 `sha256`。`config` 按配置节和键覆盖应用设置，运行器设置每次启动使用的 HTTP 地址、端口及 fileserver 模式。
 
 每个步骤有唯一名称，包含一组 `rpc` 参数或一个 `http` 请求。HTTP 需写明 `method`、`path`，可给出 `query` 和 `headers`。请求体可用 `json`、UTF-8 文本 `body` 或二进制 `body_base64` 表示。`response_headers` 选取响应头。`response: "json"` 比较 JSON 结构，默认 `bytes` 流式计算响应长度和 SHA-256。路径中的 `{符号}` 作为 URL 片段编码，其他字段使用整值 `$符号`。
+
+`go_inspect` 可为 Go 增加需独立核对的 SQLite 观察。用 `await_sqlite` 等待查询结果并在 `go_expected.sqlite` 声明准确预期。
 
 `wait_seconds` 指定请求前等待的时间。`concurrency` 指定从独立连接同时发出同一 HTTP 请求的次数，多个结果排序后比较。
 
