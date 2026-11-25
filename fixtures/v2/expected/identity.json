@@ -1,0 +1,589 @@
+[
+  {
+    "name": "active-user",
+    "request": [
+      "get_emailuser",
+      "owner@example.test"
+    ],
+    "raw": {
+      "ret": {
+        "id": 1,
+        "email": "owner@example.test",
+        "is-staff": true,
+        "is-active": true,
+        "ctime": 1795611398349343,
+        "source": "DB",
+        "role": "",
+        "password": "<fixture password>",
+        "reference-id": null
+      }
+    }
+  },
+  {
+    "name": "disabled-user",
+    "request": [
+      "get_emailuser",
+      "disabled@example.test"
+    ],
+    "raw": {
+      "ret": {
+        "id": 6,
+        "email": "disabled@example.test",
+        "is-staff": false,
+        "is-active": false,
+        "ctime": 1795611398366658,
+        "source": "DB",
+        "role": "",
+        "password": "<fixture password>",
+        "reference-id": null
+      }
+    }
+  },
+  {
+    "name": "uppercase-email",
+    "request": [
+      "get_emailuser",
+      "READER@EXAMPLE.TEST"
+    ],
+    "raw": {
+      "ret": {
+        "id": 2,
+        "email": "reader@example.test",
+        "is-staff": false,
+        "is-active": true,
+        "ctime": 1795611398353895,
+        "source": "DB",
+        "role": "",
+        "password": "<fixture password>",
+        "reference-id": null
+      }
+    }
+  },
+  {
+    "name": "missing-user",
+    "request": [
+      "get_emailuser",
+      "missing@example.test"
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "null-email",
+    "request": [
+      "get_emailuser",
+      null
+    ],
+    "raw": {
+      "ret": null,
+      "err_code": 500,
+      "err_msg": "Email can not be NULL"
+    }
+  },
+  {
+    "name": "numeric-email",
+    "request": [
+      "get_emailuser",
+      7
+    ],
+    "raw": {
+      "ret": null,
+      "err_code": 500,
+      "err_msg": "Email can not be NULL"
+    }
+  },
+  {
+    "name": "direct-groups",
+    "request": [
+      "get_groups",
+      "reader@example.test",
+      0
+    ],
+    "raw": {
+      "ret": [
+        {
+          "id": 2,
+          "group-name": "Team",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398371628,
+          "source": "DB",
+          "parent-group-id": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "ancestor-groups",
+    "request": [
+      "get_groups",
+      "reader@example.test",
+      1
+    ],
+    "raw": {
+      "ret": [
+        {
+          "id": 2,
+          "group-name": "Team",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398371628,
+          "source": "DB",
+          "parent-group-id": 1
+        },
+        {
+          "id": 1,
+          "group-name": "Department",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398369922,
+          "source": "DB",
+          "parent-group-id": -1
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple-direct-groups",
+    "request": [
+      "get_groups",
+      "owner@example.test",
+      0
+    ],
+    "raw": {
+      "ret": [
+        {
+          "id": 3,
+          "group-name": "Unrelated",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398373449,
+          "source": "DB",
+          "parent-group-id": 0
+        },
+        {
+          "id": 2,
+          "group-name": "Team",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398371628,
+          "source": "DB",
+          "parent-group-id": 1
+        },
+        {
+          "id": 1,
+          "group-name": "Department",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398369922,
+          "source": "DB",
+          "parent-group-id": -1
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple-ancestor-groups",
+    "request": [
+      "get_groups",
+      "owner@example.test",
+      1
+    ],
+    "raw": {
+      "ret": [
+        {
+          "id": 3,
+          "group-name": "Unrelated",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398373449,
+          "source": "DB",
+          "parent-group-id": 0
+        },
+        {
+          "id": 2,
+          "group-name": "Team",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398371628,
+          "source": "DB",
+          "parent-group-id": 1
+        },
+        {
+          "id": 1,
+          "group-name": "Department",
+          "creator-name": "owner@example.test",
+          "timestamp": 1795611398369922,
+          "source": "DB",
+          "parent-group-id": -1
+        }
+      ]
+    }
+  },
+  {
+    "name": "no-groups",
+    "request": [
+      "get_groups",
+      "guest@example.test",
+      1
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "null-group-user",
+    "request": [
+      "get_groups",
+      null,
+      1
+    ],
+    "raw": {
+      "ret": null,
+      "err_code": 500,
+      "err_msg": "User name can not be NULL"
+    }
+  },
+  {
+    "name": "uppercase-group-user",
+    "request": [
+      "get_groups",
+      "READER@EXAMPLE.TEST",
+      1
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "get-child",
+    "request": [
+      "get_group",
+      2
+    ],
+    "raw": {
+      "ret": {
+        "id": 2,
+        "group-name": "Team",
+        "creator-name": "owner@example.test",
+        "timestamp": 1795611398371628,
+        "source": "DB",
+        "parent-group-id": 1
+      }
+    }
+  },
+  {
+    "name": "missing-group",
+    "request": [
+      "get_group",
+      99999
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "invalid-group",
+    "request": [
+      "get_group",
+      -1
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "all-members",
+    "request": [
+      "get_group_members",
+      2,
+      -1,
+      -1
+    ],
+    "raw": {
+      "ret": [
+        {
+          "group-id": 2,
+          "user-name": "reader@example.test",
+          "is-staff": 0
+        },
+        {
+          "group-id": 2,
+          "user-name": "owner@example.test",
+          "is-staff": 1
+        },
+        {
+          "group-id": 2,
+          "user-name": "member@example.test",
+          "is-staff": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "members-page-one",
+    "request": [
+      "get_group_members",
+      2,
+      0,
+      2
+    ],
+    "raw": {
+      "ret": [
+        {
+          "group-id": 2,
+          "user-name": "owner@example.test",
+          "is-staff": 1
+        },
+        {
+          "group-id": 2,
+          "user-name": "member@example.test",
+          "is-staff": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "members-negative-start",
+    "request": [
+      "get_group_members",
+      2,
+      -5,
+      2
+    ],
+    "raw": {
+      "ret": [
+        {
+          "group-id": 2,
+          "user-name": "owner@example.test",
+          "is-staff": 1
+        },
+        {
+          "group-id": 2,
+          "user-name": "member@example.test",
+          "is-staff": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "members-page-two",
+    "request": [
+      "get_group_members",
+      2,
+      2,
+      2
+    ],
+    "raw": {
+      "ret": [
+        {
+          "group-id": 2,
+          "user-name": "reader@example.test",
+          "is-staff": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "members-page-empty",
+    "request": [
+      "get_group_members",
+      2,
+      9,
+      2
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "missing-group-members",
+    "request": [
+      "get_group_members",
+      99999,
+      0,
+      2
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "direct-member",
+    "request": [
+      "is_group_user",
+      2,
+      "reader@example.test",
+      0
+    ],
+    "raw": {
+      "ret": 1
+    }
+  },
+  {
+    "name": "not-direct-parent-member",
+    "request": [
+      "is_group_user",
+      1,
+      "reader@example.test",
+      0
+    ],
+    "raw": {
+      "ret": 0
+    }
+  },
+  {
+    "name": "descendant-is-member",
+    "request": [
+      "is_group_user",
+      1,
+      "reader@example.test",
+      1
+    ],
+    "raw": {
+      "ret": 1
+    }
+  },
+  {
+    "name": "unrelated-member",
+    "request": [
+      "is_group_user",
+      3,
+      "reader@example.test",
+      1
+    ],
+    "raw": {
+      "ret": 0
+    }
+  },
+  {
+    "name": "invalid-membership-group",
+    "request": [
+      "is_group_user",
+      -1,
+      "reader@example.test",
+      1
+    ],
+    "raw": {
+      "ret": 0,
+      "err_code": 500,
+      "err_msg": "Bad arguments"
+    }
+  },
+  {
+    "name": "null-membership-user",
+    "request": [
+      "is_group_user",
+      2,
+      null,
+      1
+    ],
+    "raw": {
+      "ret": 0,
+      "err_code": 500,
+      "err_msg": "Bad arguments"
+    }
+  },
+  {
+    "name": "existing-org",
+    "request": [
+      "get_org_by_id",
+      1
+    ],
+    "raw": {
+      "ret": {
+        "org-id": 1,
+        "email": null,
+        "is-staff": 0,
+        "org-name": "Example North",
+        "url-prefix": "example-north",
+        "creator": "owner@example.test",
+        "ctime": 1795611398378565
+      }
+    }
+  },
+  {
+    "name": "missing-org",
+    "request": [
+      "get_org_by_id",
+      99999
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "invalid-org",
+    "request": [
+      "get_org_by_id",
+      0
+    ],
+    "raw": {
+      "ret": null,
+      "err_code": 500,
+      "err_msg": "Bad arguments"
+    }
+  },
+  {
+    "name": "string-org-id",
+    "request": [
+      "get_org_by_id",
+      "1"
+    ],
+    "raw": {
+      "ret": null,
+      "err_code": 500,
+      "err_msg": "Bad arguments"
+    }
+  },
+  {
+    "name": "belongs-to-org",
+    "request": [
+      "org_user_exists",
+      1,
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": 1
+    }
+  },
+  {
+    "name": "isolated-from-org",
+    "request": [
+      "org_user_exists",
+      2,
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": 0
+    }
+  },
+  {
+    "name": "missing-org-membership",
+    "request": [
+      "org_user_exists",
+      99999,
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": 0
+    }
+  },
+  {
+    "name": "uppercase-org-user",
+    "request": [
+      "org_user_exists",
+      1,
+      "READER@EXAMPLE.TEST"
+    ],
+    "raw": {
+      "ret": 0
+    }
+  },
+  {
+    "name": "null-org-user",
+    "request": [
+      "org_user_exists",
+      1,
+      null
+    ],
+    "raw": {
+      "ret": -1,
+      "err_code": 500,
+      "err_msg": "Bad arguments"
+    }
+  }
+]

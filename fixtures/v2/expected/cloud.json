@@ -1,0 +1,46 @@
+[
+  {
+    "name": "public-fallback-disabled",
+    "request": [
+      "check_permission",
+      "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+      "guest@example.test"
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "public-owner",
+    "request": [
+      "check_permission",
+      "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+      "owner@example.test"
+    ],
+    "raw": {
+      "ret": "rw"
+    }
+  },
+  {
+    "name": "group-sharing-still-active",
+    "request": [
+      "check_permission",
+      "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+      "member@example.test"
+    ],
+    "raw": {
+      "ret": "rw"
+    }
+  },
+  {
+    "name": "personal-sharing-still-active",
+    "request": [
+      "check_permission",
+      "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": "r"
+    }
+  }
+]

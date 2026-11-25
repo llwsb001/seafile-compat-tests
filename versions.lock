@@ -4,7 +4,7 @@
 
 | 仓库 | 处置 | 上游 commit | fork / 使用分支 |
 |---|---|---|---|
-| haiwen/seafile-server | 需要改动（重写目标 + sqlite CI 修补） | 6b13248efe65bf743883998050197dd80839843b（master） | `llwsb001/seafile-server` @ `baseline/sqlite` 363b0d71 |
+| haiwen/seafile-server | 需要改动（重写目标 + sqlite CI 修补） | 6b13248efe65bf743883998050197dd80839843b（master） | `llwsb001/seafile-server` @ `baseline/sqlite` 363b0d7fd7ea2b673ace0f64963f34327fe52081 |
 | haiwen/seahub | 不改动 | 62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab（master） | 直接用上游 |
 | haiwen/seafile | 不改动（客户端 daemon，兼容性测试对象） | 5826a1330038420204ddde57973f575cff9184ea（master） | 直接用上游 |
 | haiwen/libsearpc | 不改动 | 3a4548697a498c951bd421248bcbdb1873f7616d（master） | 直接用上游 |
@@ -21,3 +21,7 @@
 ## 刷新
 
 `scripts/pin_sources.sh` 只刷新上游 hash；fork 分支的 commit 需单独记录，改动后手动更新本表。
+
+## SQLite v2 样本
+
+身份与权限样本使用 `fa46d4c43a9a23ff2f70acf92c14e6cb28955664`。相对于表中的 SQLite 基线提交，该版本只更新了构建说明。

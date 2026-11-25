@@ -33,6 +33,8 @@ source scripts/env.sh     # 装载 PATH / LD_LIBRARY_PATH / PYTHONPATH
 
 ## 样本验收
 
+[SQLite v2 身份与权限样本](fixtures/v2/README.md) 提供 `make test-permissions`，用独立实例对拍分组的身份与权限 RPC。
+
 按 [v1 样本说明](fixtures/v1/README.md#取得冻结归档) 放入冻结的 `storage.tar`。归档和主 SQLite 数据库都校验固定的 SHA-256。CI 可以用 `FIXTURES_DIR` 指向准备好的完整样本目录。
 
 ```bash
@@ -58,7 +60,7 @@ make test-api C_RPC_SOCKET="$C_RPC_SOCKET" GO_RPC_SOCKET="$GO_RPC_SOCKET"
 ## 纪律
 
 1. 先有 C baseline，再谈任何实现的问题。
-2. `fixtures/` 只读。要改就开 `v2`，并写清变更原因。
+2. `fixtures/` 只读。补充数据时创建新样本版本，并在 `fixtures/CHANGELOG.md` 记录原因。
 3. 每个实现用独立的数据副本，避免写入互相污染。
 4. 断言不写在被测实现里。
 
