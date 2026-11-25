@@ -1,0 +1,45 @@
+{
+  "fixture": "v2",
+  "c_commit": "fa46d4c43a9a23ff2f70acf92c14e6cb28955664",
+  "scenario_sets": {
+    "identity": {
+      "snapshot": "granted",
+      "config": "config/standard.conf",
+      "cases": "expected/identity.json"
+    },
+    "permissions": {
+      "snapshot": "granted",
+      "config": "config/standard.conf",
+      "cases": "expected/permissions.json"
+    },
+    "cloud": {
+      "snapshot": "granted",
+      "config": "config/cloud.conf",
+      "cases": "expected/cloud.json"
+    },
+    "revoked": {
+      "snapshot": "revoked",
+      "config": "config/standard.conf",
+      "cases": "expected/revoked.json"
+    }
+  },
+  "sha256": {
+    "config/cloud.conf": "f5906862a33444eba5b7385c9e71157e2eadb31cf77502be54d29c26f4df84fd",
+    "config/standard.conf": "20efdf2d5b8128494693cd02af5984b2a38edbf558f2ecdf61b7cc86cf7851bd",
+    "db/granted/config.db": "f616750dfa96acfd95a3eed68e1102173b589a49ae3f62d37193743c4fb18fa4",
+    "db/granted/groupmgr.db": "a20c6723efc306989887da61bdcd524196a5281eacc114cf7e1a906fa70d8587",
+    "db/granted/orgmgr.db": "0d5027e055bc28d139329b3b473216588113234715b37288333d1408de3605eb",
+    "db/granted/seafile.db": "f926dd8ab09d71e3e205ddaa458041330bf75ccc9e7549b3e88059b77bec2c3a",
+    "db/granted/usermgr.db": "525a89b47c938248e75570d234674ad3c63152c2dd7f204884760672627c28ea",
+    "db/revoked/config.db": "f616750dfa96acfd95a3eed68e1102173b589a49ae3f62d37193743c4fb18fa4",
+    "db/revoked/groupmgr.db": "faec56885474217c851e00d1d9e0eadb85fe8ff4bab8a3049e98348bfa38e382",
+    "db/revoked/orgmgr.db": "0d5027e055bc28d139329b3b473216588113234715b37288333d1408de3605eb",
+    "db/revoked/seafile.db": "52f4c142794deb9b9565ed7533b20ad235f23fe0079a41533ad393ea75c10be7",
+    "db/revoked/usermgr.db": "525a89b47c938248e75570d234674ad3c63152c2dd7f204884760672627c28ea",
+    "expected/cloud.json": "c591d32c7d628849bf086481163562dcb4e64a69f1c5bca2de2ca3c3d1778c86",
+    "expected/identity.json": "40da21f680bb649ebed1da1b51b58ea3169ce941d0d705818a0f42a3a64e0126",
+    "expected/permissions.json": "4a2525dfe1b8b310faeb4ea230e4adb52e8bf204be8f86afeef7abede8ed4e9d",
+    "expected/revoked.json": "a5c0d8bc92c846728c2cec1759adaf198cdb51c4e14286c0e5f6faad98fbb8a5",
+    "storage.tar.gz": "603c3afc2754ce084c3f2fa1248af104ee0dbaa7ec835d0c08128bf0e0d659c5"
+  }
+}

@@ -37,3 +37,16 @@ endif
 
 test-api:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_read_rpc.py "$(FIXTURES_DIR)" "$(C_RPC_SOCKET)" "$(GO_RPC_SOCKET)"
+
+.PHONY: test-permissions fixtures-permissions
+SCENARIO_SET ?=
+BASELINE_RPC_SOCKET ?=
+TARGET_RPC_SOCKET ?=
+SEAFILE_BASELINE_SRC ?=
+SEAFILE_BASELINE_PREFIX ?=
+
+test-permissions:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_permissions.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" compare "$(BASELINE_RPC_SOCKET)" "$(TARGET_RPC_SOCKET)"
+
+fixtures-permissions:
+	PYTHONPATH="$(SEAFILE_BASELINE_SRC)/python:tests$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script scripts/gen_permission_fixtures.py "$(SEAFILE_BASELINE_SRC)" "$(SEAFILE_BASELINE_PREFIX)" "$(FIXTURES_DIR)"

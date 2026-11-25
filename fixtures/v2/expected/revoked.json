@@ -1,0 +1,46 @@
+[
+  {
+    "name": "removed-group-member",
+    "request": [
+      "check_permission",
+      "2dc71703-f10e-4d15-ad38-42b7572d97b4",
+      "member@example.test"
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "removed-ancestor-membership",
+    "request": [
+      "check_permission",
+      "596d6516-9c92-4106-8ff1-1ef808f62be4",
+      "member@example.test"
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "removed-personal-share",
+    "request": [
+      "check_permission",
+      "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": null
+    }
+  },
+  {
+    "name": "unrelated-personal-share",
+    "request": [
+      "check_permission",
+      "8c8db9f5-a99a-46ef-b18a-917249dbaccb",
+      "reader@example.test"
+    ],
+    "raw": {
+      "ret": "r"
+    }
+  }
+]
