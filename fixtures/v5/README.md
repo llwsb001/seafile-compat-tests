@@ -29,3 +29,9 @@ PYTHONPATH="$SEAFILE_SERVER_DIR/python${PYTHONPATH:+:$PYTHONPATH}" \
   uv run --script tests/compare_stage4.py fixtures/v5 baseline "$SEAFILE_BASELINE_BIN" c \
   --record /tmp/stage4-baseline.expected.json
 ```
+
+### 持久同步令牌
+
+`SCENARIO_SET=sync-tokens` 检查旧设备令牌、新签发、列表、重启、按设备撤销和 C 接管。C 基线另跑两步，记录 SQLite 单条及按账号撤销的错误返回，以及失败后保留的令牌和设备行。Go 事务修复和 fileserver 缓存失效由服务端进程测试验证。
+
+`SCENARIO_SET=accounts` 检查本地账号的存量密码格式升级、状态、角色、分页、改名引用、删除和 C 接管。生成的账号 `ctime` 用 `microsecond_fields` 验证 Unix 微秒。冻结响应只有密码字段长度和格式信息。

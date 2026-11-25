@@ -162,12 +162,14 @@ def main():
                     for role in ("baseline", "target"):
                         prepare(v2, scenario, root / role)
                     old = observe(baseline, baseline, root / "baseline", profile, go=False)
-                    new = observe(target, baseline, root / "target", profile, go=target_go)
+                    compare_go = target_go and not profile.get("c_only", False)
+                    new = observe(target if compare_go else baseline, baseline, root / "target", profile, go=compare_go)
                     if not args.record:
                         check(f"{name} 冻结响应与 C", expected[name], old)
                     check(f"{name} C 与待测实例", old, new)
                     count = sum(map(len, new.values()))
-                    print(f"{path.stem}/{name}：{count} 个步骤零差异")
+                    implementation = "C/Go" if compare_go else "C/C"
+                    print(f"{path.stem}/{name}：{implementation} {count} 个步骤零差异")
                     recorded[name] = old
             if args.record:
                 with args.record.open("x", encoding="utf-8") as output:
