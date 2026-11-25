@@ -25,8 +25,12 @@ printf 'SQLite v7 C 基线 %s\nGo 候选 %s，场景 %s\n' "$SQLITE_C_REVISION" 
 printf 'Go 场景目录 %s\n' "$scenarios"
 
 platform=linux/amd64
-build=(--quiet --platform "$platform" -f "$repo_root/ci/SQLiteFileserver.Dockerfile")
-baseline="$(docker build "${build[@]}" --target baseline "$repo_root/ci")"
+build=(--progress=plain --platform "$platform" -f "$repo_root/ci/SQLiteFileserver.Dockerfile")
+image_id="$(mktemp)"
+trap 'rm -f -- "$image_id"' EXIT
+
+docker build "${build[@]}" --iidfile "$image_id" --target baseline "$repo_root/ci"
+baseline="$(cat "$image_id")"
 
 replay() {
     local suite_dir=$1 image=$2
@@ -42,6 +46,7 @@ if [[ "$scenarios" != "$repo_root" ]]; then
     replay "$scenarios" "$baseline" SCENARIO_SET=all SEAFILE_TARGET_IMPL=c
 fi
 
-candidate="$(docker build "${build[@]}" --build-arg "SQLITE_GO_REVISION=$revision" "$repo_root/ci")"
+docker build "${build[@]}" --iidfile "$image_id" --build-arg "SQLITE_GO_REVISION=$revision" "$repo_root/ci"
+candidate="$(cat "$image_id")"
 replay "$scenarios" "$candidate" "SCENARIO_SET=$suite" SEAFILE_TARGET_IMPL=go \
     SEAFILE_TARGET_CORE_BIN=/opt/go-target/seaf-server SEAFILE_TARGET_FILESERVER_BIN=/opt/go-target/fileserver

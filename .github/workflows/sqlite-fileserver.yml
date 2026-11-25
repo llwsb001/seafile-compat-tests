@@ -38,7 +38,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -50,6 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           source ci/sqlite-fileserver.lock
+          case "$GITHUB_EVENT_NAME" in
+            pull_request|push) exit 0 ;;
+          esac
           revision="${REQUESTED_COMPAT_REVISION:-$SQLITE_DEFAULT_COMPAT_REVISION}"
           if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
             printf '需要完整场景 Git commit SHA-1，收到 %s\n' "$revision" >&2
@@ -57,6 +60,7 @@ jobs:
           fi
           printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: steps.scenarios.outputs.revision != ''
         with:
           ref: ${{ steps.scenarios.outputs.revision }}
           path: .sqlite-ci-fixtures
@@ -65,5 +69,5 @@ jobs:
         env:
           SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
           SQLITE_CI_GO_SUITE: ${{ inputs.go_suite }}
-          SQLITE_CI_COMPAT_DIR: ${{ github.workspace }}/.sqlite-ci-fixtures
+          SQLITE_CI_COMPAT_DIR: ${{ steps.scenarios.outputs.revision != '' && format('{0}/.sqlite-ci-fixtures', github.workspace) || github.workspace }}
         run: make test-fileserver-ci

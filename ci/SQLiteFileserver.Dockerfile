@@ -8,7 +8,8 @@ COPY --from=go /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates
 RUN printf 'deb https://snapshot.ubuntu.com/ubuntu/%s/ %s main universe\n' \
       "$SQLITE_UBUNTU_SNAPSHOT" jammy "$SQLITE_UBUNTU_SNAPSHOT" jammy-updates \
       "$SQLITE_UBUNTU_SNAPSHOT" jammy-security > /etc/apt/sources.list \
-    && apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=3 update \
+    && printf 'Acquire::https::Timeout "30";\nAcquire::Retries "3";\n' > /etc/apt/apt.conf.d/99-ci-network \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
     && apt-get install -y --no-install-recommends \
       build-essential autoconf automake libtool libtool-bin pkg-config cmake git ca-certificates \
       valac libglib2.0-dev libevent-dev libjansson-dev libsqlite3-dev libssl-dev uuid-dev \
