@@ -1,0 +1,468 @@
+{
+  "quota-with-shares": {
+    "steps": [
+      {
+        "name": "file-default-in-decimal-kb",
+        "raw": {
+          "ret": 2000
+        },
+        "python": {
+          "ret": 2000
+        }
+      },
+      {
+        "name": "ordinary-repo-usage-excludes-virtual",
+        "raw": {
+          "ret": 150
+        },
+        "python": {
+          "ret": 150
+        }
+      },
+      {
+        "name": "different-virtual-owner-has-no-usage",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "empty-user-usage",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "owner-share-usage-deduplicates-users-in-each-repo",
+        "raw": {
+          "ret": 1220
+        },
+        "python": {
+          "ret": 1220
+        }
+      },
+      {
+        "name": "shares-on-virtual-owner-are-counted",
+        "raw": {
+          "ret": 700
+        },
+        "python": {
+          "ret": 700
+        }
+      },
+      {
+        "name": "empty-user-share-usage",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "usage-list-excludes-virtual-only-owners",
+        "raw": {
+          "ret": [
+            {
+              "user": "System",
+              "usage": 0
+            },
+            {
+              "user": "owner@example.test",
+              "usage": 150
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "usage": 0,
+              "user": "System"
+            },
+            {
+              "usage": 150,
+              "user": "owner@example.test"
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-default-allows-below-limit",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "file-default-rejects-exact-limit",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "missing-owner-check",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "null-check-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": null
+      },
+      {
+        "name": "null-usage-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad user id"
+        },
+        "python": null
+      },
+      {
+        "name": "null-share-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad user id"
+        },
+        "python": null
+      },
+      {
+        "name": "null-get-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": null
+      },
+      {
+        "name": "null-set-argument",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": null
+      },
+      {
+        "name": "set-int64-explicit-quota",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "quota": [
+            [
+              9007199254740999
+            ]
+          ]
+        }
+      },
+      {
+        "name": "get-int64-explicit-quota",
+        "raw": {
+          "ret": 9007199254740999
+        },
+        "python": {
+          "ret": 9007199254740999
+        }
+      },
+      {
+        "name": "replace-explicit-quota",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "give-other-virtual-owner-a-different-quota",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-test-below-explicit-limit",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-test-at-explicit-limit",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "origin-test-after-explicit-limit",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "virtual-owner-check-bills-origin-below-limit",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "virtual-owner-check-bills-origin-at-limit",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "database-configuration-exact-unit",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "database-default-is-decimal-mb",
+        "raw": {
+          "ret": 3000000
+        },
+        "python": {
+          "ret": 3000000
+        }
+      },
+      {
+        "name": "default-is-ignored-when-explicit-quota-is-positive",
+        "raw": {
+          "ret": 500
+        },
+        "python": {
+          "ret": 500
+        }
+      },
+      {
+        "name": "nonpositive-row-defers-to-default",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "minus-two-row-falls-back-to-database-default",
+        "raw": {
+          "ret": 3000000
+        },
+        "python": {
+          "ret": 3000000
+        }
+      },
+      {
+        "name": "set-bare-number-default",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "bare-default-is-decimal-gb",
+        "raw": {
+          "ret": 4000000000
+        },
+        "python": {
+          "ret": 4000000000
+        }
+      },
+      {
+        "name": "set-terabyte-default",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "terabyte-default-is-decimal",
+        "raw": {
+          "ret": 5000000000000
+        },
+        "python": {
+          "ret": 5000000000000
+        }
+      },
+      {
+        "name": "set-invalid-default",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "invalid-config-is-unlimited",
+        "raw": {
+          "ret": -2
+        },
+        "python": {
+          "ret": -2
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "quota-survives-restart",
+        "raw": {
+          "ret": 500
+        },
+        "python": {
+          "ret": 500
+        }
+      },
+      {
+        "name": "virtual-owner-check-survives-restart",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "share-count-survives-restart",
+        "raw": {
+          "ret": 1220
+        },
+        "python": {
+          "ret": 1220
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-explicit-quota",
+        "raw": {
+          "ret": 500
+        },
+        "python": {
+          "ret": 500
+        }
+      },
+      {
+        "name": "C-checks-origin-quota-for-virtual-repo",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "C-reads-unlimited-default",
+        "raw": {
+          "ret": -2
+        },
+        "python": {
+          "ret": -2
+        }
+      }
+    ]
+  },
+  "missing-default-and-share-size": {
+    "steps": [
+      {
+        "name": "missing-default-is-unlimited",
+        "raw": {
+          "ret": -2
+        },
+        "python": {
+          "ret": -2
+        }
+      },
+      {
+        "name": "unlimited-quota-allows-large-upload",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "shared-repo-without-size-counts-zero",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ]
+  },
+  "missing-shared-group": {
+    "steps": [
+      {
+        "name": "missing-group-members-returns-error",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Internal server error"
+        },
+        "python": {
+          "error": "Internal server error"
+        }
+      },
+      {
+        "name": "empty-usage-list",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ]
+  }
+}
