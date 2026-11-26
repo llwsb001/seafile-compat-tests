@@ -1,2 +1,2 @@
 # Go candidate for the complete SQLite v8 scenario manifest.
-readonly SQLITE_V8_GO_REVISION='d12b44beca66d1b6662a8afa7e8029910d368c9f'
+readonly SQLITE_V8_GO_REVISION='62b86d2560f4f480ebbe8a73ef7af4307f165a52'
