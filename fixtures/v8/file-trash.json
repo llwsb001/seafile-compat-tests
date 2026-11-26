@@ -1,0 +1,1058 @@
+{
+  "profiles": {
+    "visible": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": true,
+      "share_writes": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "46028a5383353dd21e7e787d912d290c48a325f9"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "full-page-deduplicates-and-filters-rebuilt-path",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "null-path-scans-repo-root",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            null,
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "nested-path-keeps-recursive-deletions",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "work/sub///",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "deleted-directory-has-no-page-of-descendants",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/work/old-dir",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "unmarked-removal-not-in-trash",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "open-most-recent-removed-file-from-parent-commit",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+            "/work/same.txt"
+          ],
+          "files": {
+            "original": {
+              "repo": "$origin",
+              "oid": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "path": "/work/same.txt",
+              "sha256": "be43edd7a219da51e4949360888e4ef5927387aa33aa073cd6372903063d6703"
+            }
+          }
+        },
+        {
+          "name": "open-removed-directory-from-parent-commit",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+            "/work/old-dir"
+          ]
+        },
+        {
+          "name": "open-empty-file-from-first-parent",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "8c7ff2a118334ce589976cc685d60f9940533376",
+            "/work/empty.txt"
+          ]
+        },
+        {
+          "name": "recent-show-window-excludes-frozen-deletions",
+          "request": [
+            "get_deleted",
+            "$origin",
+            1,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "wide-window-includes-frozen-deletions",
+          "request": [
+            "get_deleted",
+            "$origin",
+            20000,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "negative-show-days-is-unbounded-in-RPC",
+          "request": [
+            "get_deleted",
+            "$origin",
+            -1,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "move-cutoff-to-exact-deletion-time",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            1700000010
+          ]
+        },
+        {
+          "name": "history-cutoff-excludes-equal-timestamp",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "move-cutoff-to-head",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            0
+          ]
+        },
+        {
+          "name": "cleanup-excludes-all-existing-deletions",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "explicit-head-only-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            0
+          ]
+        },
+        {
+          "name": "head-only-ignores-invalid-cursor",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[",
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "explicit-historical-read-after-cleanup",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+            "/work/same.txt"
+          ]
+        }
+      ]
+    },
+    "paging": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": false,
+      "share_writes": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "46028a5383353dd21e7e787d912d290c48a325f9"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "first-page-scans-head-with-no-deletion",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "second-page-matches-newer-incarnation",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "third-page-scans-rebuild",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "fourth-page-can-return-older-same-name",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"c892e3a1d4f6a2de39020a1f395ac49f5648f6d3\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "fifth-page-closes-cursor",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"8c7ff2a118334ce589976cc685d60f9940533376\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "zero-limit-still-scans-one-commit",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            0
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "negative-limit-still-scans-one-commit",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            -1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "cursor-ignores-non-commit-elements",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[null, 99, \"2cea71e0d66b49f6514baf84803d3bff5af6864b\", \"short\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "unknown-commit-in-cursor",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"ffffffffffffffffffffffffffffffffffffffff\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "invalid-cursor-json",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "wrong",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "valid-empty-cursor-is-rejected",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "invalid-repository-id",
+          "request": [
+            "get_deleted",
+            "bad",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "missing-repository",
+          "request": [
+            "get_deleted",
+            "$absent",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        }
+      ]
+    },
+    "merge_paging": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": false,
+      "share_writes": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "4d39197a67573e1ca731b51bbae2ad47e8b91e8d"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "merge-page-serializes-all-parents",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "resumed-merge-page-reverses-parent-ties",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "second-merge-branch-resumes",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "root-merge-finds-removals-from-both-branches",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "virtual-history-path-is-relative",
+          "request": [
+            "get_deleted",
+            "$virtual",
+            0,
+            "/sub",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "virtual-root-shows-only-its-tree",
+          "request": [
+            "get_deleted",
+            "$virtual",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "open-historical-file-from-virtual-logical-parent",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$virtual",
+            "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+            "/same.txt"
+          ]
+        },
+        {
+          "name": "origin-parent-not-a-virtual-commit",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$virtual",
+            "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+            "/work/same.txt"
+          ]
+        }
+      ]
+    },
+    "permissions": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": false,
+      "share_writes": true,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "46028a5383353dd21e7e787d912d290c48a325f9"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        },
+        {
+          "sql": "INSERT INTO SharedRepo (repo_id, from_email, to_email, permission) VALUES (?, ?, ?, 'r')",
+          "params": [
+            "$origin",
+            "$owner",
+            "$reader"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "verify-directory-exists",
+          "request": [
+            "seafile_get_dir_id_by_path",
+            "$origin",
+            "/work"
+          ]
+        },
+        {
+          "name": "initial-reader-can-view-trash",
+          "request": [
+            "check_permission_by_path",
+            "$origin",
+            "/work",
+            "$reader"
+          ]
+        },
+        {
+          "name": "first-page-held-by-authorized-reader",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/work",
+            null,
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "revoke-reader",
+          "request": [
+            "seafile_remove_share",
+            "$origin",
+            "$owner",
+            "$reader"
+          ],
+          "inspect": {
+            "shared": {
+              "sql": "SELECT to_email FROM SharedRepo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "renew-permission-before-accepting-page-cursor",
+          "request": [
+            "check_permission_by_path",
+            "$origin",
+            "/work",
+            "$reader"
+          ]
+        },
+        {
+          "name": "owner-retains-read-permission",
+          "request": [
+            "check_permission_by_path",
+            "$origin",
+            "/work",
+            "$owner"
+          ]
+        },
+        {
+          "name": "owner-may-resume-page",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/work",
+            "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]",
+            1
+          ],
+          "seahub_trash_order": true
+        },
+        {
+          "name": "owner-opens-the-retained-version",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+            "/work/same.txt"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "revocation-survives-restart",
+          "request": [
+            "check_permission_by_path",
+            "$origin",
+            "/work",
+            "$reader"
+          ]
+        }
+      ]
+    },
+    "missing_commit": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": false,
+      "share_writes": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "a7b5200e10d4643b170364119b93aa47880e8ada"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "missing-parent-means-scan-fails",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        }
+      ]
+    },
+    "missing_directory": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-trash-objects.tar.gz",
+        "sha256": "f532836b0ac1c80e34d90870bb5ee820e178b606199915d57b84589dc75e9d55"
+      },
+      "management": false,
+      "share_writes": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "cba085af4e9e7f19b53aaa3dc351d79d8de971b8"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "8f8e4d99dbec8c1a5b73c6cb76ec3ee8af6320ab"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "2cea71e0d66b49f6514baf84803d3bff5af6864b"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test"
+      },
+      "steps": [
+        {
+          "name": "missing-recursed-directory-means-scan-fails",
+          "request": [
+            "get_deleted",
+            "$origin",
+            0,
+            "/",
+            null,
+            100
+          ],
+          "seahub_trash_order": true
+        }
+      ]
+    }
+  }
+}
