@@ -3,7 +3,7 @@
 
 import argparse
 from collections import defaultdict
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import asdict, dataclass
 import fcntl
 from hashlib import file_digest, sha256, shake_256
@@ -256,8 +256,9 @@ def monitor(root, pids, profile, *, go):
         lock_at = 0
         path = root / "data/seafile.db"
         try:
-            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
-                                         timeout=profile.lock_timeout_ms / 1000)) as db:
+            connection = closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
+                                                 timeout=profile.lock_timeout_ms / 1000)) if go else nullcontext()
+            with connection as db:
                 while not stopped.is_set():
                     point = {"t_ms": (time.perf_counter() - start) * 1000,
                              "rss_mib": {name: rss(pid) for name, pid in pids.items()}}
