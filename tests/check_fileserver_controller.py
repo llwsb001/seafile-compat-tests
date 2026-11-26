@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import socket
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -73,8 +74,15 @@ def run(fixtures, c, go_core, go_http, controller_bin, *, with_seafdav=False):
                     return False
             except HTTPError as response:
                 return response.status == 401 and "Seafile Authentication" in response.headers.get("WWW-Authenticate", "")
-            except (URLError, TimeoutError):
+            except (URLError, TimeoutError, ConnectionError):
                 return False
+
+        def listener_closed(port):
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=1):
+                    return False
+            except ConnectionRefusedError:
+                return True
 
         @contextmanager
         def controller(go):
@@ -170,7 +178,7 @@ def run(fixtures, c, go_core, go_http, controller_bin, *, with_seafdav=False):
                 assert read_pid("seaf-server") == core and read_pid("fileserver") == fileserver
                 assert "Running WsgiDAV" in (logs / "True.launch").read_text()
             assert not any(read_pid(name) for name in ("seafdav", "fileserver", "seaf-server", "controller"))
-            until(lambda: not dav_ready(dav_port), "停止 controller 后 SeafDAV 仍在监听")
+            until(lambda: listener_closed(dav_port), "停止 controller 后 SeafDAV 仍在监听")
             print("配置启用真实 SeafDAV，WebDAV 就绪、独立恢复、停止后清理 PID", flush=True)
 
 
