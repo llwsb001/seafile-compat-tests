@@ -2,7 +2,7 @@
 """Exercise the SQLite functional coverage release on isolated, installed fixtures."""
 
 import argparse
-from contextlib import closing
+from contextlib import ExitStack, closing, contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -133,8 +133,9 @@ def password_route(repo, token, password, *, expected=200):
     return hub(f"/api/v2.1/repos/{repo}/set-password/", token, {"password": password}, expected=expected)
 
 
-def clone_encrypted(args, workspace, repo, password, expected):
-    device = Device(workspace, "sealed-reclone")
+@contextmanager
+def encrypted_client(args, workspace, label, repo, password):
+    device = Device(workspace, label)
     with running_client(args.client, device.root) as (desktop, _):
         device.peer_id = expect(desktop, "seafile_get_config", "client_id")
         info = download_info(repo, login(device))
@@ -142,11 +143,44 @@ def clone_encrypted(args, workspace, repo, password, expected):
         cloned = expect(desktop, "seafile_clone", repo, info["repo_version"], info["repo_name"],
                         str(device.worktree), info["token"], password, info["magic"], info["email"],
                         info["random_key"], info["enc_version"], json.dumps({"server_url": HUB, "is_readonly": 0}))
-        check("改密后锁定客户端重克隆", repo, cloned)
-        converge([device], expected)
+        check("锁定客户端克隆加密库", repo, cloned)
+        yield device
 
 
-def encrypted_workflow(args, workspace, rpc, token, root, layout_path):
+def rotate_password(args, workspace, rpc, token, repo, layout_path, verify_stale_client):
+    before = head(layout_path, repo)
+    route = f"/api/v2.1/repos/{repo}/set-password/"
+    with ExitStack() as clients:
+        existing = None
+        if verify_stale_client:
+            existing = clients.enter_context(encrypted_client(args, workspace, "sealed-original", repo, OLD_PASSWORD))
+            converge([existing], {"sealed.txt": FILE_CONTENT})
+        hub(route, token, {"old_password": "wrong synthetic password", "new_password": NEW_PASSWORD},
+            method="PUT", expected=403)
+        check("错误口令不更新 head", before, head(layout_path, repo))
+        hub(route, token, {"old_password": OLD_PASSWORD, "new_password": NEW_PASSWORD}, method="PUT")
+        check("改密推进 head", True, before != head(layout_path, repo))
+        password_route(repo, token, OLD_PASSWORD, expected=400)
+        password_route(repo, token, NEW_PASSWORD)
+        web_download(repo, token, "sealed.txt", FILE_CONTENT)
+
+        name = "after-password.txt"
+        contents = b"v10 write after password change\n"
+        if existing:
+            (existing.worktree / name).write_bytes(contents)
+            await_condition(lambda: bool(call_raw(rpc, ["seafile_get_file_id_by_path", repo, "/" + name]).get("ret")))
+            password_route(repo, token, OLD_PASSWORD, expected=400)
+            password_route(repo, token, NEW_PASSWORD)
+            web_download(repo, token, name, contents)
+        else:
+            upload(repo, token, name, contents)
+        expected = {"sealed.txt": FILE_CONTENT, name: contents}
+        with encrypted_client(args, workspace, "sealed-reclone", repo, NEW_PASSWORD) as fresh:
+            converge([fresh], expected)
+    return expected
+
+
+def encrypted_workflow(args, workspace, rpc, token, root, layout_path, verify_stale_client):
     repo = str(uuid4())
     material = expect(rpc, "generate_magic_and_random_key", 2, repo, OLD_PASSWORD)
     request_fields = {"name": "v10-encrypted", "enc_version": 2, "repo_id": repo,
@@ -159,21 +193,9 @@ def encrypted_workflow(args, workspace, rpc, token, root, layout_path):
     check("重复库 ID 保留原 head", created_head, head(layout_path, repo))
     password_route(repo, token, OLD_PASSWORD)
     upload(repo, token, "sealed.txt", FILE_CONTENT)
-    before = head(layout_path, repo)
     blocks = ciphertext_blocks(rpc, repo, "sealed.txt")
     check("多块加密文件", True, len(blocks) > 1)
-    route = f"/api/v2.1/repos/{repo}/set-password/"
-    hub(route, token, {"old_password": "wrong synthetic password", "new_password": NEW_PASSWORD},
-        method="PUT", expected=403)
-    check("错误口令不更新 head", before, head(layout_path, repo))
-    hub(route, token, {"old_password": OLD_PASSWORD, "new_password": NEW_PASSWORD}, method="PUT")
-    check("改密推进 head", True, before != head(layout_path, repo))
-    password_route(repo, token, OLD_PASSWORD, expected=400)
-    password_route(repo, token, NEW_PASSWORD)
-    web_download(repo, token, "sealed.txt", FILE_CONTENT)
-    verify = {"sealed.txt": FILE_CONTENT, "after-password.txt": b"v10 write after password change\n"}
-    upload(repo, token, "after-password.txt", verify["after-password.txt"])
-    clone_encrypted(args, workspace, repo, NEW_PASSWORD, verify)
+    verify = rotate_password(args, workspace, rpc, token, repo, layout_path, verify_stale_client)
     check("改密保留已有密文块", blocks, ciphertext_blocks(rpc, repo, "sealed.txt"))
     before = head(layout_path, repo)
     tokens = "SELECT COUNT(*) FROM RepoUserToken WHERE repo_id = ?"
@@ -244,11 +266,13 @@ def exercise(args, workspace, implementation):
                 observed["staged_import_synced"] = read_back(admin, repo, normal_files)
             if implementation == "go":
                 differences["rejected_staging_requests"] = rejected_import(rpc, workspace, staging, paths, repo)
-            encrypted, encrypted_files, crypto = encrypted_workflow(args, workspace, rpc, admin, root, paths)
+            encrypted, encrypted_files, crypto = encrypted_workflow(args, workspace, rpc, admin, root, paths,
+                                                                    verify_stale_client=implementation == "go")
             observed.update(crypto)
             before = (head(paths, repo), head(paths, encrypted))
             if implementation == "go":
                 await_condition(lambda: queue(root) == [])
+                differences["old_client_preserves_rotated_password"] = True
         with target.running(env) as rpc, consumers(args, target, workspace, "restart", env, port):
             check("重启保留两个仓库 head", before, (head(paths, repo), head(paths, encrypted)))
             admin = login()
