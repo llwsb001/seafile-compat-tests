@@ -334,20 +334,23 @@ def main():
     parser.add_argument("--control-only", action="store_true")
     args = parser.parse_args()
     runs = {}
-    labels = ("c-first", "c-repeat") if args.control_only else ("c-first", "c-repeat", "go")
-    for name in labels:
-        print(f"SQLite v10 回放 {name}", flush=True)
-        with TemporaryDirectory(prefix="sf-v10-", dir="/tmp") as directory:
-            observed, differences, build = exercise(args, Path(directory), "go" if name == "go" else "c")
-        runs[name] = {"observed": observed, "go_specific": differences}
-    for name in labels[1:]:
-        check(f"v10 {name} 规范化对拍", runs["c-first"]["observed"], runs[name]["observed"])
     report = {"c_source": BASELINE_COMMIT, "c_binary_sha256": file_sha256(args.c_dir / "seafile/bin/seaf-server"),
-              "go_build": build, "archive_sha256": args.sha256, "matches": len(runs["c-first"]["observed"]),
-              "observed": runs}
+              "go_build": None, "archive_sha256": args.sha256, "matches": None, "observed": runs}
+    labels = ("c-first", "c-repeat") if args.control_only else ("c-first", "c-repeat", "go")
     with args.report.open("x", encoding="utf-8") as output:
-        json.dump(report, output, ensure_ascii=False, indent=2)
-        output.write("\n")
+        try:
+            for name in labels:
+                print(f"SQLite v10 回放 {name}", flush=True)
+                with TemporaryDirectory(prefix="sf-v10-", dir="/tmp") as directory:
+                    observed, differences, build = exercise(args, Path(directory), "go" if name == "go" else "c")
+                runs[name] = {"observed": observed, "go_specific": differences}
+                report["go_build"] = build
+            for name in labels[1:]:
+                check(f"v10 {name} 规范化对拍", runs["c-first"]["observed"], runs[name]["observed"])
+            report["matches"] = len(runs["c-first"]["observed"])
+        finally:
+            json.dump(report, output, ensure_ascii=False, indent=2)
+            output.write("\n")
     print(f"v10 规范化观察 {report['matches']} 项通过", flush=True)
 
 

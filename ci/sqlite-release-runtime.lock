@@ -7,3 +7,4 @@ readonly SQLITE_RELEASE_SEAHUB_PYTHON='3.12.12'
 
 # Reviewed release work can also be passed to the workflow by full SHA.
 readonly SQLITE_RELEASE_CANDIDATE='315e07be2536a0def07f6fd26cfc99bebaa43cd8'
+readonly SQLITE_V10_CANDIDATE='e5f6c6dfc26a6f37606b24b132521504176816a3'

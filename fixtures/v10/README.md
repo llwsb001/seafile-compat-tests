@@ -11,7 +11,7 @@ SQLITE_CI_GO_REVISION="$GO_REVISION" SQLITE_CI_V10=1 SQLITE_CI_GO_LOAD=1 \
   bash ci/test-sqlite-release.sh "$OUTPUT_DIRECTORY"
 ```
 
-GitHub Actions 的 `SQLite Go sustained load` 支持 `v10` 选项。打开该选项后，原生 amd64 和 arm64 各自构建一次归档。额外的 amd64 作业从同一提交重放 v7 和 v8。
+涉及 v10 用例、样本或发行入口的 PR 由安装回放 CI 在 amd64 上用锁定的 v10 候选运行 v2–v6、v9 和 v10。手动运行 `SQLite Go sustained load` 并打开 `v10` 后，原生 amd64 和 arm64 各自构建一次归档并运行持续负载。额外的 amd64 作业从同一提交重放 v7 和 v8。
 
 ```sh
 gh workflow run sqlite-stability.yml -f v10=true -f go_revision="$GO_REVISION"

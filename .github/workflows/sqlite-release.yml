@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - .github/workflows/sqlite-release.yml
+      - .github/workflows/sqlite-stability.yml
       - ci/**
-      - fixtures/v2/**
+      - fixtures/v[2-6]/**
       - fixtures/v7/seahub-requirements.lock
       - fixtures/v8/**
       - fixtures/v9/**
+      - fixtures/v10/**
       - Makefile
       - tests/**
   workflow_dispatch:
@@ -31,7 +33,12 @@ jobs:
       - name: Build once and replay the installed archive
         env:
           SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
-        run: bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-release"
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            source ci/sqlite-release-runtime.lock
+            export SQLITE_CI_V10=1 SQLITE_CI_GO_REVISION="$SQLITE_V10_CANDIDATE"
+          fi
+          bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-release"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
