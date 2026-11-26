@@ -1,0 +1,417 @@
+{
+  "runner": "http",
+  "profiles": {
+    "overwrite-and-handoff": {
+      "snapshot": "permissions",
+      "management": true,
+      "config": {
+        "fileserver": {
+          "fixed_block_size": 1
+        }
+      },
+      "symbols": {
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "owner": "owner@example.test",
+        "viewer": "read-only-dav@example.test",
+        "name": "报表.txt"
+      },
+      "inputs": {
+        "first": [
+          {
+            "text": "q",
+            "repeat": 1048576
+          },
+          {
+            "text": "second block\n"
+          }
+        ],
+        "second": [
+          {
+            "text": "révision 2\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-regular-file",
+          "rpc": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/",
+            "$name",
+            "$owner"
+          ]
+        },
+        {
+          "name": "record-existing-branch",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$repo"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "before",
+              "capture_pattern": "[a-f0-9]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "replace-using-current-head",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$first",
+            "/",
+            "$name",
+            "$owner",
+            null
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "first_head",
+              "capture_pattern": "[a-f0-9]{40}"
+            }
+          }
+        },
+        {
+          "name": "identical-bytes-keep-the-head",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$first",
+            "/",
+            "$name",
+            "$owner",
+            null
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$first_head",
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "replace-with-explicit-expected-head",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$second",
+            "/",
+            "$name",
+            "$owner",
+            "$first_head"
+          ]
+        },
+        {
+          "name": "observe-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/报表.txt"
+          ]
+        },
+        {
+          "name": "restore-multiblock-content",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$first",
+            "/",
+            "$name",
+            "$owner",
+            null
+          ],
+          "capture": "file_id",
+          "capture_pattern": "[a-f0-9]{40}"
+        },
+        {
+          "name": "issue-download-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$file_id",
+            "download",
+            "$owner",
+            0
+          ],
+          "capture": "token"
+        },
+        {
+          "name": "download-installed-format",
+          "http": {
+            "method": "GET",
+            "path": "/files/{token}/%E6%8A%A5%E8%A1%A8.txt",
+            "response": "bytes"
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "retained-after-restart",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/报表.txt"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-the-Go-object-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/报表.txt"
+          ]
+        },
+        {
+          "name": "issue-download-token",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$repo",
+            "$file_id",
+            "download",
+            "$owner",
+            0
+          ],
+          "capture": "handoff_token"
+        },
+        {
+          "name": "download-installed-format",
+          "http": {
+            "method": "GET",
+            "path": "/files/{handoff_token}/%E6%8A%A5%E8%A1%A8.txt",
+            "response": "bytes"
+          }
+        }
+      ]
+    },
+    "conditional-overwrite-rejects-stale-head": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "owner": "owner@example.test",
+        "viewer": "read-only-dav@example.test",
+        "name": "报表.txt"
+      },
+      "inputs": {
+        "first": [
+          {
+            "text": "head one\n"
+          }
+        ],
+        "second": [
+          {
+            "text": "stale retry\n"
+          }
+        ]
+      },
+      "c_setup": [
+        {
+          "name": "create-regular-file",
+          "rpc": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/",
+            "$name",
+            "$owner"
+          ]
+        },
+        {
+          "name": "record-existing-branch",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$repo"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "before",
+              "capture_pattern": "[a-f0-9]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "publish-current-head",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$first",
+            "/",
+            "$name",
+            "$owner",
+            "$before"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "new",
+              "capture_pattern": "[a-f0-9]{40}"
+            }
+          }
+        },
+        {
+          "name": "stale-expected-head",
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$second",
+            "/",
+            "$name",
+            "$owner",
+            "$before"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$new",
+                "$repo"
+              ]
+            }
+          },
+          "go_expected": {
+            "rpc": {
+              "ret": null,
+              "err_code": 520,
+              "err_msg": "Concurrent upload"
+            },
+            "sqlite": {
+              "head": [
+                [
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "readonly-viewer-cannot-replace": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9",
+        "owner": "owner@example.test",
+        "viewer": "read-only-dav@example.test",
+        "name": "报表.txt"
+      },
+      "inputs": {
+        "first": [
+          {
+            "text": "read-only dial\n"
+          }
+        ]
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO SharedRepo (repo_id, from_email, to_email, permission) VALUES (?, ?, ?, 'r')",
+          "params": [
+            "$repo",
+            "$owner",
+            "$viewer"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "create-regular-file",
+          "rpc": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/",
+            "$name",
+            "$owner"
+          ]
+        },
+        {
+          "name": "record-existing-branch",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$repo"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "before",
+              "capture_pattern": "[a-f0-9]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "check-permission-as-SeafDAV-does",
+          "rpc": [
+            "check_permission_by_path",
+            "$repo",
+            "/报表.txt",
+            "$viewer"
+          ]
+        },
+        {
+          "name": "read-only-rpc-no-overwrite",
+          "go_only": true,
+          "rpc": [
+            "seafile_put_file",
+            "$repo",
+            "$first",
+            "/",
+            "$name",
+            "$viewer",
+            null
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$before",
+                "$repo"
+              ]
+            }
+          },
+          "go_expected": {
+            "rpc": {
+              "ret": null,
+              "err_code": 508,
+              "err_msg": "Permission denied"
+            },
+            "sqlite": {
+              "head": [
+                [
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

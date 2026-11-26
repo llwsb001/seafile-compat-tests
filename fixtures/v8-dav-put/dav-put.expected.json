@@ -1,0 +1,206 @@
+{
+  "overwrite-and-handoff": {
+    "c_setup": [
+      {
+        "name": "create-regular-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "record-existing-branch",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$before"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "replace-using-current-head",
+        "rpc": {
+          "ret": "c08d019d627a82d0073ccf8a40ec30e3bba31286"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$first_head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "identical-bytes-keep-the-head",
+        "rpc": {
+          "ret": "c08d019d627a82d0073ccf8a40ec30e3bba31286"
+        },
+        "sqlite": {
+          "head": [
+            [
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "replace-with-explicit-expected-head",
+        "rpc": {
+          "ret": "14c6dc1f74861937fbe3d92fea34dd956674520f"
+        }
+      },
+      {
+        "name": "observe-file-id",
+        "rpc": {
+          "ret": "14c6dc1f74861937fbe3d92fea34dd956674520f"
+        }
+      },
+      {
+        "name": "restore-multiblock-content",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      },
+      {
+        "name": "issue-download-token",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "download-installed-format",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 1048589,
+            "sha256": "db25ca5165f5ee7ceb13c5e7cda1250fd9cbc7ce94d6f450e94ca08af53d5224"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "retained-after-restart",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-the-Go-object-id",
+        "rpc": {
+          "ret": "$file_id"
+        }
+      },
+      {
+        "name": "issue-download-token",
+        "rpc": {
+          "ret": "$handoff_token"
+        }
+      },
+      {
+        "name": "download-installed-format",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 1048589,
+            "sha256": "db25ca5165f5ee7ceb13c5e7cda1250fd9cbc7ce94d6f450e94ca08af53d5224"
+          }
+        }
+      }
+    ]
+  },
+  "conditional-overwrite-rejects-stale-head": {
+    "c_setup": [
+      {
+        "name": "create-regular-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "record-existing-branch",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$before"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "publish-current-head",
+        "rpc": {
+          "ret": "ebeed68c873879e5c99e15fc1b2a64696a4eb6d8"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$new"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "stale-expected-head",
+        "rpc": {
+          "ret": "4795bc8d42bc125ed3a934450eacd55b010467b5"
+        },
+        "sqlite": {
+          "head": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "readonly-viewer-cannot-replace": {
+    "c_setup": [
+      {
+        "name": "create-regular-file",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "record-existing-branch",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$before"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "check-permission-as-SeafDAV-does",
+        "rpc": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "read-only-rpc-no-overwrite"
+      }
+    ]
+  }
+}
