@@ -211,6 +211,12 @@ def replay(client, root, steps, symbols, aliases, earliest):
         if step.get("seahub_trash_order"):
             raw = order_seahub_trash(raw, "-")
             typed = order_seahub_trash(typed, "_")
+        for field in step.get("json_result_fields", []):
+            for response in (raw, typed):
+                result = response.get("ret") if response is not None else None
+                if not isinstance(result, dict) or not isinstance(result.get(field), str):
+                    raise ValueError(f"{step['name']} 缺少 JSON 字符串字段 {field}")
+                result[field] = json.loads(result[field])
         if step.get("wait_for_copy_task"):
             deadline = time.monotonic() + 8
             while not (raw.get("ret") or {}).get("successful"):

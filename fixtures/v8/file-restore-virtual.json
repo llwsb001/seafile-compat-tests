@@ -1,0 +1,219 @@
+{
+  "runner": "http",
+  "profiles": {
+    "virtual": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-restore-objects.tar.gz",
+        "sha256": "a3821b17bb48b2242753ccc249cadbd5cd614c0116121e68dcb4d736506452ac"
+      },
+      "management": true,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoInfo (repo_id, name, update_time, version, is_encrypted, last_modifier) VALUES (?, 'File history fixture', ?, 1, 0, ?)",
+          "params": [
+            "$origin",
+            1700000000,
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "af37095efa8f9b18ee869b5b67b6152b1f091c7f"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoOwner (repo_id, owner_id) VALUES (?, ?)",
+          "params": [
+            "$virtual",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoInfo (repo_id, name, update_time, version, is_encrypted, last_modifier) VALUES (?, 'File history fixture', ?, 1, 0, ?)",
+          "params": [
+            "$virtual",
+            1700000000,
+            "$owner"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "owner": "owner@example.test",
+        "old_commit": "a937db441a1dcd0cbfefb28d0d7d6601fff2d508",
+        "old_virtual_commit": "4653316b099441797f6a11576f805f8dc47b7f1c",
+        "before": "86fc2569dcd7dbbec64f5e9694f06f2b106e8558",
+        "before_virtual": "af37095efa8f9b18ee869b5b67b6152b1f091c7f"
+      },
+      "steps": [
+        {
+          "name": "restore-empty-file-on-virtual-path",
+          "rpc": [
+            "seafile_revert_file",
+            "$virtual",
+            "4653316b099441797f6a11576f805f8dc47b7f1c",
+            "/zero.bin",
+            "$owner"
+          ]
+        },
+        {
+          "name": "origin-observes-virtual-recovery",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/work/zero.bin"
+          ],
+          "await_ret": "0000000000000000000000000000000000000000"
+        },
+        {
+          "name": "old-directory-is-restored-on-virtual-path",
+          "rpc": [
+            "seafile_revert_dir",
+            "$virtual",
+            "4653316b099441797f6a11576f805f8dc47b7f1c",
+            "/archive",
+            "$owner"
+          ]
+        },
+        {
+          "name": "origin-observes-whole-recovered-directory",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/work/archive (1)/child.txt"
+          ],
+          "await_ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        },
+        {
+          "name": "origin-and-virtual-size-match-their-current-heads",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$virtual",
+            "/zero.bin"
+          ],
+          "inspect": {
+            "origin": {
+              "sql": "SELECT s.size, f.file_count FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id) WHERE s.repo_id = ? AND b.name = 'master' AND s.head_id = b.commit_id",
+              "params": [
+                "$origin"
+              ]
+            },
+            "virtual": {
+              "sql": "SELECT s.size, f.file_count FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id) WHERE s.repo_id = ? AND b.name = 'master' AND s.head_id = b.commit_id",
+              "params": [
+                "$virtual"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "origin": [
+              [
+                144,
+                8
+              ]
+            ],
+            "virtual": [
+              [
+                101,
+                6
+              ]
+            ]
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "virtual-empty-file-remains-after-restart",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$virtual",
+            "/zero.bin"
+          ]
+        },
+        {
+          "name": "origin-keeps-restored-content-after-restart",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/work/archive (1)/child.txt"
+          ]
+        },
+        {
+          "name": "no-core-mq-event-on-restore",
+          "rpc": [
+            "pop_event",
+            "seaf_server.event"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-sees-virtual-recovered-content",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$virtual",
+            "/archive (1)/child.txt"
+          ]
+        },
+        {
+          "name": "C-sees-origin-recovered-content",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/work/archive (1)/child.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

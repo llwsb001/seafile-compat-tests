@@ -1,0 +1,777 @@
+{
+  "ordinary": {
+    "steps": [
+      {
+        "name": "restore-head-is-noop-even-if-path-no-longer-exists",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "file-rpc-does-not-restore-directory",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "head": [
+            [
+              "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "directory-rpc-does-not-restore-file",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "head": [
+            [
+              "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "invalid-source-commit",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid commit"
+        },
+        "python": {
+          "error": "Invalid commit"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "malformed-source-id",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid commit id"
+        },
+        "python": {
+          "error": "Invalid commit id"
+        }
+      },
+      {
+        "name": "missing-dir-in-source",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid dir"
+        },
+        "python": {
+          "error": "Invalid dir"
+        }
+      },
+      {
+        "name": "missing-entry-in-source",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "failed to get dirent"
+        },
+        "python": {
+          "error": "failed to get dirent"
+        }
+      },
+      {
+        "name": "root-is-not-a-restorable-dirent",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid dir"
+        },
+        "python": {
+          "error": "Invalid dir"
+        }
+      },
+      {
+        "name": "conflicting-current-ancestor-preserves-head",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "internal error"
+        },
+        "python": {
+          "error": "internal error"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "86fc2569dcd7dbbec64f5e9694f06f2b106e8558"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "head-only-history-does-not-block-an-explicit-restore",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "restore-newer-same-name-file-overwrites",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$replaced"
+            ]
+          ]
+        },
+        "commits": {
+          "commit": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "blocked"
+            ],
+            "description": "Reverted file \"existing.txt\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "overwrite-publishes-repo-update",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$replaced"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$replaced"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "restored-existing-file-content",
+        "raw": {
+          "ret": "a43e5d4e045a8dd5fd4c7fc531ed2f374e968768"
+        },
+        "python": {
+          "ret": "a43e5d4e045a8dd5fd4c7fc531ed2f374e968768"
+        },
+        "files": {
+          "content": {
+            "size": 11,
+            "sha256": "810e0a408c7146f0af24c1a05aa7fc9a34bb16fcda2b0566ff2bba739f28e58e"
+          }
+        }
+      },
+      {
+        "name": "identical-file-is-a-noop",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$replaced"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "identical-file-does-not-publish-update",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "restore-legacy-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored_zero"
+            ]
+          ]
+        },
+        "commits": {
+          "commit": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "blocked"
+            ],
+            "description": "Reverted file \"zero.bin\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "empty-file-restore-publishes-update",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_zero"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_zero"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "empty-file-id",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "named-directory-conflicts-resolve-by-extension-and-suffix",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored_note"
+            ]
+          ]
+        },
+        "commits": {
+          "commit": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "blocked"
+            ],
+            "description": "Reverted file \"notes.txt\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "numbered-file-restore-publishes-update",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_note"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_note"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "numbered-file-content-is-overwritten",
+        "raw": {
+          "ret": "ec0362589b1efc0a8f347d273ed42b2978013844"
+        },
+        "python": {
+          "ret": "ec0362589b1efc0a8f347d273ed42b2978013844"
+        },
+        "files": {
+          "content": {
+            "size": 14,
+            "sha256": "13aaf87d59638abdf3b865e43f855e5c9f3e3f789244e87a41c103c6d66bc52d"
+          }
+        }
+      },
+      {
+        "name": "extensionless-file-conflict",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored_readme"
+            ]
+          ]
+        },
+        "commits": {
+          "commit": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "blocked"
+            ],
+            "description": "Reverted file \"README\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "extensionless-file-restore-publishes-update",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_readme"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_readme"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "extensionless-collision-keeps-C-name",
+        "raw": {
+          "ret": "42ff423171dac950477c10df94fa5850d5c8d28d"
+        },
+        "python": {
+          "ret": "42ff423171dac950477c10df94fa5850d5c8d28d"
+        }
+      },
+      {
+        "name": "restore-whole-directory-alongside-same-name-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored_archive"
+            ]
+          ]
+        },
+        "commits": {
+          "commit": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "blocked"
+            ],
+            "description": "Recovered deleted directory \"archive\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "directory-restore-publishes-update",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_archive"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored_archive"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "archive-restores-recursive-content",
+        "raw": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        },
+        "python": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        },
+        "files": {
+          "content": {
+            "size": 26,
+            "sha256": "a141a52d812b2daec0449ffb0622b8f68e7da5c5a8d695dbe4f29c2b0c548dc1"
+          }
+        }
+      },
+      {
+        "name": "identical-numbered-directory-is-noop",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored_archive"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "identical-directory-does-not-publish-update",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restored-content-survives-restart",
+        "raw": {
+          "ret": "a43e5d4e045a8dd5fd4c7fc531ed2f374e968768"
+        },
+        "python": {
+          "ret": "a43e5d4e045a8dd5fd4c7fc531ed2f374e968768"
+        },
+        "files": {
+          "content": {
+            "size": 11,
+            "sha256": "810e0a408c7146f0af24c1a05aa7fc9a34bb16fcda2b0566ff2bba739f28e58e"
+          }
+        }
+      },
+      {
+        "name": "empty-file-still-visible",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-opens-restored-directory",
+        "raw": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        },
+        "python": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        },
+        "files": {
+          "content": {
+            "size": 26,
+            "sha256": "a141a52d812b2daec0449ffb0622b8f68e7da5c5a8d695dbe4f29c2b0c548dc1"
+          }
+        }
+      },
+      {
+        "name": "C-keeps-current-file-with-colliding-directory-name",
+        "raw": {
+          "ret": "1ac5af5bcd31edfa159ca955c2fa119d3d24d30c"
+        },
+        "python": {
+          "ret": "1ac5af5bcd31edfa159ca955c2fa119d3d24d30c"
+        }
+      },
+      {
+        "name": "C-keeps-untouched-root-content",
+        "raw": {
+          "ret": "5e55de86e195181aa41f46c101c8584f8897f825"
+        },
+        "python": {
+          "ret": "5e55de86e195181aa41f46c101c8584f8897f825"
+        }
+      }
+    ]
+  },
+  "recreate_parents": {
+    "steps": [
+      {
+        "name": "restore-file-recreates-all-missing-parents",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$restored"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "identify-new-root-for-canonical-replay",
+        "raw": {
+          "ret": "$new_root"
+        },
+        "python": {
+          "ret": "$new_root"
+        }
+      },
+      {
+        "name": "capture-recreated-parents-commit",
+        "raw": {
+          "ret": {
+            "id": "$restored",
+            "creator-name": "owner@example.test",
+            "creator": "0000000000000000000000000000000000000000",
+            "desc": "Reverted file \"recovered.txt\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>",
+            "parent-id": "$mkdir",
+            "second-parent-id": null,
+            "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+            "root-id": "$new_root",
+            "version": 1,
+            "new-merge": false,
+            "conflict": false,
+            "rev-file-id": null,
+            "rev-file-size": 0,
+            "rev-renamed-old-path": null,
+            "device-name": null,
+            "client-version": null,
+            "next-start-commit": null
+          }
+        },
+        "python": {
+          "ret": {
+            "client_version": null,
+            "conflict": false,
+            "creator": "0000000000000000000000000000000000000000",
+            "creator_name": "owner@example.test",
+            "ctime": "<unix-seconds>",
+            "desc": "Reverted file \"recovered.txt\" to status at 2023-11-14 22:13:20",
+            "device_name": null,
+            "id": "$restored",
+            "new_merge": false,
+            "next_start_commit": null,
+            "parent_id": "$mkdir",
+            "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+            "rev_file_id": null,
+            "rev_file_size": 0,
+            "rev_renamed_old_path": null,
+            "root_id": "$new_root",
+            "second_parent_id": null,
+            "version": 1
+          }
+        },
+        "commits": {
+          "file": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "missing",
+              "blocked"
+            ],
+            "description": "Reverted file \"recovered.txt\" to status at 2023-11-14 22:13:20",
+            "ctime": "<unix-seconds>"
+          },
+          "parents": {
+            "root_entries": [
+              "work",
+              "outside.txt",
+              "missing",
+              "blocked"
+            ],
+            "description": "Added directory \"missing/nest\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "mkdir-update-is-first",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$mkdir"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$mkdir"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "restored-file-update-follows-mkdir",
+        "raw": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "python": {
+          "ret": {
+            "content": {
+              "msg_type": "repo-update",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "commit_id": "$restored"
+            },
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "restored-file-with-parent-content",
+        "raw": {
+          "ret": "c8c846ac942d7630e227db74a889383b0d006123"
+        },
+        "python": {
+          "ret": "c8c846ac942d7630e227db74a889383b0d006123"
+        },
+        "files": {
+          "content": {
+            "size": 19,
+            "sha256": "be284408b5fc2cd3175c5155a73d7dcc95599d65f511f1e868bd8ed9cfe76fef"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "recreated-parents-and-file-remain",
+        "raw": {
+          "ret": "c8c846ac942d7630e227db74a889383b0d006123"
+        },
+        "python": {
+          "ret": "c8c846ac942d7630e227db74a889383b0d006123"
+        }
+      }
+    ]
+  },
+  "readonly": {
+    "steps": [
+      {
+        "name": "private-Go-RPC-retains-existing-read-only-guard",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "unchanged": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "no_grant": {
+    "steps": [
+      {
+        "name": "private-Go-RPC-retains-existing-write-grant-guard",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "unchanged": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
