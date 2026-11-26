@@ -3,7 +3,7 @@
 
 import argparse
 from contextlib import closing, ExitStack
-from hashlib import sha256 as digest
+from hashlib import sha1, sha256 as digest
 import json
 from pathlib import Path
 import re
@@ -66,8 +66,7 @@ def seed_databases(root, statements):
             connections[database].execute(statement["sql"], statement.get("params", []))
 
 
-def verify_decryption(root, spec, response):
-    version = spec["version"]
+def encryption_keys(response, version):
     key_info = response.get("ret")
     key_length = 32 if version == 1 else 64
     if not isinstance(key_info, dict):
@@ -75,18 +74,30 @@ def verify_decryption(root, spec, response):
     key, iv = key_info.get("key"), key_info.get("iv")
     if not isinstance(key, str) or len(key) != key_length or not isinstance(iv, str) or len(iv) != 32:
         raise ValueError("派生密钥或 IV 的长度不匹配")
+    return key, iv
+
+
+def decrypt_block(data, version, key, iv):
     cipher = {1: "aes-128-cbc", 2: "aes-256-cbc", 3: "aes-128-ecb", 4: "aes-256-cbc"}[version]
     cipher_key = key[:32] if version == 3 else key
     command = ["openssl", "enc", "-d", "-" + cipher, "-K", cipher_key]
     if version != 3:
         command.extend(("-iv", iv))
-    ciphertext = root / "data" / spec["block"]
     try:
-        result = subprocess.run(command, input=ciphertext.read_bytes(), capture_output=True, timeout=5)
+        result = subprocess.run(command, input=data, capture_output=True, timeout=5)
     except subprocess.TimeoutExpired:
         raise ValueError("合成样本解密超时") from None
-    plaintext_sha256 = digest(result.stdout).hexdigest()
-    if result.returncode != 0 or plaintext_sha256 != spec["plaintext_sha256"]:
+    if result.returncode != 0:
+        raise ValueError("合成样本解密失败")
+    return result.stdout
+
+
+def verify_decryption(root, spec, response):
+    version = spec["version"]
+    key, iv = encryption_keys(response, version)
+    ciphertext = (root / "data" / spec["block"]).read_bytes()
+    plaintext_sha256 = digest(decrypt_block(ciphertext, version, key, iv)).hexdigest()
+    if plaintext_sha256 != spec["plaintext_sha256"]:
         raise ValueError("合成样本的明文 SHA-256 不匹配")
     return {
         "key_sha256": digest(key.encode("ascii")).hexdigest(),
@@ -156,7 +167,7 @@ def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None, pa
     }
 
 
-def inspect_file(root, repo, oid, path, sha256):
+def inspect_file(root, repo, oid, path, sha256, *, response, encryption_version=None, verify_blocks=False):
     storage = root / "data/storage"
     directory = load_json(storage, "commits", repo, oid)["root_id"]
     names = path.strip("/").split("/")
@@ -169,14 +180,29 @@ def inspect_file(root, repo, oid, path, sha256):
     check("文件对象 ID", directory, fs_id(data))
     checksum = digest()
     size = 0
-    for block in json.loads(data)["block_ids"]:
-        with object_path(storage, "blocks", repo, block).open("rb") as source:
-            while chunk := source.read(65536):
-                checksum.update(chunk)
-                size += len(chunk)
+    blocks = json.loads(data)["block_ids"]
+    if encryption_version is not None:
+        key, iv = encryption_keys(response, encryption_version)
+    for block in blocks:
+        location = object_path(storage, "blocks", repo, block)
+        if encryption_version is not None or verify_blocks:
+            payload = location.read_bytes()
+            check("块对象 ID", block, sha1(payload).hexdigest())
+            if encryption_version is not None:
+                payload = decrypt_block(payload, encryption_version, key, iv)
+            checksum.update(payload)
+            size += len(payload)
+        else:
+            with location.open("rb") as source:
+                while chunk := source.read(65536):
+                    checksum.update(chunk)
+                    size += len(chunk)
     check("文件内容 SHA-256", sha256, checksum.hexdigest())
     check("文件内容长度", entry["size"], size)
-    return {"size": size, "sha256": checksum.hexdigest()}
+    result = {"size": size, "sha256": checksum.hexdigest()}
+    if verify_blocks:
+        result["blocks"] = blocks
+    return result
 
 
 def replay_rpc(client, step):
@@ -243,7 +269,7 @@ def replay(client, root, steps, symbols, aliases, earliest):
             }
         if files := item.get("files"):
             observed["files"] = {
-                label: inspect_file(root, **substitute(spec, symbols)) for label, spec in files.items()
+                label: inspect_file(root, response=raw, **substitute(spec, symbols)) for label, spec in files.items()
             }
         if spec := step.get("decrypt"):
             observed["decryption"] = verify_decryption(root, spec, raw)

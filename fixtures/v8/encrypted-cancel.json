@@ -1,0 +1,161 @@
+{
+  "profiles": {
+    "cancel-encrypted-move": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "encrypted-cancel.tar.gz",
+        "sha256": "56076f1de6c07ef3fecd054fb4b986602ef459481be90a2e957eb2ba5662c785"
+      },
+      "management": true,
+      "symbols": {
+        "plain": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "aes3": "239640d7-15f0-40ed-91a5-5f01a04a5a4e",
+        "aes4": "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d",
+        "owner": "owner@example.test",
+        "pass3": "v8-fixture-aes3",
+        "pass4": "v8-fixture-aes4"
+      },
+      "c_setup": [
+        {
+          "name": "C-captures-both-heads",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$aes3",
+            "/aes3-source.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "source_before"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "target_before"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "unlock-source",
+          "request": [
+            "seafile_set_passwd",
+            "$aes3",
+            "$owner",
+            "$pass3"
+          ]
+        },
+        {
+          "name": "unlock-target",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "start-background-encrypted-move",
+          "request": [
+            "seafile_move_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"canceled.txt\"]",
+            0,
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "task",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "cancel-in-flight-encrypted-move",
+          "request": [
+            "cancel_copy_task",
+            "$task"
+          ]
+        },
+        {
+          "name": "canceled-task-does-not-publish-either-head",
+          "request": [
+            "cancel_copy_task",
+            "$task"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "destination-path-is-absent-after-restart",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$aes4",
+            "/canceled.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-still-opens-the-original-ciphertext-metadata",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$aes3",
+            "/aes3-source.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

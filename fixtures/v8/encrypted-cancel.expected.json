@@ -1,0 +1,138 @@
+{
+  "cancel-encrypted-move": {
+    "c_setup": [
+      {
+        "name": "C-captures-both-heads",
+        "raw": {
+          "ret": "b33902ed6f2d43504dc3b5febe97066194e2f049"
+        },
+        "python": {
+          "ret": "b33902ed6f2d43504dc3b5febe97066194e2f049"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "unlock-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "unlock-target",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "start-background-encrypted-move",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$task"
+          }
+        }
+      },
+      {
+        "name": "cancel-in-flight-encrypted-move",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "canceled-task-does-not-publish-either-head",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "destination-path-is-absent-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-still-opens-the-original-ciphertext-metadata",
+        "raw": {
+          "ret": "b33902ed6f2d43504dc3b5febe97066194e2f049"
+        },
+        "python": {
+          "ret": "b33902ed6f2d43504dc3b5febe97066194e2f049"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
