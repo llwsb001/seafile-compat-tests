@@ -122,6 +122,14 @@ def capture(value, alias, symbols, aliases, pattern=None):
     aliases[value] = "$" + alias
 
 
+def capture_queries(rows, queries, symbols, aliases):
+    for label, query in queries.items():
+        if alias := query.get("capture"):
+            if len(rows[label]) != 1 or len(rows[label][0]) != 1:
+                raise ValueError(f"{label} 必须返回一个单元格")
+            capture(rows[label][0][0], alias, symbols, aliases, query.get("capture_pattern"))
+
+
 def inspect_commit(root, repo, store, oid, source_oid=None, source_path=None, parents=None):
     storage = root / "data/storage"
     for identifier in (repo, store):
@@ -265,11 +273,7 @@ def replay(client, root, steps, symbols, aliases, earliest):
         observed = {"name": step["name"], "raw": raw, "python": typed}
         if queries := step.get("inspect"):
             rows = inspect_database(root, queries)
-            for label, query in queries.items():
-                if alias := query.get("capture"):
-                    if len(rows[label]) != 1 or len(rows[label][0]) != 1:
-                        raise ValueError(f"{label} 必须返回一个单元格")
-                    capture(rows[label][0][0], alias, symbols, aliases, query.get("capture_pattern"))
+            capture_queries(rows, queries, symbols, aliases)
             observed["sqlite"] = rows
         if commits := item.get("commits"):
             observed["commits"] = {

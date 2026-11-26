@@ -26,7 +26,8 @@ from zipfile import BadZipFile, ZipFile
 
 from compare_permissions import call_raw, load_scenarios, prepare, read_json, sha256
 from compare_share_writes import BASELINE_COMMIT, check, server, substitute
-from compare_stage4 import capture, inspect_database, normalize, restore_archive, seed_databases
+from compare_stage4 import capture, capture_queries, inspect_database, normalize, restore_archive, seed_databases
+from verify_fixtures import load_json
 from v7_seahub import serve_check_access
 
 
@@ -306,6 +307,37 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
                     process.wait()
 
 
+def virtual_projections(root: Path, repos: dict) -> dict:
+    queries = {
+        label: {
+            "sql": """SELECT v.origin_repo, v.path, v.base_commit, origin.commit_id, view.commit_id
+                      FROM VirtualRepo v
+                      JOIN Branch origin ON origin.repo_id = v.origin_repo AND origin.name = 'master'
+                      JOIN Branch view ON view.repo_id = v.repo_id AND view.name = 'master'
+                      WHERE v.repo_id = ?""",
+            "params": [repo],
+        }
+        for label, repo in repos.items()
+    }
+    storage = root / "data/storage"
+    observations = {}
+    for label, rows in inspect_database(root, queries).items():
+        ((origin, path, base, origin_head, virtual_head),) = rows
+        root_id = load_json(storage, "commits", repos[label], virtual_head)["root_id"]
+
+        def project(commit_id):
+            directory = load_json(storage, "commits", origin, commit_id)["root_id"]
+            for name in path.strip("/").split("/"):
+                entries = load_json(storage, "fs", origin, directory)["dirents"]
+                (directory,) = (entry["id"] for entry in entries
+                                if entry["name"] == name and entry["mode"] & 0o040000)
+            return directory
+
+        observations[label] = {"path": path, "matches_base": root_id == project(base),
+                               "matches_origin": root_id == project(origin_head)}
+    return observations
+
+
 def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: dict, *, go=False) -> list:
     observed = []
     started = int(time.time())
@@ -349,23 +381,25 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
             args = [json.dumps(item["json"], ensure_ascii=False) if isinstance(item, dict) else item for item in request]
             result = {"rpc": call_raw(client, args)}
             if "await_ret" in step:
-                expected = substitute(step["await_ret"], symbols)
+                expected = {"ret": substitute(step["await_ret"], symbols)}
                 deadline = time.monotonic() + 3
-                while (result["rpc"].get("ret") != expected
-                       and time.monotonic() < deadline):
+                while result["rpc"] != expected and time.monotonic() < deadline:
                     time.sleep(0.05)
                     result = {"rpc": call_raw(client, args)}
-                check(step["name"], expected, result["rpc"].get("ret"))
+                check(step["name"], expected, result["rpc"])
             capture_source = result["rpc"]
         else:
             spec = substitute(step["zip_progress"], symbols)
             result = {"rpc": {"ret": zip_progress(client, spec["token"], spec.get("readiness", "once"))}}
             capture_source = result["rpc"]
         if alias := step.get("capture"):
-            key = step.get("capture_key", "ret")
-            if isinstance(capture_source, dict) and key not in capture_source:
-                raise ValueError(f"{step['name']} 的响应缺少捕获字段 {key}")
-            value = capture_source[key] if isinstance(capture_source, dict) else capture_source
+            value = capture_source
+            if isinstance(value, dict):
+                key = step.get("capture_key", "ret")
+                for component in (key if isinstance(key, list) else [key]):
+                    if not isinstance(value, dict) or component not in value:
+                        raise ValueError(f"{step['name']} 的响应缺少捕获字段 {component}")
+                    value = value[component]
             capture(value, alias, symbols, aliases, step.get("capture_pattern"))
         if queries := (step.get("go_inspect") if go else None) or step.get("inspect"):
             queries = substitute(queries, symbols)
@@ -377,6 +411,18 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
                     time.sleep(0.05)
                     result["sqlite"] = inspect_database(root, queries)
                 check(step["name"], expected, result["sqlite"])
+            capture_queries(result["sqlite"], queries, symbols, aliases)
+        if repos := step.get("virtual_projections"):
+            repos = substitute(repos, symbols)
+            deadline = time.monotonic() + 5
+            while True:
+                projections = virtual_projections(root, repos)
+                if all(view["matches_base"] and view["matches_origin"] for view in projections.values()):
+                    break
+                if time.monotonic() >= deadline:
+                    raise ValueError(f"{step['name']} 的视图未与原库和 base commit 汇合：{projections}")
+                time.sleep(0.05)
+            result["virtual"] = projections
         fields = {name: (1, "<unix-seconds>") for name in step.get("time_fields", [])}
         observed.append(normalize({"name": step["name"], **result}, aliases, fields, started, int(time.time())))
     return observed

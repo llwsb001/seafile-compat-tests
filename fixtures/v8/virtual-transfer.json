@@ -1,0 +1,971 @@
+{
+  "runner": "http",
+  "profiles": {
+    "nested-views-of-one-origin": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "create-origin",
+          "rpc": [
+            "seafile_create_repo",
+            "v8 origin",
+            "virtual transfer fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "origin",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-a-path",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "team/a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-b-path",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "team/b",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-neighbor-path",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "teammate/a",
+            "$owner"
+          ]
+        },
+        {
+          "name": "seed-a-source",
+          "rpc": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/team/a",
+            "source.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "seed-neighbor",
+          "rpc": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/teammate/a",
+            "neighbor.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "capture-source-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/a/source.txt"
+          ],
+          "capture": "source_oid",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "create-team",
+          "rpc": [
+            "create_virtual_repo",
+            "$origin",
+            "/team",
+            "team",
+            "v8 virtual transfer fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "team",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-a",
+          "rpc": [
+            "create_virtual_repo",
+            "$team",
+            "/a",
+            "a",
+            "v8 virtual transfer fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "a",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-b",
+          "rpc": [
+            "create_virtual_repo",
+            "$team",
+            "/b",
+            "b",
+            "v8 virtual transfer fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "b",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        }
+      ],
+      "steps": [
+        {
+          "name": "nested-views-map-to-original-store",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$team"
+          ],
+          "inspect": {
+            "a": {
+              "sql": "SELECT v.path, v.origin_repo, v.base_commit = b.commit_id FROM VirtualRepo v JOIN Branch b ON b.repo_id = v.origin_repo WHERE v.repo_id = ? AND b.name = 'master'",
+              "params": [
+                "$a"
+              ]
+            },
+            "b": {
+              "sql": "SELECT v.path, v.origin_repo, v.base_commit = b.commit_id FROM VirtualRepo v JOIN Branch b ON b.repo_id = v.origin_repo WHERE v.repo_id = ? AND b.name = 'master'",
+              "params": [
+                "$b"
+              ]
+            }
+          }
+        },
+        {
+          "name": "origin-to-view-copies-by-reference-and-is-synchronous",
+          "rpc": [
+            "seafile_copy_file",
+            "$origin",
+            "/team/a",
+            "[\"source.txt\"]",
+            "$b",
+            "/",
+            "[\"direct.txt\"]",
+            "$owner",
+            1,
+            0
+          ]
+        },
+        {
+          "name": "direct-copy-visible-in-target-view",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$b",
+            "/direct.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "direct-copy-merges-back-to-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/b/direct.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "sibling-view-copy-runs-as-a-background-task",
+          "rpc": [
+            "seafile_copy_file",
+            "$a",
+            "/",
+            "[\"source.txt\"]",
+            "$b",
+            "/",
+            "[\"copied.txt\"]",
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "sibling_task",
+          "capture_key": [
+            "ret",
+            "task-id"
+          ],
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "sibling-task-completes",
+          "rpc": [
+            "get_copy_task",
+            "$sibling_task"
+          ],
+          "await_ret": {
+            "done": 1,
+            "total": 1,
+            "canceled": false,
+            "failed": false,
+            "failed-reason": null,
+            "successful": true
+          }
+        },
+        {
+          "name": "source-view-retains-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$a",
+            "/source.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "new-destination-view-contains-original-bytes",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$b",
+            "/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "origin-destination-preserves-bytes",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/b/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "origin-retains-the-sibling-copy-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/a/source.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "neighbor-path-is-isolated",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/neighbor.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "destination-view-stats-reflect-both-copies",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$b",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 86
+          }
+        },
+        {
+          "name": "destination-base-commit-advances",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$b"
+          ],
+          "virtual_projections": {
+            "source": "$a",
+            "target": "$b"
+          }
+        },
+        {
+          "name": "view-to-origin-copy-is-synchronous",
+          "rpc": [
+            "seafile_copy_file",
+            "$b",
+            "/",
+            "[\"direct.txt\"]",
+            "$origin",
+            "/teammate/a",
+            "[\"returned.txt\"]",
+            "$owner",
+            1,
+            0
+          ]
+        },
+        {
+          "name": "direct-copy-keeps-view-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$b",
+            "/direct.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "direct-copy-keeps-origin-projection-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/b/direct.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "direct-copy-publishes-original-destination",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/returned.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "direct-copy-keeps-view-and-base-consistent",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$b"
+          ],
+          "virtual_projections": {
+            "target": "$b"
+          }
+        },
+        {
+          "name": "durable-view-jobs-drain",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$b"
+          ],
+          "go_inspect": {
+            "jobs": {
+              "sql": "SELECT count(*) FROM GoFileWriteQueue WHERE repo_id IN (?, ?, ?)",
+              "params": [
+                "$a",
+                "$b",
+                "$origin"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "jobs": [
+              [
+                0
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "jobs": [
+                [
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restart-keeps-origin-and-view-consistent",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$b",
+            "/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-copied-file-in-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/b/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "C-sees-the-neighbor-unchanged",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/neighbor.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "C-reads-file-copied-from-view-to-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/returned.txt"
+          ],
+          "await_ret": "$source_oid"
+        }
+      ]
+    },
+    "views-of-different-origins": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "create-origin1",
+          "rpc": [
+            "seafile_create_repo",
+            "v8 origin1",
+            "virtual transfer fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "origin1",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-origin2",
+          "rpc": [
+            "seafile_create_repo",
+            "v8 origin2",
+            "virtual transfer fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "origin2",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-source-scope",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin1",
+            "/",
+            "scope/nested",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-target-scope",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin2",
+            "/",
+            "receiving",
+            "$owner"
+          ]
+        },
+        {
+          "name": "seed-cross-origin-source",
+          "rpc": [
+            "seafile_post_file",
+            "$origin1",
+            "$sample",
+            "/scope/nested",
+            "source.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "capture-cross-origin-object-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin1",
+            "/scope/nested/source.txt"
+          ],
+          "capture": "source_oid",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "create-source",
+          "rpc": [
+            "create_virtual_repo",
+            "$origin1",
+            "/scope/nested",
+            "source",
+            "v8 virtual transfer fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "source",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "create-target",
+          "rpc": [
+            "create_virtual_repo",
+            "$origin2",
+            "/receiving",
+            "target",
+            "v8 virtual transfer fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "target",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        }
+      ],
+      "steps": [
+        {
+          "name": "capture-before-failure",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_before",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_before",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "origin1": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin1"
+              ],
+              "capture": "origin1_before",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "origin2": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin2"
+              ],
+              "capture": "origin2_before",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "missing-destination-directory-keeps-all-heads",
+          "rpc": [
+            "seafile_move_file",
+            "$source",
+            "/",
+            "[\"source.txt\"]",
+            "$target",
+            "/missing",
+            "[\"moved.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            },
+            "origin1": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin1"
+              ]
+            },
+            "origin2": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "cross-origin-copy-publishes-destination",
+          "rpc": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"source.txt\"]",
+            "$target",
+            "/",
+            "[\"copied.txt\"]",
+            "$owner",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "cross-origin-copy-reaches-original-destination",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin2",
+            "/receiving/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "cross-origin-copy-keeps-source-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin1",
+            "/scope/nested/source.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "cross-origin-move-removes-source-and-publishes-destination",
+          "rpc": [
+            "seafile_move_file",
+            "$source",
+            "/",
+            "[\"source.txt\"]",
+            "$target",
+            "/",
+            "[\"moved.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "cross-origin-move-advances-source-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin1",
+            "/scope/nested/source.txt"
+          ],
+          "await_ret": null
+        },
+        {
+          "name": "cross-origin-move-advances-destination-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin2",
+            "/receiving/moved.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "cross-origin-files-are-reflected-in-stats",
+          "rpc": [
+            "get_file_count_info_by_path",
+            "$target",
+            "/"
+          ],
+          "await_ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 86
+          }
+        },
+        {
+          "name": "both-virtual-base-commits-converge",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "virtual_projections": {
+            "source": "$source",
+            "target": "$target"
+          }
+        },
+        {
+          "name": "issue-web-token-for-copied-object",
+          "rpc": [
+            "seafile_web_get_access_token",
+            "$target",
+            "$source_oid",
+            "download",
+            "$owner",
+            0
+          ],
+          "capture": "download"
+        },
+        {
+          "name": "download-transferred-bytes",
+          "http": {
+            "method": "GET",
+            "path": "/files/{download}/moved.txt"
+          }
+        },
+        {
+          "name": "durable-view-jobs-drain",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "go_inspect": {
+            "jobs": {
+              "sql": "SELECT count(*) FROM GoFileWriteQueue WHERE repo_id IN (?, ?, ?, ?)",
+              "params": [
+                "$source",
+                "$target",
+                "$origin1",
+                "$origin2"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "jobs": [
+              [
+                0
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "jobs": [
+                [
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-both-copied-and-moved-paths",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/moved.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "C-sees-source-removal",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/source.txt"
+          ],
+          "await_ret": null
+        }
+      ]
+    },
+    "nested-permission-inheritance": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "owner": "owner@example.test",
+        "reader": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "create-shared-origin",
+          "rpc": [
+            "seafile_create_repo",
+            "v8 read-only transfer source",
+            "fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "origin"
+        },
+        {
+          "name": "create-reader-destination",
+          "rpc": [
+            "seafile_create_repo",
+            "v8 read-only transfer target",
+            "fixture",
+            "$reader",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "target"
+        },
+        {
+          "name": "create-shared-nested-directory",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "shared/nested",
+            "$owner"
+          ]
+        },
+        {
+          "name": "create-adjacent-private-directory",
+          "rpc": [
+            "seafile_mkdir_with_parents",
+            "$origin",
+            "/",
+            "shared-private",
+            "$owner"
+          ]
+        },
+        {
+          "name": "seed-shared-bytes",
+          "rpc": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/shared/nested",
+            "shared.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "seed-private-bytes",
+          "rpc": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/shared-private",
+            "secret.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "capture-shared-file-id",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/shared/nested/shared.txt"
+          ],
+          "capture": "source_oid"
+        },
+        {
+          "name": "share-only-parent-as-read-only",
+          "rpc": [
+            "share_subdir_to_user",
+            "$origin",
+            "/shared",
+            "$owner",
+            "$reader",
+            "r",
+            ""
+          ],
+          "capture": "shared"
+        },
+        {
+          "name": "create-nested-reader-view",
+          "rpc": [
+            "create_virtual_repo",
+            "$shared",
+            "/nested",
+            "shared child",
+            "fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "child"
+        },
+        {
+          "name": "create-private-neighbor-view",
+          "rpc": [
+            "create_virtual_repo",
+            "$origin",
+            "/shared-private",
+            "private",
+            "fixture",
+            "$owner",
+            ""
+          ],
+          "capture": "neighbor"
+        }
+      ],
+      "steps": [
+        {
+          "name": "read-only-permission-inherits-to-nested-view",
+          "rpc": [
+            "check_permission",
+            "$child",
+            "$reader"
+          ],
+          "await_ret": "r"
+        },
+        {
+          "name": "adjacent-path-does-not-inherit-read-access",
+          "rpc": [
+            "check_permission",
+            "$neighbor",
+            "$reader"
+          ],
+          "await_ret": null
+        },
+        {
+          "name": "reader-can-copy-from-the-shared-view",
+          "rpc": [
+            "seafile_copy_file",
+            "$child",
+            "/",
+            "[\"shared.txt\"]",
+            "$target",
+            "/",
+            "[\"received.txt\"]",
+            "$reader",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "destination-sees-shared-bytes",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/received.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "copy-does-not-change-the-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/shared/nested/shared.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "copy-does-not-change-the-neighbor",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/shared-private/secret.txt"
+          ],
+          "await_ret": "$source_oid"
+        }
+      ]
+    }
+  }
+}
