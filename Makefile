@@ -159,3 +159,13 @@ SEAFILE_TARGET_OBJECT_TEST_BIN ?=
 
 test-fileserver-objects:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_objects.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_OBJECT_TEST_BIN)"
+
+.PHONY: test-sqlite-release
+test-sqlite-release: FIXTURES_DIR = fixtures/v9
+test-sqlite-release:
+	PYTHONPATH="$(if $(SEAHUB_DEPS),$(SEAHUB_DEPS):)$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" \
+		uv run --python "$(SEAHUB_PYTHON)" --script tests/check_sqlite_release.py \
+		--fixtures "$(FIXTURES_DIR)" --archive "$(SEAFILE_RELEASE_ARCHIVE)" --sha256 "$(SEAFILE_RELEASE_SHA256)" \
+		--c-dir "$(SEAFILE_RELEASE_C_DIR)" --seahub "$(SEAHUB_DIR)" --seahub-python "$(SEAHUB_PYTHON)" \
+		--client "$(SEAFILE_SYNC_CLIENT_BIN)" --dav-python "$(SEAFILE_RELEASE_DAV_PYTHON)" \
+		--dav-pythonpath "$(SEAFILE_RELEASE_DAV_PYTHONPATH)"

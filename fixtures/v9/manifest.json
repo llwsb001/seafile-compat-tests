@@ -1,0 +1,9 @@
+{
+  "fixture": "v9",
+  "c_commit": "fa46d4c43a9a23ff2f70acf92c14e6cb28955664",
+  "v8_sha256": {
+    "manifest.json": "3306605c7d33ec2e46beb4a5b78604367192293c14db0a3d7afe77aa0bf6d4f7",
+    "encrypted-transfer.json": "af303869c2cba76e50414e39846d0581f4e78a299ce938db3a7f8a52ce0cbfcb",
+    "file-restore-virtual.json": "b9b5976e6e2cae3be90c12c26d339af6bc52a6fdcfd0d07e2a4d762b43e0af37"
+  }
+}
