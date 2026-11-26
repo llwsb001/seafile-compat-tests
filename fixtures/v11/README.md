@@ -11,7 +11,7 @@ SQLITE_CI_GO_REVISION="$GO_REVISION" SQLITE_CI_V10=1 SQLITE_CI_GO_LOAD=1 \
   SQLITE_CI_REMAINING=1 bash ci/test-sqlite-release.sh "$OUTPUT_DIRECTORY"
 ```
 
-GitHub Actions 的 `remaining` 选项用同一服务端 SHA 构建 amd64 和 arm64 归档，复用各自归档运行 v9、v10、本阶段回放和 Go 持续负载。单独的 amd64 作业继续跑 v7 和 v8。冻结 v1 样本按 [v10 说明](../v10/README.md#运行) 注入。
+涉及核心回放、发行入口和样本的 PR 在 amd64 的安装回放 CI 自动执行本阶段核心场景。GitHub Actions 的 `remaining` 选项用同一服务端 SHA 构建 amd64 和 arm64 归档，复用各自归档运行 v9、v10、本阶段回放和 Go 持续负载。单独的 amd64 作业继续跑 v7 和 v8。冻结 v1 样本按 [v10 说明](../v10/README.md#运行) 注入。
 
 ```sh
 gh workflow run sqlite-stability.yml -f remaining=true -f go_revision="$GO_REVISION"

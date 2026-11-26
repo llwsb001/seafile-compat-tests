@@ -80,7 +80,7 @@ if [[ ${SQLITE_CI_V10:-0} == 1 ]]; then
                     --fixtures fixtures/v7 --archive /candidate.tar.gz --sha256 "$3" \
                     --baseline "$runtime/c/seafile/bin/seaf-server" --client /opt/desktop/bin/seaf-daemon \
                     --seahub "$source_dir/seahub" --seahub-python "$runtime/seahub-python" \
-                    --report /output/remaining.json | tee /output/remaining.log
+                    --report /output/remaining.json 2>&1 | tee /output/remaining.log
             fi
         ' bash "$runtime" "$source_dir" "$expected_sha" "${SQLITE_CI_REMAINING:-0}" 2>&1 | tee "$output/v10.log"
 fi
