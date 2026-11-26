@@ -29,7 +29,7 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 
 - `snapshot` 选择 v2 快照。可选 `archive` 包含相对 v8 目录的 `path` 和 `sha256`。运行器校验并解开归档，再覆盖临时副本中的文件。
 - 维护步骤声明 `cli`、`args`、`exit_code` 和 `output`。输出规则从 `stdout` 或 `stderr` 匹配稳定文本。可用一个捕获组保留标识符，配合 `count` 限定次数，或用 `absent: true` 验证某条消息未出现。
-- 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。
+- 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。`go_assert_output` 使用相同的正则规则单独校验 Go 输出，例如候选块的具体 ID。
 - 缺失对象可在场景的 `remove` 中列出相对副本的对象路径。命令工作目录 `cwd` 和可选的 `config_dirs`（`central`、`ccnet`、`data`）均以同一副本为根。
 
 使用锁定 C 进程生成冻结结果。指定单个场景组和一个新路径，检查两份独立 C 回放结果一致后再提交场景及响应。

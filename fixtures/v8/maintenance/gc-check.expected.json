@@ -1,0 +1,1795 @@
+{
+  "infinite-history": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b": "56dd1fe50883a98fc4d7dc1ebafa53ea746fa58e6e157a035874dadb74f251bf",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "15b46b7a8bd5c55cd886b06351bf04e230f22533bea628da29527a37e218a7f7"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 0,
+          "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Infinite history skips GC",
+        "exit_code": 0,
+        "output": {
+          "skip": [
+            "509d87ab"
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      },
+      {
+        "name": "Check infinite history",
+        "exit_code": 0,
+        "output": {
+          "selected": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "success": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      }
+    ]
+  },
+  "head-only-and-virtual-base": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b": "56dd1fe50883a98fc4d7dc1ebafa53ea746fa58e6e157a035874dadb74f251bf",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "a1a68a3cef4fb0ab779331a41c4b997641a9fe0910780e6c22c36dfeff8d4156"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 0,
+          "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Head-only dry-run includes virtual head and protects its base",
+        "exit_code": 0,
+        "output": {
+          "selected": [
+            "509d87ab"
+          ],
+          "count": [
+            "blocks can be removed."
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {
+            "seafile.db/RepoValidSince": {
+              "before": {
+                "rows": 0,
+                "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+              },
+              "after": {
+                "rows": 2,
+                "sha256": "a15ccb52633663e7c269b1cc7d9a94299ac402f4c1e32d976b0fde480efabdf2"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "finite-history-and-merge": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b": "56dd1fe50883a98fc4d7dc1ebafa53ea746fa58e6e157a035874dadb74f251bf",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "6bc80d62bc3afd5859c05e8064f516339c4806bbdecd41aa56c1ec6882086a12"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 2,
+          "sha256": "88b793d1260ea0860106c3d2277d7315f2060ffa19318922e94f2e7b2408f2fc"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Preserve first older commit on both merge parent chains",
+        "exit_code": 0,
+        "output": {
+          "selected": [
+            "509d87ab"
+          ],
+          "count": [
+            "blocks can be removed."
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      },
+      {
+        "name": "Check finite history and virtual base",
+        "exit_code": 0,
+        "output": {
+          "selected": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "success": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      }
+    ]
+  },
+  "recoverable-trash-store": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b": "56dd1fe50883a98fc4d7dc1ebafa53ea746fa58e6e157a035874dadb74f251bf",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "6bc80d62bc3afd5859c05e8064f516339c4806bbdecd41aa56c1ec6882086a12"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 2,
+          "sha256": "88b793d1260ea0860106c3d2277d7315f2060ffa19318922e94f2e7b2408f2fc"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Explicit recoverable trash store is skipped",
+        "exit_code": 0,
+        "output": {
+          "finished": [
+            "=== GC is finished ==="
+          ],
+          "no-candidate": []
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      }
+    ]
+  },
+  "missing-block": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b": "56dd1fe50883a98fc4d7dc1ebafa53ea746fa58e6e157a035874dadb74f251bf",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "6bc80d62bc3afd5859c05e8064f516339c4806bbdecd41aa56c1ec6882086a12"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 2,
+          "sha256": "88b793d1260ea0860106c3d2277d7315f2060ffa19318922e94f2e7b2408f2fc"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Check missing retained block",
+        "exit_code": 0,
+        "output": {
+          "selected": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "success": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "missing": [
+            "2643cf0ee2b74dbc3f1dbcaeb439a0095b173d83"
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      }
+    ]
+  },
+  "missing-boundary-tree": {
+    "initial": {
+      "objects": {
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/18/8327c4307ea87aea5fa4ba8eab013fa0615c3d": "36c40a21b7de326544be98c1bffc4d4e14f16e07afd9dab13b6d55b3bfee4e99",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/19/0a9b325291342609f68273447890bb3e2c1783": "a42641bbde7fc0f0a029a4d3e846a30581b9e7889356fd8e13769cb6aff2db2f",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+        "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/e4/fdb75ea86528d0666157efa304476420950476": "b508738eaa8f7039f2a4640cf42913f9d7b5dd733afabaf6b811b7cca383b36e",
+        "blocks/8b147ee0-304b-4243-a641-cc68725cb7a4/6b/4674d761308b01eeff576fa6f15efd132140ee": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+        "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
+        "commits/21731d14-3618-4806-a14e-3a36d8dd6ae0/cb/bfb213a33ec3544c1e9e9451ada6890d31b7ad": "03e262fe7729b2169f9f5cd88f5526e611e6304ffd73e24bf6f16e86d23f550f",
+        "commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "a26813e2ae7524a8a7beb752769683bfe39711ff6505b6b84e44a72de4c4e0d0",
+        "commits/2dc71703-f10e-4d15-ad38-42b7572d97b4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "9de8d89b95b46d9522ba0bc68bc9b999e06dcda9d4f4553e5b7b3270bc3cec46",
+        "commits/39462fe9-d263-4ed6-bf0d-99246e786d4d/cc/46485b4817d6dbca0376865c9c90a8eeefc58f": "11ada8d6aa2c78f33a810971f4bae467e5b7c625ff9a221c676aac260cf3b8f7",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/71/a5e5ae771850fba29bc04f49d888f378133668": "ad122fbdc653b3593e0efa124ad91e6f9399949fa39dfff7495cde793275dbf4",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/75/54e9668e979fd1b50d416f4d80700c77dd8dc4": "c41da6e4e83064e985c7cb956ebbf83af6c7ccd1d58cc3ec331f9057e3a4a186",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/84/c2e5517c599dc8a5c7b2e72a3fd6dc583ef87c": "8871f90ad657ad02d5bf118e284598409a736cd21f3d88de6b4c2b90d43c0cfc",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e7/6a390a62730a070812b854e1d89571d4bde9d7": "0393a884ba8e22b4ff9a6a4f91312c84281dc1a77e43ca5b4b2b2dee0707219f",
+        "commits/509d87ab-3656-4b95-923d-d9d5e3724a61/e8/480dfdf02ed21f90fad1a03a14118b822b3f05": "503f488f712910232d7b920f95587fa1365d13b94c085747953f55dec5ccd1dc",
+        "commits/596d6516-9c92-4106-8ff1-1ef808f62be4/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "960ea22d4585ee933d94d1af7053ddcf3bb47346281bcb68ebce53393f3a105b",
+        "commits/8b147ee0-304b-4243-a641-cc68725cb7a4/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+        "commits/8c8db9f5-a99a-46ef-b18a-917249dbaccb/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "86a456ceae57224a95aada023843e518e7c7d37e3fffdd0a3cae97245517ca31",
+        "commits/d06e2808-4117-4678-b577-a87d60486786/57/d09165b3d96321c06af1e573424abc45855f52": "71f1935ba66b47456597bd1220816684f8ee37561fadc76d1f83604079da46fe",
+        "commits/d0e8d3ca-9855-4f51-a8dc-af711a6638d9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "fa5ee3e38e5b77257ffbc335e39c8fe28041ab3c6bb4d11cf0a8d05d9a126ba8",
+        "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
+        "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/de/e88b3c6200dd7235e03eb944f0a3ba428b5ca6": "2a3fab8a66a83ec4f87b016ce0666bd9ad67f783a72f866ad965921f15c9d4b3",
+        "commits/f8201c09-e264-43fc-a062-1ddc27c9e25d/57/d09165b3d96321c06af1e573424abc45855f52": "5d90a4df287f2e3a6c86e2af57d073429a566a6150b37fd682a73d45dd71a345",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/09/ca85ee9ee5ad33ff6c865a420dc97e14aabe28": "d74fa69fdcf2aa7467d773ff78bd126c06598448b7f195c440d0b6352131cf81",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/29/66f5ac5b482adcec8828835354189b525117e2": "b5a32292e7aeabf62d4950cc1cac7abba8fccd2292428b773d5a149bbc516ed9",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/2a/ada3edbaed1bd3ffbe41852011f588f14616ef": "9705dfb0b36c4126bbc3c60d4f86714c8787ac994ef8152160d2c149c5877e22",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/6b/8f385da6cf738708c1b70b4ee1cf907312cd7d": "78d717d5fbc7c9e822cd7eab7ade3f657306e88d3296a51ce3b1278c47c2f03a",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/72/ad0aaa67bf79868992d0aba819983d9ae3ccb8": "2c439fdfe11df7522d3800908be880f1366a4eda7e14b0e49508a8d901b5a840",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/8a/1ee1b641bc943c8ffc6835cffe4b5eeb1ef3d6": "0713b6adf258159bcb317cce9745d2b6b120b33304dde9c1383e23d36b0d32ab",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/97/461a1f09be8487ff89e3961693854db80401b4": "3ac6e5d273f2d87adb4fbb9d5c8863ce8bb759713d9986be5025310aa697a142",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/b7/337b39fc1356fe1e77ecb78e7fdd9eb4dd5282": "b1bdce18bcdde4dbb8d0cb4ff95ebbc103febdca1d1ff034fa570232ab9defba",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bb/88359a2784ed36da7f09cd1969eaea5ce47d0a": "eae94680b9ca0bbcb4d1638ee4a9f7b8e32873c1520cbbe4df6b88b599aaef1f",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/bd/f4110773323b04d37715a8715d1c188d9b686c": "9463e6bcc6b32bc9e7244ddf2afe9611a2082923d7a306655fb92428c5d49801",
+        "fs/509d87ab-3656-4b95-923d-d9d5e3724a61/ef/11dfdac2d0ef7c7cc8288cc467264eb5a33916": "ce6b8e3b24c237b97ea4d51f6d682fd939126c9d75d28c11d0db4312f79931d7",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/55/f2480d62acd70332091a882daee4369f9a9c68": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+        "fs/8b147ee0-304b-4243-a641-cc68725cb7a4/e2/058328fa6adf3e430012b2205182db2f5e12b2": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/18/877351387141759db24206cb6637ae0188fba0": "921bb4f68176342450d9470578b48d7d57144ccf73240990fa17909df79aac93",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/22/f820445459a631a8f055a9d97113e5db9fba3c": "7ad4ed2fbc30be89b31c146202587727f950cfc0246245a450977fb19ad1b500",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/4a/90900a8b48e171da02702726d99d7337f87901": "ab4853559cf343e1b952338cd36099e339df3d9d9c2673d1ff0754b91cb871b0",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/90/d81dbcaf49f5a229482eb35a481b2934a4c716": "3a0669b9294ee77459f69da3d2ee7d1648eef0f6833cc3f8659caec448c12083",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/ac/86bc1bc796bd5db90f8b6ce6a1c14a1c3de07e": "00e47c307ec27aeac4bedd2fba56bc083815d95caf8d8e51790f444229d6bd5d",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/be/55ed58be0750cc65f3310e595d14684bd27d2c": "c329cf6d9c3c15f9048281c2fffa7eaf0f49a889d67db036fcf6f9a79a45d118",
+        "fs/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/fb/a017ac82c007510a4dbd3436063c5e9e978675": "92a8dd5d1f3b16b6f51a38d98b7bd04c0fb53e705102b7b2cfd96c9eaa840f21"
+      },
+      "sqlite": {
+        "seafile.db/Branch": {
+          "rows": 14,
+          "sha256": "d62df74654752796797aad01f9a8c5e239e8b89b68910cedf9add66ec3550841"
+        },
+        "seafile.db/FileLockTimestamp": {
+          "rows": 0,
+          "sha256": "0d4352c0034a5b45ae49e9cf89773381c95736944c799c540b9e5c6faaee04f0"
+        },
+        "seafile.db/FileLocks": {
+          "rows": 0,
+          "sha256": "6b374fa0c804965c5dd39838854b1182a0eb8ea9fbb9a80f772aeb621266132a"
+        },
+        "seafile.db/FolderGroupPerm": {
+          "rows": 0,
+          "sha256": "b689244b07418acd1f3d1a36b7a7e3f477dc67591357f5d98d5a4d921560a8f6"
+        },
+        "seafile.db/FolderPermTimestamp": {
+          "rows": 0,
+          "sha256": "5940c02a1c4072d35aec07a96902a9c9ca32ce0bc482465197e14552b6705e81"
+        },
+        "seafile.db/FolderUserPerm": {
+          "rows": 0,
+          "sha256": "bcd958074d15704902117c982d9b1032cffa1d3faacb64bdf2608d30750b7f12"
+        },
+        "seafile.db/GarbageRepos": {
+          "rows": 0,
+          "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+        },
+        "seafile.db/InnerPubRepo": {
+          "rows": 1,
+          "sha256": "7125bd42d271d22df557252fa5714881b4c721caab3ad0303ea8ae6d430731cf"
+        },
+        "seafile.db/OrgGroupRepo": {
+          "rows": 0,
+          "sha256": "10ccbb77bd806202b637de4cc9681ad7752757debb1af11fae6dfa959e4e779c"
+        },
+        "seafile.db/OrgInnerPubRepo": {
+          "rows": 0,
+          "sha256": "caf449f6d3c3b0b8898927c074ff96e86250f79a7d821a79a5f4f821633db157"
+        },
+        "seafile.db/OrgQuota": {
+          "rows": 0,
+          "sha256": "da69eedd6d54a52691827153db5f7ad1ee9f97556a3556c7a1480dd003949921"
+        },
+        "seafile.db/OrgRepo": {
+          "rows": 0,
+          "sha256": "08dbeda62f027427d2284d1086045d9c6743e7638d5a45e2aa380cbdd90d2858"
+        },
+        "seafile.db/OrgSharedRepo": {
+          "rows": 0,
+          "sha256": "f44d2e15ecdb41e2b706740cf6cc04584f05b64cc4156a739ceb4a1745253809"
+        },
+        "seafile.db/OrgUserQuota": {
+          "rows": 0,
+          "sha256": "0d87dbc257f5bda6bed230aab9a4ad658133c1f1f73684d362f5e583e1231d9b"
+        },
+        "seafile.db/Repo": {
+          "rows": 14,
+          "sha256": "539d9854e4690746988534c82769cb6e49588862ec0c5a9b8b326fd67201e94e"
+        },
+        "seafile.db/RepoFileCount": {
+          "rows": 4,
+          "sha256": "8869ab2d3d478ad9d2b0b8d930fa63a57dee852c29f230001ee1298a18dee2cd"
+        },
+        "seafile.db/RepoGroup": {
+          "rows": 6,
+          "sha256": "85c9d20d838eacdff12f00353934d6df053a613f4d08bfd1a67d079b5b4da726"
+        },
+        "seafile.db/RepoHead": {
+          "rows": 14,
+          "sha256": "04c43bd84ef07c6dc1e00721fd31fda591164d5520aff5f7407737339d7f3a46"
+        },
+        "seafile.db/RepoHistoryLimit": {
+          "rows": 1,
+          "sha256": "6bc80d62bc3afd5859c05e8064f516339c4806bbdecd41aa56c1ec6882086a12"
+        },
+        "seafile.db/RepoInfo": {
+          "rows": 12,
+          "sha256": "05035ec0ffe582882310b99ec3162d4ffb8eb8cd7aa4d1001e55ef921d4913b6"
+        },
+        "seafile.db/RepoOwner": {
+          "rows": 14,
+          "sha256": "07b5bcfc867f387b3189af228642c717f882ba6efb24d3af2d383809830882b0"
+        },
+        "seafile.db/RepoSize": {
+          "rows": 4,
+          "sha256": "70ce04f6cfdd929b504c93464562ef19e4f9b1074396419d2e32ffb2904e02a5"
+        },
+        "seafile.db/RepoStorageId": {
+          "rows": 0,
+          "sha256": "21c0912c1cf6717537fd8503621ad8c1054b2cf461c8ecd49a1cdff3f5219fcb"
+        },
+        "seafile.db/RepoSyncError": {
+          "rows": 0,
+          "sha256": "cabf29c4f1e42230048eeb85714ecd18e968f0ea2400817404ea1e7776f774a6"
+        },
+        "seafile.db/RepoTokenPeerInfo": {
+          "rows": 0,
+          "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+        },
+        "seafile.db/RepoTrash": {
+          "rows": 1,
+          "sha256": "9d6eb52f8c926084bd15a1cb7b8db17517ef6ea6f83ce8eeacadae1e6a6eed34"
+        },
+        "seafile.db/RepoUserToken": {
+          "rows": 0,
+          "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+        },
+        "seafile.db/RepoValidSince": {
+          "rows": 2,
+          "sha256": "88b793d1260ea0860106c3d2277d7315f2060ffa19318922e94f2e7b2408f2fc"
+        },
+        "seafile.db/RoleQuota": {
+          "rows": 0,
+          "sha256": "c29eaabb8d5d388bda1a41016adff7a99420db74c48ca2d5710bc088ebf58c86"
+        },
+        "seafile.db/SeafileConf": {
+          "rows": 0,
+          "sha256": "5bdd5357bdf4138a903e6f087b349744cd3414a63c27ff0ccd4fd8313a577c52"
+        },
+        "seafile.db/SharedRepo": {
+          "rows": 6,
+          "sha256": "f884d841fe732c2764bdc2787106128baaf0cad1f12686fb0437403fcb3103cb"
+        },
+        "seafile.db/SystemInfo": {
+          "rows": 1,
+          "sha256": "7184012a297d5156590cb7c6d887eb43e3d456402b4e77a23be614f850996fd6"
+        },
+        "seafile.db/UserQuota": {
+          "rows": 0,
+          "sha256": "f44570eba78bc7953aabc2530d78b4a091874b87394d7d76bd54edc666b0afc3"
+        },
+        "seafile.db/UserShareQuota": {
+          "rows": 0,
+          "sha256": "da01cb67156a30571cb69590e867edb88d9e1327912fb616ccd679a1f49dc66f"
+        },
+        "seafile.db/VirtualRepo": {
+          "rows": 5,
+          "sha256": "faed95601de9fae215a91e58f04dd5541d64daf0bf39af49964449440d07e135"
+        },
+        "seafile.db/WebAP": {
+          "rows": 0,
+          "sha256": "1b9c854587c5ceeba607b8b6ff17ceda0378c80af81d119d0cf00f7108434fdf"
+        },
+        "seafile.db/WebUploadTempFiles": {
+          "rows": 0,
+          "sha256": "243ec3e9ac87c58b5a93af0945e238811822d9ad90052b8939c483df02609554"
+        },
+        "config.db/Config": {
+          "rows": 0,
+          "sha256": "dc46bf7bae78afa5f4fe5b49baad605b17cbd95e43128ed9de608de97187363b"
+        },
+        "usermgr.db/Binding": {
+          "rows": 0,
+          "sha256": "c9310d30d57fd8369c7343149c92e60d661104aed0cf4f9cecaa9ad70e91ff9c"
+        },
+        "usermgr.db/EmailUser": {
+          "rows": 6,
+          "sha256": "d5ceedacb2624d017dde0b4e45880b1a0d7cf36acb9eb697792773079408d61c"
+        },
+        "usermgr.db/LDAPConfig": {
+          "rows": 0,
+          "sha256": "bc534b2a5a0178c6840a7f2ae8c0a5e75d315723d53f95bb1ccd277ff8a28830"
+        },
+        "usermgr.db/LDAPUsers": {
+          "rows": 0,
+          "sha256": "bf369b246194f094127fc341afce93ca4de0f170d4041eddbb74f82c9a300deb"
+        },
+        "usermgr.db/UserRole": {
+          "rows": 0,
+          "sha256": "78d90a2b6f7734210599476de055ee99f82fbac67824f1b50a4db8040f929257"
+        },
+        "usermgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "5106d574915586396cbad149216dcf419a4ae8eee0d13fd23b495544c80c2155"
+        },
+        "groupmgr.db/Group": {
+          "rows": 3,
+          "sha256": "8d49d5afca3349c7331069c3b1b2bd2193c00a5ef25724ac317d51789556dd2c"
+        },
+        "groupmgr.db/GroupDNPair": {
+          "rows": 0,
+          "sha256": "717806eb3e542fa219adfaa8a45438ae09bd9e2b6186010e757cf10d15cbba83"
+        },
+        "groupmgr.db/GroupStructure": {
+          "rows": 2,
+          "sha256": "a9f5fa357562e1227824ed70c44e633f08f397cb6b085c5fed2eec37b9ec8368"
+        },
+        "groupmgr.db/GroupUser": {
+          "rows": 5,
+          "sha256": "6ab7ad21b2b549d8b7c9e20e385bce242b1de6c63c23f544c5873d36174e873c"
+        },
+        "groupmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "412a676ba43bad200a1192c0864c50915eeed520ad2a1d6d8c15339411639816"
+        },
+        "orgmgr.db/OrgGroup": {
+          "rows": 0,
+          "sha256": "7861780527eda213e9b18b2a0abdfbe8853287ba695e64a9d813f9849ff62808"
+        },
+        "orgmgr.db/OrgUser": {
+          "rows": 3,
+          "sha256": "9768a0c2dbd20437d802ca6a56ef9982494c76edf5f23d7aed749c48315ee4b3"
+        },
+        "orgmgr.db/Organization": {
+          "rows": 2,
+          "sha256": "8f6b27cc18f5ba40d682df8876794bd8d00bdffbba7182244ee57551bf5737fa"
+        },
+        "orgmgr.db/sqlite_sequence": {
+          "rows": 1,
+          "sha256": "81295bd4209b7fc889f606fc7c5507774cd1d89a4fa0a8f9dce670801b5ce254"
+        }
+      }
+    },
+    "steps": [
+      {
+        "name": "Check missing retained tree",
+        "exit_code": 255,
+        "output": {
+          "selected": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "failed": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ]
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      },
+      {
+        "name": "Incomplete walk offers no candidate",
+        "exit_code": 0,
+        "output": {
+          "finished": [
+            "=== GC is finished ==="
+          ],
+          "no-candidate": []
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {}
+        }
+      }
+    ]
+  }
+}
