@@ -1,0 +1,186 @@
+{
+  "runner": "http",
+  "profiles": {
+    "sync-after-restore": {
+      "snapshot": "permissions",
+      "management": true,
+      "config": {
+        "fileserver": {
+          "verify_client_blocks_after_sync": true
+        }
+      },
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "base": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+        "left_commit_id": "4f0fa23f20fb8dfd4dd796e519b477bc4dace1a9",
+        "left_root_id": "e82a803dbf50511f54bf02c248955019652a7410",
+        "left_file_id": "3e2b34bbff3c77d974f11cafb6840a4e63b0e687",
+        "left_block_id": "16bdc71ad5231611b8306ceeac059bbfe1f23cb0",
+        "left_filename": "left-device.txt"
+      },
+      "c_setup": [
+        {
+          "name": "issue-token",
+          "rpc": [
+            "seafile_generate_repo_token",
+            "$repo",
+            "$owner"
+          ],
+          "capture": "token",
+          "capture_pattern": "[0-9a-f]{40}"
+        },
+        {
+          "name": "C soft-deletes the synchronized library",
+          "rpc": [
+            "seafile_destroy_repo",
+            "$repo"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Restore C trash",
+          "rpc": [
+            "restore_repo_from_trash",
+            "$repo"
+          ]
+        },
+        {
+          "name": "head-unchanged-before-restart",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "upload-permission",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/permission-check/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "op": "upload"
+            }
+          }
+        },
+        {
+          "name": "retry-commit-on-restart",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/{left_commit_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "eyJjb21taXRfaWQiOiAiNGYwZmEyM2YyMGZiOGRmZDRkZDc5NmU1MTliNDc3YmM0ZGFjZTFhOSIsICJyb290X2lkIjogImU4MmE4MDNkYmY1MDUxMWY1NGJmMDJjMjQ4OTU1MDE5NjUyYTc0MTAiLCAicmVwb19pZCI6ICIyNTI2ZjFjYS02MzViLTRlYjQtYmFmMy0wZGI3ZmMyMGZmNzciLCAiY3JlYXRvcl9uYW1lIjogIm93bmVyQGV4YW1wbGUudGVzdCIsICJjcmVhdG9yIjogIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCAiZGVzY3JpcHRpb24iOiAiQWRkZWQgXCJsZWZ0LWRldmljZS50eHRcIiIsICJjdGltZSI6IDE3OTU2MjUyMjksICJwYXJlbnRfaWQiOiAiMGQ1YTRhNGFjNjEyMzgwYzJjYjI1YjliMzM0N2VlNzgwZmM3NWFiOSIsICJzZWNvbmRfcGFyZW50X2lkIjogbnVsbCwgInJlcG9fbmFtZSI6ICJwcml2YXRlIiwgInJlcG9fZGVzYyI6ICJTeW50aGV0aWMgcGVybWlzc2lvbiBmaXh0dXJlIiwgInJlcG9fY2F0ZWdvcnkiOiBudWxsLCAibm9fbG9jYWxfaGlzdG9yeSI6IDEsICJ2ZXJzaW9uIjogMX0="
+          }
+        },
+        {
+          "name": "retry-fs-on-restart",
+          "http": {
+            "method": "POST",
+            "path": "/repo/{repo}/recv-fs/",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "ZTgyYTgwM2RiZjUwNTExZjU0YmYwMmMyNDg5NTUwMTk2NTJhNzQxMAAAAJ14nCWNyw6DIBBFf8Wwbht5CNhV/6PpAmRIJlE0QKyt8d+LdDVzbubc2YnDCCEncm+eO0FXJuHALBfWes8HpVyvhKd0MN5KLVojQHLbgtSKXBoyzQ6KwznV+o/oEeJZM78DxAdsZlpGuGVIuQoZp9Ogqu8k6xjrSxhMzcgIPl8drDgUYav3Cb/1QXu8CuXPUqmsK8SEczirjh/HPTpeM2UyYjM0YmJmZjNjNzdkOTc0ZjExY2FmYjY4NDBhNGU2M2IwZTY4NwAAAF94nBXLTQqAIBBA4avErFs4SvZzlYhoxgmkyMgIKrp7uvve4r1Aa+Bl9C5CV/SAlhzXOLlKG7SI1BhlWWRiVbVEs+CsDZOCoSwg+kfSZVTyee/ZmHjJEX3Ycn0/VxIbpQ=="
+          }
+        },
+        {
+          "name": "left-put-block",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "body_base64": "bGVmdCBzeW50aGV0aWMgZGVza3RvcCB1cGxvYWQK"
+          }
+        },
+        {
+          "name": "fast-forward-first",
+          "http": {
+            "method": "PUT",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "status",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            },
+            "query": {
+              "head": "$left_commit_id"
+            }
+          }
+        },
+        {
+          "name": "first-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "Soft-delete the library with the synced head",
+          "rpc": [
+            "seafile_destroy_repo",
+            "$repo"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C restores the synced head",
+          "rpc": [
+            "restore_repo_from_trash",
+            "$repo"
+          ]
+        },
+        {
+          "name": "first-head",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/commit/HEAD",
+            "response": "json",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        },
+        {
+          "name": "c-loads-left-file",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$repo",
+            "/left-device.txt"
+          ]
+        },
+        {
+          "name": "c-reads-left-block",
+          "http": {
+            "method": "GET",
+            "path": "/repo/{repo}/block/{left_block_id}",
+            "response": "bytes",
+            "headers": {
+              "Seafile-Repo-Token": "$token"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

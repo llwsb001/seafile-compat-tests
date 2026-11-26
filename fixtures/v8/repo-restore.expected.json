@@ -1,0 +1,310 @@
+{
+  "alternate-delete-restore-and-continue-writing": {
+    "c_setup": [
+      {
+        "name": "C shares the library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C writes a recoverable payload",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "Seed statistics and capture original head",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C soft-deletes its library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "trash": [
+            [
+              "$head",
+              "owner@example.test",
+              69
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "Reject invalid library ID",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "Restore C trash with original metadata",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$head"
+            ]
+          ],
+          "owner": [
+            [
+              "owner@example.test"
+            ]
+          ],
+          "size": [
+            [
+              69,
+              "$head"
+            ]
+          ],
+          "info": [
+            [
+              "private",
+              1,
+              0,
+              "owner@example.test",
+              0
+            ]
+          ],
+          "branch": [
+            [
+              "master"
+            ]
+          ],
+          "trash": [],
+          "shares": [
+            [
+              0
+            ]
+          ],
+          "tokens": [
+            [
+              1
+            ]
+          ],
+          "file_count": [
+            [
+              1
+            ]
+          ]
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "Restored item is no longer in trash",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "Owner can write restored library",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "Old share remains revoked",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "Restored content survives a restart",
+        "raw": {
+          "ret": "e8db02b0cd398c1048df384d063110f209f7af2a"
+        },
+        "python": {
+          "ret": "e8db02b0cd398c1048df384d063110f209f7af2a"
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "Upload metadata advances restored head",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$new_head"
+            ]
+          ]
+        },
+        "commits": {
+          "updated": {
+            "root_entries": [
+              "restore.txt",
+              "next.txt"
+            ],
+            "description": "Added \"next.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "Target soft-deletes its updated library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C restores target trash",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$new_head"
+            ]
+          ],
+          "trash": []
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "C continues writing to the library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ]
+  },
+  "missing-trash-head-remains-retryable": {
+    "steps": [
+      {
+        "name": "Missing head prevents restore",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "head": [],
+          "owner": [],
+          "trash": [
+            [
+              "1111111111111111111111111111111111111111",
+              "owner@example.test",
+              28
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Trash owner still exists",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        }
+      },
+      {
+        "name": "Trash listing skips missing head",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "Retry still retains the trash reference",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "head": [],
+          "trash": [
+            [
+              "1111111111111111111111111111111111111111",
+              "owner@example.test",
+              28
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

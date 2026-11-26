@@ -1,0 +1,496 @@
+{
+  "scope-and-retry": {
+    "c_setup": [
+      {
+        "name": "C creates one",
+        "raw": {
+          "ret": "$one"
+        },
+        "python": {
+          "ret": "$one"
+        }
+      },
+      {
+        "name": "C creates same-owner",
+        "raw": {
+          "ret": "$same-owner"
+        },
+        "python": {
+          "ret": "$same-owner"
+        }
+      },
+      {
+        "name": "C creates other-owner",
+        "raw": {
+          "ret": "$other-owner"
+        },
+        "python": {
+          "ret": "$other-owner"
+        }
+      },
+      {
+        "name": "C trashes one",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C trashes same-owner",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C trashes other-owner",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "Reject malformed library ID",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "Mark one library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              1
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              0
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              1
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              0
+            ]
+          ],
+          "missing-trash": [
+            [
+              1
+            ]
+          ],
+          "missing-marked": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Mark the same library again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              1
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              0
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              1
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              0
+            ]
+          ],
+          "missing-trash": [
+            [
+              1
+            ]
+          ],
+          "missing-marked": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Empty only the requested owner",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": null
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              1
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              0
+            ]
+          ],
+          "missing-trash": [
+            [
+              1
+            ]
+          ],
+          "missing-marked": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Empty remaining visible trash",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "missing-trash": [
+            [
+              1
+            ]
+          ],
+          "missing-marked": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Explicitly mark hidden trash row",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "missing-trash": [
+            [
+              0
+            ]
+          ],
+          "missing-marked": [
+            [
+              1
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "Repeated empty leaves only the GC markers",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "missing-trash": [
+            [
+              0
+            ]
+          ],
+          "missing-marked": [
+            [
+              1
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C still sees the queued marks",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        },
+        "sqlite": {
+          "one-trash": [
+            [
+              0
+            ]
+          ],
+          "one-marked": [
+            [
+              1
+            ]
+          ],
+          "same-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "same-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "other-owner-trash": [
+            [
+              0
+            ]
+          ],
+          "other-owner-marked": [
+            [
+              1
+            ]
+          ],
+          "missing-trash": [
+            [
+              0
+            ]
+          ],
+          "missing-marked": [
+            [
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "active-library-protection": {
+    "steps": [
+      {
+        "name": "Active library sent to trash deletion RPC",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "active": [
+            [
+              1
+            ]
+          ],
+          "info": [
+            [
+              0
+            ]
+          ],
+          "origin-trash": [
+            [
+              0
+            ]
+          ],
+          "origin-marked": [
+            [
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "failed-mark-is-retryable": {
+    "steps": [
+      {
+        "name": "Insert failure preserves trash",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "DB error: Add deleted record"
+        },
+        "python": {
+          "error": "DB error: Add deleted record"
+        },
+        "sqlite": {
+          "missing-trash": [
+            [
+              1
+            ]
+          ],
+          "missing-marked": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
