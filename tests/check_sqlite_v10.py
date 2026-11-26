@@ -123,6 +123,34 @@ def rejected_import(rpc, workspace, staging, layout_path, repo):
     return len(calls)
 
 
+def staged_replacement_quota(rpc, token, root, staging, layout_path):
+    repo = expect(rpc, "seafile_create_repo", "v10-quota", "", READER, None, 2, None, None)
+    initial = b"the original fixture is longer\n"
+    reduced = b"less\n"
+    first = local_file(staging, "quota-original.stage", initial)
+    second = local_file(staging, "quota-reduced.stage", reduced)
+    name = "payload.txt"
+    check("配额样本原文件导入", 0, expect(rpc, "seafile_post_file", repo, str(first), "/", name, READER))
+    verify_stats(layout_path, repo, {name: initial})
+    db_path = root / "seafile-data/seafile.db"
+    with closing(sqlite3.connect(db_path, timeout=5)) as db, db:
+        db.execute("INSERT INTO UserQuota (user, quota) VALUES (?, ?)", (READER, 1))
+    try:
+        sources = json.dumps([str(second)])
+        result = expect(rpc, "seafile_post_multi_files", repo, "/", json.dumps([name]), sources, READER, 1)
+        check("超配额的库仍可缩小现有文件", len(reduced), json.loads(result)[0]["size"])
+        web_download(repo, token, name, reduced)
+        verify_stats(layout_path, repo, {name: reduced})
+        before = head(layout_path, repo)
+        result = call_raw(rpc, ["seafile_post_multi_files", repo, "/", json.dumps(["extra.txt"]), sources, READER, 0])
+        check("增加用量仍受配额约束", 519, result.get("err_code"))
+        check("配额拒绝保持 head", before, head(layout_path, repo))
+    finally:
+        with closing(sqlite3.connect(db_path, timeout=5)) as db, db:
+            db.execute("DELETE FROM UserQuota WHERE user = ?", (READER,))
+    return True
+
+
 def ciphertext_blocks(rpc, repo, filename):
     file_id = expect(rpc, "seafile_get_file_id_by_path", repo, "/" + filename)
     blocks = expect(rpc, "seafile_list_file_blocks", repo, file_id, 0, 0)
@@ -266,6 +294,8 @@ def exercise(args, workspace, implementation):
                 observed["staged_import_synced"] = read_back(admin, repo, normal_files)
             if implementation == "go":
                 differences["rejected_staging_requests"] = rejected_import(rpc, workspace, staging, paths, repo)
+                differences["shrinking_replacement_with_full_quota"] = staged_replacement_quota(
+                    rpc, reader, root, staging, paths)
             encrypted, encrypted_files, crypto = encrypted_workflow(args, workspace, rpc, admin, root, paths,
                                                                     verify_stale_client=implementation == "go")
             observed.update(crypto)
