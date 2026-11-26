@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - .github/workflows/sqlite-release.yml
-      - ci/SQLiteFileserver.Dockerfile
-      - ci/*sqlite-release*
+      - ci/**
+      - fixtures/v2/**
       - fixtures/v7/seahub-requirements.lock
-      - fixtures/v8/manifest.json
+      - fixtures/v8/**
       - fixtures/v9/**
       - Makefile
-      - tests/check_sqlite_release.py
+      - tests/**
   workflow_dispatch:
     inputs:
       go_revision:
