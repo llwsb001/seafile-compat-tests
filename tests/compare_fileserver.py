@@ -278,7 +278,8 @@ def await_http(port: int, process=None) -> None:
 
 
 @contextmanager
-def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, environment: dict):
+def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, environment: dict,
+                       *, require_running: bool = False):
     log = rpc_dir / "fileserver.log"
     args = [
         str(binary), "-F", str(root), "-d", str(root / "data"), "-c", str(root / "ccnet"),
@@ -293,6 +294,8 @@ def running_fileserver(binary: Path, root: Path, rpc_dir: Path, port: int, envir
             except (ValueError, OSError) as error:
                 raise ValueError(f"Go fileserver 启动失败：{error}\n{log.read_text()[-4000:]}") from error
             yield process
+            if require_running and process.poll() is not None:
+                raise ValueError(f"{binary} 意外退出（{process.returncode}）\n{log.read_text()[-4000:]}")
         finally:
             if process.poll() is None:
                 process.terminate()
@@ -381,7 +384,7 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
 
 def observe(
     root: Path, profile: dict, c_core: Path, ports: set[int],
-    *, go_core: Path | None = None, go_http: Path | None = None,
+    *, go_core: Path | None = None, go_http: Path | None = None, require_running: bool = False,
 ) -> dict:
     symbols = profile.get("symbols", {}).copy()
     aliases = {}
@@ -416,14 +419,15 @@ def observe(
         core = go_core if use_go else c_core
         routes = substitute(profile["seahub"], symbols) if phase != "c_setup" and "seahub" in profile else None
         seahub = serve_check_access(routes, FIXTURE_JWT) if routes is not None else nullcontext()
-        with seahub, server(core, root, writes=writes, env_overrides=env, extra_args=flags) as (client, socket_path):
+        with seahub, server(core, root, writes=writes, env_overrides=env, extra_args=flags,
+                            require_running=require_running) as (client, socket_path):
             if use_go:
                 # Match the core's fixture-only JWT and keep the SQLite HTTP start isolated.
                 http_env = {
                     "PATH": "/usr/local/bin:/usr/bin:/bin", "JWT_PRIVATE_KEY": FIXTURE_JWT,
                     "SEAFILE_LOG_TO_STDOUT": "true", **env,
                 }
-                with running_fileserver(go_http, root, socket_path.parent, port, http_env):
+                with running_fileserver(go_http, root, socket_path.parent, port, http_env, require_running=require_running):
                     observations[phase] = replay(client, root, port, profile[phase], symbols, aliases, go=True)
             else:
                 try:
