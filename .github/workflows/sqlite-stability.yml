@@ -19,12 +19,17 @@ on:
       go_revision:
         description: 已推送的服务端完整提交 SHA，留空使用当前验收候选
         type: string
+      v10:
+        description: 同一候选执行 v10、Go 持续负载和旧版回归
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   sustained-load:
+    if: ${{ !inputs.v10 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -41,4 +46,65 @@ jobs:
         with:
           name: sqlite-go-stability-results
           path: ${{ runner.temp }}/sqlite-stability/
+          if-no-files-found: error
+
+  functional-release:
+    if: ${{ inputs.v10 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build once and replay v2–v6, v10, Go load and v9
+        env:
+          SQLITE_CI_V10: "1"
+          SQLITE_CI_GO_LOAD: "1"
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-v10"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: sqlite-v10-${{ matrix.arch }}
+          path: ${{ runner.temp }}/sqlite-v10/
+          if-no-files-found: error
+
+  v7-v8:
+    if: ${{ inputs.v10 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Replay v7
+        shell: bash
+        env:
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: |
+          [[ $SQLITE_CI_GO_REVISION =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$RUNNER_TEMP/sqlite-v7-v8"
+          bash ci/test-sqlite-fileserver.sh 2>&1 | tee "$RUNNER_TEMP/sqlite-v7-v8/v7.log"
+      - name: Replay v8 on the same Go source revision
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: |
+          [[ $SQLITE_CI_GO_REVISION =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$RUNNER_TEMP/sqlite-v7-v8"
+          bash ci/test-sqlite-lifecycle.sh 2>&1 | tee "$RUNNER_TEMP/sqlite-v7-v8/v8.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: sqlite-v7-v8-regression
+          path: ${{ runner.temp }}/sqlite-v7-v8/
           if-no-files-found: error
