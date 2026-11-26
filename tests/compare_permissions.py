@@ -8,9 +8,6 @@ from pathlib import Path
 import shutil
 import tarfile
 
-from compare_read_rpc import CompatClient, normalized_response, typed_response
-
-
 DATABASES = {
     "seafile.db": "data/seafile.db",
     "config.db": "ccnet/misc/config.db",
@@ -59,7 +56,7 @@ def prepare(fixtures: Path, scenario: dict, out: Path):
         archive.extractall(out / "data", filter="data")
 
 
-def call_raw(client: CompatClient, request: list):
+def call_raw(client, request: list):
     return json.loads(client.call_remote_func_sync(json.dumps(request)))
 
 
@@ -73,6 +70,8 @@ def redact(value):
 
 
 def different_fields(left, right, path="$"):
+    from compare_read_rpc import normalized_response
+
     if type(left) is type(right) and isinstance(left, dict):
         for key in sorted(left.keys() | right.keys()):
             field = f"{path}.{key}"
@@ -90,6 +89,8 @@ def different_fields(left, right, path="$"):
 
 
 def compare(scenario_set: str, scenario: dict, cases: list, baseline: Path, target: Path) -> int:
+    from compare_read_rpc import CompatClient, normalized_response, typed_response
+
     if not baseline.is_socket() or not target.is_socket() or baseline.samefile(target):
         raise ValueError("需要指向不同实例的两个 Unix socket")
     c_client, target_client = map(CompatClient, (str(baseline), str(target)))

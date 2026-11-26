@@ -1,0 +1,73 @@
+{
+  "profiles": {
+    "same-sqlite-data-after-restart-and-handoff": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test"
+      },
+      "c_setup": [
+        {
+          "name": "C-reads-existing-library",
+          "request": ["seafile_get_repo_owner", "$repo"],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": ["$repo"],
+              "capture": "previous_head"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "publish-empty-file",
+          "request": ["seafile_post_empty_file", "$repo", "/", "v8-lifecycle.txt", "$owner"]
+        },
+        {
+          "name": "read-published-file",
+          "request": ["seafile_get_file_id_by_path", "$repo", "/v8-lifecycle.txt"],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": ["$repo"],
+              "capture": "published_head"
+            }
+          },
+          "commits": {
+            "published": {"repo": "$repo", "store": "$repo", "oid": "$published_head", "parents": ["$previous_head"]}
+          },
+          "time_fields": ["ctime"]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "read-published-file-after-restart",
+          "request": ["seafile_get_file_id_by_path", "$repo", "/v8-lifecycle.txt"]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-published-file",
+          "request": ["seafile_get_file_id_by_path", "$repo", "/v8-lifecycle.txt"]
+        },
+        {
+          "name": "C-publishes-another-file",
+          "request": ["seafile_post_empty_file", "$repo", "/", "v8-c-handoff.txt", "$owner"],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": ["$repo"],
+              "capture": "handoff_head"
+            }
+          },
+          "commits": {
+            "handoff": {"repo": "$repo", "store": "$repo", "oid": "$handoff_head", "parents": ["$published_head"]}
+          },
+          "time_fields": ["ctime"]
+        }
+      ]
+    }
+  }
+}

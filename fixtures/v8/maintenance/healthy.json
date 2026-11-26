@@ -1,0 +1,30 @@
+{
+  "profiles": {
+    "verify-existing-library": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "fsck-default-on-explicit-library",
+          "cli": "fsck",
+          "args": ["2526f1ca-635b-4eb4-baf3-0db7fc20ff77"],
+          "exit_code": 0,
+          "output": {
+            "selected": {"stdout": "Running fsck for repo (2526f1ca-635b-4eb4-baf3-0db7fc20ff77)", "count": 1},
+            "checked": {"stdout": "Checking file system integrity of repo (private)\\(2526f1ca\\)", "count": 1},
+            "finished": {"stdout": "Fsck finished for repo (2526f1ca)", "count": 1}
+          }
+        },
+        {
+          "name": "gc-integrity-on-explicit-library",
+          "cli": "gc",
+          "args": ["-C", "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"],
+          "exit_code": 0,
+          "output": {
+            "selected": {"stdout": "Start to verify repo (2526f1ca-635b-4eb4-baf3-0db7fc20ff77)", "count": 1},
+            "verified": {"stdout": "Verify repo (2526f1ca-635b-4eb4-baf3-0db7fc20ff77) success", "count": 1}
+          }
+        }
+      ]
+    }
+  }
+}
