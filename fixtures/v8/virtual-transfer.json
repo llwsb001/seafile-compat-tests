@@ -290,6 +290,92 @@
             "source": "$a",
             "target": "$b"
           }
+        },
+        {
+          "name": "view-to-origin-move-is-synchronous",
+          "rpc": [
+            "seafile_move_file",
+            "$b",
+            "/",
+            "[\"direct.txt\"]",
+            "$origin",
+            "/teammate/a",
+            "[\"returned.txt\"]",
+            0,
+            "$owner",
+            1,
+            0
+          ]
+        },
+        {
+          "name": "direct-move-removes-view-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$b",
+            "/direct.txt"
+          ],
+          "await_ret": null
+        },
+        {
+          "name": "direct-move-removes-origin-projection-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/b/direct.txt"
+          ],
+          "await_ret": null
+        },
+        {
+          "name": "direct-move-publishes-original-destination",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/returned.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "direct-move-updates-view-and-base-consistently",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$b"
+          ],
+          "virtual_projections": {
+            "target": "$b"
+          }
+        },
+        {
+          "name": "durable-view-jobs-drain",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$b"
+          ],
+          "go_inspect": {
+            "jobs": {
+              "sql": "SELECT count(*) FROM GoFileWriteQueue WHERE repo_id IN (?, ?, ?)",
+              "params": [
+                "$a",
+                "$b",
+                "$origin"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "jobs": [
+              [
+                0
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "jobs": [
+                [
+                  0
+                ]
+              ]
+            }
+          }
         }
       ],
       "after_restart": [
@@ -319,6 +405,15 @@
             "seafile_get_file_id_by_path",
             "$origin",
             "/teammate/a/neighbor.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "C-reads-file-moved-from-view-to-origin",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/teammate/a/returned.txt"
           ],
           "await_ret": "$source_oid"
         }
@@ -625,6 +720,40 @@
           "http": {
             "method": "GET",
             "path": "/files/{download}/moved.txt"
+          }
+        },
+        {
+          "name": "durable-view-jobs-drain",
+          "rpc": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "go_inspect": {
+            "jobs": {
+              "sql": "SELECT count(*) FROM GoFileWriteQueue WHERE repo_id IN (?, ?, ?, ?)",
+              "params": [
+                "$source",
+                "$target",
+                "$origin1",
+                "$origin2"
+              ]
+            }
+          },
+          "await_sqlite": {
+            "jobs": [
+              [
+                0
+              ]
+            ]
+          },
+          "go_expected": {
+            "sqlite": {
+              "jobs": [
+                [
+                  0
+                ]
+              ]
+            }
           }
         }
       ],

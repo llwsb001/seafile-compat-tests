@@ -185,6 +185,52 @@
             "matches_origin": true
           }
         }
+      },
+      {
+        "name": "view-to-origin-move-is-synchronous",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "direct-move-removes-view-source",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "direct-move-removes-origin-projection-source",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "direct-move-publishes-original-destination",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "direct-move-updates-view-and-base-consistently",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "virtual": {
+          "target": {
+            "path": "/team/b",
+            "matches_base": true,
+            "matches_origin": true
+          }
+        }
+      },
+      {
+        "name": "durable-view-jobs-drain",
+        "rpc": {
+          "ret": "owner@example.test"
+        }
       }
     ],
     "after_restart": [
@@ -204,6 +250,12 @@
       },
       {
         "name": "C-sees-the-neighbor-unchanged",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "C-reads-file-moved-from-view-to-origin",
         "rpc": {
           "ret": "$source_oid"
         }
@@ -405,6 +457,12 @@
             "size": 43,
             "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
           }
+        }
+      },
+      {
+        "name": "durable-view-jobs-drain",
+        "rpc": {
+          "ret": "owner@example.test"
         }
       }
     ],
