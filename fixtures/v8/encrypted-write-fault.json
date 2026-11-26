@@ -1,0 +1,175 @@
+{
+  "profiles": {
+    "target-write-failure": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "encrypted-write-fault.tar.gz",
+        "sha256": "3ba2c9f38482e6a1b44075012a831ffba84136efa25b63a51dca582df4bbcc04"
+      },
+      "management": true,
+      "symbols": {
+        "plain": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "aes3": "239640d7-15f0-40ed-91a5-5f01a04a5a4e",
+        "aes4": "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d",
+        "owner": "owner@example.test",
+        "pass3": "v8-fixture-aes3",
+        "pass4": "v8-fixture-aes4",
+        "fault_sample": "fixtures/v8/encrypted-write-fault.txt"
+      },
+      "c_setup": [
+        {
+          "name": "C-seeds-distinct-source",
+          "request": [
+            "seafile_post_file",
+            "$plain",
+            "$fault_sample",
+            "/",
+            "fault-source.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ],
+              "capture": "source_before"
+            },
+            "destination": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "destination_before"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "unlock-encrypted-target",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "ciphertext-write-failure-stops-copy",
+          "request": [
+            "seafile_copy_file",
+            "$plain",
+            "/",
+            "[\"fault-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"unwritable.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "destination": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ciphertext-write-failure-stops-move",
+          "request": [
+            "seafile_move_file",
+            "$plain",
+            "/",
+            "[\"fault-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"unwritable.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "destination": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "destination-never-publishes-path",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$aes4",
+            "/unwritable.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "destination": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-source-and-keeps-both-heads",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$plain",
+            "/fault-source.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "destination": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          },
+          "files": {
+            "original": {
+              "repo": "$plain",
+              "oid": "$source_before",
+              "path": "/fault-source.txt",
+              "sha256": "8e52dbfe6006c8233e7b0cc0fc479a1d6b9bf9ddc0acb2227aea225012f3837c",
+              "verify_blocks": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}

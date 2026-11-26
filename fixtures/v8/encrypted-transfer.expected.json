@@ -1,0 +1,822 @@
+{
+  "copy-encryption": {
+    "c_setup": [
+      {
+        "name": "C-reads-frozen-heads",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "locked-encrypted-source-preserves-heads",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "locked-encrypted-target-preserves-heads",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "wrong-password-does-not-unlock",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Incorrect password"
+        },
+        "python": {
+          "error": "Incorrect password"
+        }
+      },
+      {
+        "name": "source-stays-locked",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "same-library-copy-reuses-ciphertext-without-key",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$same_head"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "unlock-v3",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "same-library-copy-keeps-block-id",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "source": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "0c4c3631df178743bd8d738335eaafd4e28c199b"
+            ]
+          },
+          "target": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "0c4c3631df178743bd8d738335eaafd4e28c199b"
+            ]
+          }
+        }
+      },
+      {
+        "name": "decrypt-encrypted-source-for-plain-destination",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_copy"
+            ]
+          ],
+          "aes3": [
+            [
+              "$same_head"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        },
+        "files": {
+          "plaintext": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "4b3ccd54dba5f293da4b62d51d9fbdbb6aa150a0"
+            ]
+          }
+        }
+      },
+      {
+        "name": "unlock-v4",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "copy-across-distinct-keys-and-cipher-versions",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_copy"
+            ]
+          ],
+          "aes3": [
+            [
+              "$same_head"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_copy"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "ciphertext-has-a-target-key-block-id",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "reencrypted": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "249b622f070f6d9d045c127023f0d4286dc171df"
+            ]
+          }
+        }
+      },
+      {
+        "name": "start-plain-to-encrypted-background-copy",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$copy_task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$copy_task"
+          }
+        }
+      },
+      {
+        "name": "encrypted-background-copy-publishes",
+        "raw": {
+          "ret": {
+            "done": 1,
+            "total": 1,
+            "canceled": false,
+            "failed": false,
+            "failed-reason": null,
+            "successful": true
+          }
+        },
+        "python": {
+          "ret": {
+            "canceled": false,
+            "done": 1,
+            "failed": false,
+            "failed_reason": null,
+            "successful": true,
+            "total": 1
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_copy"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_copy"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_copy"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "target-v3-ciphertext-has-valid-block-id",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "reencrypted": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "0c4c3631df178743bd8d738335eaafd4e28c199b"
+            ]
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-drops-process-local-keys",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "restart-locked-copy-keeps-heads",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_copy"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_copy"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_copy"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "unlock-v3",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "previous-ciphertext-decrypts-after-restart",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "reencrypted": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "0c4c3631df178743bd8d738335eaafd4e28c199b"
+            ]
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "unlock-v4",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-decrypts-the-new-destination-object",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "reencrypted": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "249b622f070f6d9d045c127023f0d4286dc171df"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "move-encryption": {
+    "c_setup": [
+      {
+        "name": "C-reads-frozen-heads",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "unlock-v3",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "move-denied-while-target-key-is-locked",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to move"
+        },
+        "python": {
+          "error": "Failed to move"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "background-move-accepts-task-before-key-check",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$move_task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$move_task"
+          }
+        }
+      },
+      {
+        "name": "background-task-reports-missing-target-key",
+        "raw": {
+          "ret": {
+            "done": 0,
+            "total": 0,
+            "canceled": false,
+            "failed": true,
+            "failed-reason": "Internal error when copy or move",
+            "successful": false
+          }
+        },
+        "python": {
+          "ret": {
+            "canceled": false,
+            "done": 0,
+            "failed": true,
+            "failed_reason": "Internal error when copy or move",
+            "successful": false,
+            "total": 0
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_initial"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "unlock-v4",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "encrypted-move-publishes-both-heads",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_moved"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_moved"
+            ]
+          ]
+        },
+        "commits": {
+          "source": {
+            "root_entries": [],
+            "description": "Deleted \"aes3-source.txt\"",
+            "ctime": "<unix-seconds>"
+          },
+          "target": {
+            "root_entries": [
+              "moved-from-v3.txt",
+              "aes4-source.txt"
+            ],
+            "description": "Added \"moved-from-v3.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "encrypted-move-removes-original-path",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "encrypted-move-uses-the-new-key",
+        "raw": {
+          "ret": {
+            "key": {
+              "length": 64
+            },
+            "iv": {
+              "length": 32
+            }
+          }
+        },
+        "python": {
+          "ret": {
+            "iv": {
+              "length": 32
+            },
+            "key": {
+              "length": 64
+            }
+          }
+        },
+        "files": {
+          "content": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "249b622f070f6d9d045c127023f0d4286dc171df"
+            ]
+          }
+        }
+      },
+      {
+        "name": "unset-target-key",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "explicit-lock-prevents-moving-existing-ciphertext",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to move"
+        },
+        "python": {
+          "error": "Failed to move"
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_initial"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_moved"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_moved"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "unlock-v4-again",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "move-to-clear-repo-stores-plaintext",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "plain": [
+            [
+              "$plain_moved"
+            ]
+          ],
+          "aes3": [
+            [
+              "$aes3_moved"
+            ]
+          ],
+          "aes4": [
+            [
+              "$aes4_after"
+            ]
+          ]
+        },
+        "files": {
+          "content": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+            "blocks": [
+              "4b3ccd54dba5f293da4b62d51d9fbdbb6aa150a0"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
