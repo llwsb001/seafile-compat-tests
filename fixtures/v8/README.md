@@ -26,7 +26,16 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 | `healthy-fsck` | 指定存量库，验证默认检查的退出码和库选择。 |
 | `fsck-check` | 对拍正常、损坏的普通库、旧格式库和虚拟库，验证检查选项和源数据不变。 |
 | `fsck-export` | 对拍导出目录和文件摘要，覆盖空文件、多块文件、Unicode 名称、损坏对象和真实加密库。 |
+| `fsck-repair` | 在独立停服副本修复目录或文件，验证对象写入失败、SQLite 提交失败、重试和新进程读取，最后由 C core 接管。 |
 | `healthy-gc` | 指定存量库，验证 `-C` 完整性检查的退出码和库选择。 |
+
+修复使用独立入口。运行器比较主分支是否发布、提交父引用、文件树和 SHA-256，校验同一副本上 Go core 重启和 C core 接管。用 `SEAFILE_TARGET_IMPL=c` 可独立回放 C/C。
+
+```sh
+make test-sqlite-fsck-repair FIXTURES_DIR=fixtures/v8 SEAFILE_TARGET_IMPL=go \
+  SEAFILE_BASELINE_BIN="$C_CORE" SEAFILE_BASELINE_FSCK_BIN="$C_FSCK" \
+  SEAFILE_TARGET_CORE_BIN="$GO_CORE" SEAFILE_TARGET_FSCK_BIN="$GO_FSCK"
+```
 
 ## 增加场景
 
