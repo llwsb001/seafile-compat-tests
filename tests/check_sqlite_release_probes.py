@@ -68,7 +68,7 @@ with sqlite3.connect(sys.argv[1]) as db:
     return results
 
 
-def database_state(root, repos, *, go):
+def database_state(root, repos, *, read_queue):
     path = root / "data/seafile.db"
     identifiers = list(repos.values())
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.2)) as db:
@@ -79,14 +79,14 @@ def database_state(root, repos, *, go):
                WHERE Branch.name = 'master' AND Branch.repo_id IN (?, ?, ?)""",
             identifiers,
         ).fetchall()
-        pending = db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0] if go else None
+        pending = db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0] if read_queue else None
         return {"journal": db.execute("PRAGMA journal_mode").fetchone()[0], "pending": pending,
                 "heads": {repo: dict(zip(("head", "base", "size", "files", "stats_head"), values))
                           for repo, *values in rows}}
 
 
 def check_final(root, repos, payloads, *, go):
-    state = database_state(root, repos, go=go)
+    state = database_state(root, repos, read_queue=go)
     check("已测试库的持久 head", sorted(repos.values()), sorted(state["heads"]))
     projection = virtual_projections(root, {"view": repos["view"]})["view"]
     check("视图对应 base 和原库 head", [True, True], [projection["matches_base"], projection["matches_origin"]])
@@ -169,7 +169,9 @@ def scheduled_load(root, rpc, pids, arm, result):
         result["sampling"] = metrics
         observations = [observers.submit(observe, start, origin_lookup, result["rpc"])]
         if arm != "C":
-            observations.append(observers.submit(observe, start, lambda _: database_state(root, repos, go=go), result["sql"]))
+            observations.append(observers.submit(
+                observe, start, lambda _: database_state(root, repos, read_queue=False), result["sql"],
+            ))
         for index in range(WRITES_PER_REPO):
             for label, offset in (("web", 0), ("view", 0.15)):
                 writes.append(writers.submit(timed_upload, start, INTERVAL * index + offset,
@@ -217,7 +219,7 @@ def attempt(args, arm, output):
             init_instance(args, root, workspace)
             with resources(args, root, workspace), runtime(args, root, workspace, go=go) as (rpc, pids):
                 payloads = scheduled_load(root, rpc, pids, arm, result)
-            result["offline"] = database_state(root, result["repos"], go=go)
+            result["offline"] = database_state(root, result["repos"], read_queue=go)
             check_final(root, result["repos"], payloads, go=go)
             result["offline"]["trees"] = check_persisted_files(root, result["repos"], result["offline"], payloads)
             with closing(sqlite3.connect(root / "data/seafile.db")) as db:
