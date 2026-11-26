@@ -335,20 +335,20 @@
         "raw": {
           "ret": [
             {
-              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo-name": "personal",
-              "head-id": "$other_head",
-              "owner-id": "owner@example.test",
-              "size": 0,
-              "del-time": "<unix-seconds>",
-              "encrypted": false
-            },
-            {
               "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo-name": "private",
               "head-id": "$origin_head",
               "owner-id": "owner@example.test",
               "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
               "del-time": "<unix-seconds>",
               "encrypted": false
             }
@@ -359,20 +359,20 @@
             {
               "del_time": "<unix-seconds>",
               "encrypted": false,
-              "head_id": "$other_head",
-              "owner_id": "owner@example.test",
-              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo_name": "personal",
-              "size": 0
-            },
-            {
-              "del_time": "<unix-seconds>",
-              "encrypted": false,
               "head_id": "$origin_head",
               "owner_id": "owner@example.test",
               "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo_name": "private",
               "size": 69
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
             }
           ]
         }
@@ -382,35 +382,6 @@
         "raw": {
           "ret": [
             {
-              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo-name": "personal",
-              "head-id": "$other_head",
-              "owner-id": "owner@example.test",
-              "size": 0,
-              "del-time": "<unix-seconds>",
-              "encrypted": false
-            }
-          ]
-        },
-        "python": {
-          "ret": [
-            {
-              "del_time": "<unix-seconds>",
-              "encrypted": false,
-              "head_id": "$other_head",
-              "owner_id": "owner@example.test",
-              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo_name": "personal",
-              "size": 0
-            }
-          ]
-        }
-      },
-      {
-        "name": "Admin can fetch second page",
-        "raw": {
-          "ret": [
-            {
               "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo-name": "private",
               "head-id": "$origin_head",
@@ -431,6 +402,35 @@
               "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo_name": "private",
               "size": 69
+            }
+          ]
+        }
+      },
+      {
+        "name": "Admin can fetch second page",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
             }
           ]
         }
@@ -500,20 +500,20 @@
         "raw": {
           "ret": [
             {
-              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo-name": "personal",
-              "head-id": "$other_head",
-              "owner-id": "owner@example.test",
-              "size": 0,
-              "del-time": "<unix-seconds>",
-              "encrypted": false
-            },
-            {
               "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo-name": "private",
               "head-id": "$origin_head",
               "owner-id": "owner@example.test",
               "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
               "del-time": "<unix-seconds>",
               "encrypted": false
             }
@@ -524,20 +524,20 @@
             {
               "del_time": "<unix-seconds>",
               "encrypted": false,
-              "head_id": "$other_head",
-              "owner_id": "owner@example.test",
-              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
-              "repo_name": "personal",
-              "size": 0
-            },
-            {
-              "del_time": "<unix-seconds>",
-              "encrypted": false,
               "head_id": "$origin_head",
               "owner_id": "owner@example.test",
               "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
               "repo_name": "private",
               "size": 69
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
             }
           ]
         }
