@@ -107,7 +107,7 @@
         }
       },
       {
-        "name": "sibling-view-move-runs-background-copy",
+        "name": "sibling-view-copy-runs-as-a-background-task",
         "rpc": {
           "ret": {
             "background": true,
@@ -129,9 +129,9 @@
         }
       },
       {
-        "name": "source-view-no-longer-contains-file",
+        "name": "source-view-retains-file",
         "rpc": {
-          "ret": null
+          "ret": "$source_oid"
         }
       },
       {
@@ -141,13 +141,13 @@
         }
       },
       {
-        "name": "origin-no-longer-contains-moved-source",
+        "name": "origin-destination-preserves-bytes",
         "rpc": {
-          "ret": null
+          "ret": "$source_oid"
         }
       },
       {
-        "name": "origin-destination-preserves-bytes",
+        "name": "origin-retains-the-sibling-copy-source",
         "rpc": {
           "ret": "$source_oid"
         }
@@ -159,7 +159,7 @@
         }
       },
       {
-        "name": "destination-view-stats-reflect-copied-and-moved-files",
+        "name": "destination-view-stats-reflect-both-copies",
         "rpc": {
           "ret": {
             "file-count": 2,
@@ -187,7 +187,7 @@
         }
       },
       {
-        "name": "view-to-origin-move-is-synchronous",
+        "name": "view-to-origin-copy-is-synchronous",
         "rpc": {
           "ret": {
             "background": false,
@@ -196,25 +196,25 @@
         }
       },
       {
-        "name": "direct-move-removes-view-source",
-        "rpc": {
-          "ret": null
-        }
-      },
-      {
-        "name": "direct-move-removes-origin-projection-source",
-        "rpc": {
-          "ret": null
-        }
-      },
-      {
-        "name": "direct-move-publishes-original-destination",
+        "name": "direct-copy-keeps-view-source",
         "rpc": {
           "ret": "$source_oid"
         }
       },
       {
-        "name": "direct-move-updates-view-and-base-consistently",
+        "name": "direct-copy-keeps-origin-projection-source",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "direct-copy-publishes-original-destination",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "direct-copy-keeps-view-and-base-consistent",
         "rpc": {
           "ret": "owner@example.test"
         },
@@ -243,7 +243,7 @@
     ],
     "after_c_handoff": [
       {
-        "name": "C-reads-moved-file-in-origin",
+        "name": "C-reads-copied-file-in-origin",
         "rpc": {
           "ret": "$source_oid"
         }
@@ -255,7 +255,7 @@
         }
       },
       {
-        "name": "C-reads-file-moved-from-view-to-origin",
+        "name": "C-reads-file-copied-from-view-to-origin",
         "rpc": {
           "ret": "$source_oid"
         }

@@ -186,16 +186,15 @@
           "await_ret": "$source_oid"
         },
         {
-          "name": "sibling-view-move-runs-background-copy",
+          "name": "sibling-view-copy-runs-as-a-background-task",
           "rpc": [
-            "seafile_move_file",
+            "seafile_copy_file",
             "$a",
             "/",
             "[\"source.txt\"]",
             "$b",
             "/",
-            "[\"moved.txt\"]",
-            0,
+            "[\"copied.txt\"]",
             "$owner",
             1,
             0
@@ -223,38 +222,38 @@
           }
         },
         {
-          "name": "source-view-no-longer-contains-file",
+          "name": "source-view-retains-file",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$a",
             "/source.txt"
           ],
-          "await_ret": null
+          "await_ret": "$source_oid"
         },
         {
           "name": "new-destination-view-contains-original-bytes",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$b",
-            "/moved.txt"
+            "/copied.txt"
           ],
           "await_ret": "$source_oid"
-        },
-        {
-          "name": "origin-no-longer-contains-moved-source",
-          "rpc": [
-            "seafile_get_file_id_by_path",
-            "$origin",
-            "/team/a/source.txt"
-          ],
-          "await_ret": null
         },
         {
           "name": "origin-destination-preserves-bytes",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin",
-            "/team/b/moved.txt"
+            "/team/b/copied.txt"
+          ],
+          "await_ret": "$source_oid"
+        },
+        {
+          "name": "origin-retains-the-sibling-copy-source",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/team/a/source.txt"
           ],
           "await_ret": "$source_oid"
         },
@@ -268,7 +267,7 @@
           "await_ret": "$source_oid"
         },
         {
-          "name": "destination-view-stats-reflect-copied-and-moved-files",
+          "name": "destination-view-stats-reflect-both-copies",
           "rpc": [
             "get_file_count_info_by_path",
             "$b",
@@ -292,41 +291,40 @@
           }
         },
         {
-          "name": "view-to-origin-move-is-synchronous",
+          "name": "view-to-origin-copy-is-synchronous",
           "rpc": [
-            "seafile_move_file",
+            "seafile_copy_file",
             "$b",
             "/",
             "[\"direct.txt\"]",
             "$origin",
             "/teammate/a",
             "[\"returned.txt\"]",
-            0,
             "$owner",
             1,
             0
           ]
         },
         {
-          "name": "direct-move-removes-view-source",
+          "name": "direct-copy-keeps-view-source",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$b",
             "/direct.txt"
           ],
-          "await_ret": null
+          "await_ret": "$source_oid"
         },
         {
-          "name": "direct-move-removes-origin-projection-source",
+          "name": "direct-copy-keeps-origin-projection-source",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin",
             "/team/b/direct.txt"
           ],
-          "await_ret": null
+          "await_ret": "$source_oid"
         },
         {
-          "name": "direct-move-publishes-original-destination",
+          "name": "direct-copy-publishes-original-destination",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin",
@@ -335,7 +333,7 @@
           "await_ret": "$source_oid"
         },
         {
-          "name": "direct-move-updates-view-and-base-consistently",
+          "name": "direct-copy-keeps-view-and-base-consistent",
           "rpc": [
             "seafile_get_repo_owner",
             "$b"
@@ -384,18 +382,18 @@
           "rpc": [
             "seafile_get_file_id_by_path",
             "$b",
-            "/moved.txt"
+            "/copied.txt"
           ],
           "await_ret": "$source_oid"
         }
       ],
       "after_c_handoff": [
         {
-          "name": "C-reads-moved-file-in-origin",
+          "name": "C-reads-copied-file-in-origin",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin",
-            "/team/b/moved.txt"
+            "/team/b/copied.txt"
           ],
           "await_ret": "$source_oid"
         },
@@ -409,7 +407,7 @@
           "await_ret": "$source_oid"
         },
         {
-          "name": "C-reads-file-moved-from-view-to-origin",
+          "name": "C-reads-file-copied-from-view-to-origin",
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin",
