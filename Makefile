@@ -97,8 +97,11 @@ test-sqlite-maintenance:
 test-sqlite-fsck-repair:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_sqlite_fsck_repair.py "$(FIXTURES_DIR)" "$(SEAFILE_TARGET_IMPL)" --c-fsck "$(SEAFILE_BASELINE_FSCK_BIN)" --c-core "$(SEAFILE_BASELINE_BIN)" $(if $(SEAFILE_TARGET_FSCK_BIN),--go-fsck "$(SEAFILE_TARGET_FSCK_BIN)") $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)")
 
-.PHONY: test-fileserver-ci
+.PHONY: test-sqlite-lifecycle-ci
+test-sqlite-lifecycle-ci:
+	bash ci/test-sqlite-lifecycle.sh
 
+.PHONY: test-fileserver-ci
 test-fileserver-ci:
 	bash ci/test-sqlite-fileserver.sh
 
@@ -135,7 +138,9 @@ test-fileserver-seahub-clients:
 		--fixtures "$(FIXTURES_DIR)" --baseline "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
 		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --client "$(SEAFILE_SYNC_CLIENT_BIN)" \
 		--notification "$(SEAFILE_NOTIFICATION_SERVER_BIN)" --seahub "$(SEAHUB_DIR)" --seahub-python "$(SEAHUB_PYTHON)" \
-		$(if $(SEAHUB_SQLITE_TEMPLATE),--seahub-db "$(SEAHUB_SQLITE_TEMPLATE)")
+		$(if $(SEAHUB_SQLITE_TEMPLATE),--seahub-db "$(SEAHUB_SQLITE_TEMPLATE)") \
+		$(if $(SEAFILE_TARGET_FSCK_BIN),--v8-fsck "$(SEAFILE_TARGET_FSCK_BIN)") \
+		$(if $(SEAFILE_TARGET_GC_BIN),--v8-gc "$(SEAFILE_TARGET_GC_BIN)")
 
 .PHONY: test-fileserver-controller
 SEAFILE_CONTROLLER_BIN ?=

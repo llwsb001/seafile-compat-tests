@@ -3,7 +3,7 @@
 
 import argparse
 from contextlib import closing, contextmanager, ExitStack
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path
@@ -32,12 +32,12 @@ JWT_KEY = FIXTURE_JWT_KEY.decode("ascii")
 MIB = 1 << 20
 
 
-def request(url, *, token=None, body=None, headers=None, expected=200):
+def request(url, *, token=None, body=None, headers=None, expected=200, method=None):
     headers = {"Accept": "application/json", **(headers or {})}
     if token:
         headers["Authorization"] = "Token " + token
     try:
-        response = urlopen(Request(url, data=body, headers=headers), timeout=15)
+        response = urlopen(Request(url, data=body, headers=headers, method=method), timeout=15)
     except HTTPError as error:
         if error.code != expected:
             public_path = urlsplit(url).path
@@ -330,6 +330,64 @@ def revoke_and_recover(inputs, devices, root, repo, expected):
     return old
 
 
+def recover_file(inputs, devices, root, repo, expected):
+    auth = login()
+    base = head(root, repo)
+    history = request(f"{HUB}/api2/repos/{repo}/history/", token=auth)
+    check("Seahub 历史包含当前提交", True, any(item["id"] == base for item in history["commits"]))
+    name = "after-renewal.txt"
+    path = "/" + name
+    with desktops(inputs, devices):
+        (devices[0].worktree / name).unlink()
+        converge(devices, {key: value for key, value in expected.items() if key != name})
+        response = request(f"{HUB}/api/v2.1/repos/{repo}/trash/revert-dirents/", token=auth,
+                           body=urlencode({"path": path, "commit_id": base}).encode(),
+                           headers={"Content-Type": "application/x-www-form-urlencoded"})
+        check("Seahub 从历史恢复文件", {"success": [{"path": path, "is_dir": False}], "failed": []}, response)
+        converge(devices, expected)
+    web_download(repo, auth, name, expected[name])
+    print("Seahub 历史恢复的文件已同步到两个客户端", flush=True)
+
+
+def restore_library(inputs, devices, root, repo, expected, committed):
+    auth = login()
+    address = f"{HUB}/api2/repos/{repo}/"
+    request(address, token=auth, expected=404)
+    result = request(f"{HUB}/api/v2.1/deleted-repos/", token=auth,
+                     body=urlencode({"repo_id": repo}).encode(),
+                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+    check("Seahub 从整库回收站恢复", {"success": True}, result)
+    check("Go 重启后恢复原始 head", committed, head(root, repo))
+    name, payload = "after-restore.txt", b"desktop update after restoring the library\n"
+    with desktops(inputs, devices):
+        converge(devices, expected)
+        (devices[0].worktree / name).write_bytes(payload)
+        expected[name] = payload
+        converge(devices, expected)
+    web_download(repo, auth, name, payload)
+    print("Go 重启后通过 Seahub 恢复库，两个客户端继续增量同步", flush=True)
+
+
+def maintain_offline(inputs, root, repo):
+    data = root / "data"
+    dangling = b"synthetic v8 orphan block for offline collection"
+    oid = sha1(dangling).hexdigest()
+    path = data / "storage/blocks" / repo / oid[:2] / oid[2:]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as output:
+        output.write(dangling)
+    flags = ["-F", str(root), "-c", str(root / "ccnet"), "-d", str(data)]
+    for binary, options in ((inputs.v8_fsck, []), (inputs.v8_gc, ["-D", "-R", "-V"]), (inputs.v8_gc, ["-R"])):
+        result = subprocess.run([binary, *flags, *options, repo], stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, timeout=45)
+        if result.returncode or any(term in result.stdout for term in (" is damaged", " is missing", " is corrupted")):
+            raise ValueError(f"{binary.name} 离线维护失败\n{result.stdout[-3500:]}")
+        if "-D" in options:
+            check("Go dry-run 保留候选块", sha256(dangling).hexdigest(), sha256(path.read_bytes()).hexdigest())
+    check("Go 离线回收删除孤立块", False, path.exists())
+    print("停服后通过 Go fsck、GC dry-run 和 FS/块回收", flush=True)
+
+
 def run(inputs):
     observations = {}
     with TemporaryDirectory(prefix="sf-seahub-", dir="/tmp") as directory:
@@ -368,16 +426,30 @@ def run(inputs):
                 web_measure(root, repo, auth, "go-source.bin", expected["go-source.bin"], pid, observations, "Go")
                 client_writes(inputs, devices, root, repo, expected, observations)
                 revoked_token = revoke_and_recover(inputs, devices, root, repo, expected)
+                if inputs.v8_gc:
+                    recover_file(inputs, devices, root, repo, expected)
                 verify_stats(root, repo, expected)
                 committed = head(root, repo)
-            with stack(inputs, root, workspace, "go-restart", go=True):
+                if inputs.v8_gc:
+                    check("Seahub 删除整库", "success", request(
+                        f"{HUB}/api2/repos/{repo}/", token=login(), method="DELETE"))
+            with stack(inputs, root, workspace, "go-restart", go=True) as (rpc, _):
+                if inputs.v8_gc:
+                    restore_library(inputs, devices, root, repo, expected, committed)
+                    check("设置维护保留只保留 head", 0, expect(rpc, "set_repo_history_limit", repo, 0))
+                    committed = head(root, repo)
                 check("Go 重启保持主分支", committed, head(root, repo))
                 web_download(repo, login(), "after-renewal.txt", expected["after-renewal.txt"])
                 verify_stats(root, repo, expected)
+            if inputs.v8_gc:
+                maintain_offline(inputs, root, repo)
             with stack(inputs, root, workspace, "c-takeover", go=False) as (_, pid):
                 check("C 接管后保持 Go head", committed, head(root, repo))
                 request(f"{FILES}/repo/{repo}/commit/HEAD", headers={"Seafile-Repo-Token": revoked_token}, expected=403)
                 auth = login()
+                if inputs.v8_gc:
+                    history = request(f"{HUB}/api2/repos/{repo}/history/", token=auth)
+                    check("C 接管后的历史保留边界", [committed], [item["id"] for item in history["commits"]])
                 for name, payload in expected.items():
                     web_download(repo, auth, name, payload)
                 with desktops(inputs, devices):
@@ -399,10 +471,14 @@ def main():
     for name in ("fixtures", "baseline", "go-core", "go-fileserver", "client", "notification", "seahub", "seahub-python"):
         parser.add_argument("--" + name, type=lambda value: Path(value).resolve(strict=True), required=True)
     parser.add_argument("--seahub-db", type=lambda value: Path(value).resolve(strict=True))
+    parser.add_argument("--v8-fsck", type=lambda value: Path(value).resolve(strict=True))
+    parser.add_argument("--v8-gc", type=lambda value: Path(value).resolve(strict=True))
     inputs = parser.parse_args()
+    if bool(inputs.v8_fsck) != bool(inputs.v8_gc):
+        parser.error("v8 回放需要同时指定 fsck 和 GC")
     try:
         run(inputs)
-    except (KeyError, ValueError, OSError, sqlite3.Error) as error:
+    except (KeyError, ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.exit(1, f"SQLite 实际迁移回放失败：{error}\n")
 
 

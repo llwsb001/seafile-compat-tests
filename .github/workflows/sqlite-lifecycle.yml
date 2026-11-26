@@ -1,0 +1,39 @@
+name: SQLite v8 lifecycle
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/sqlite-lifecycle.yml
+      - ci/**
+      - fixtures/v8/**
+      - Makefile
+      - tests/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sqlite-lifecycle.yml
+      - ci/**
+      - fixtures/v8/**
+      - Makefile
+      - tests/**
+  workflow_dispatch:
+    inputs:
+      go_revision:
+        description: 完整 Go 服务端候选提交，默认使用 v8 锁定值
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Compare SQLite lifecycle and offline maintenance
+        env:
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: make test-sqlite-lifecycle-ci

@@ -41,6 +41,12 @@ make test-sqlite-fsck-repair FIXTURES_DIR=fixtures/v8 SEAFILE_TARGET_IMPL=go \
   SEAFILE_TARGET_CORE_BIN="$GO_CORE" SEAFILE_TARGET_FSCK_BIN="$GO_FSCK"
 ```
 
+## 集成回归
+
+`make test-sqlite-lifecycle-ci` 在 Linux amd64 容器中构建锁定 C 和 Go 候选，分别回放 v8 的生命周期、离线维护和修复用例，并运行 Go controller 启停。用 `SQLITE_CI_GO_REVISION` 传入已推送的完整服务端提交可复验另一候选。
+
+真实 Seahub 与双客户端回放沿用 [v7 的启动参数](../v7/README.md)。同时提供 `SEAFILE_TARGET_FSCK_BIN` 和 `SEAFILE_TARGET_GC_BIN` 时，回放增加历史查看、恢复文件、重启后恢复整库、恢复后增量同步和停服维护。C 接管同一份数据后，通过浏览器和两个客户端继续读写。
+
 ## 增加场景
 
 `make test-fileserver-controller FIXTURES_DIR=fixtures/v7` 复用现有 SQLite 存量数据。分别给 `SEAFILE_CONTROLLER_BIN` 指定编译好的 C controller 与 Go controller，并设置 `SEAFILE_BASELINE_BIN`、`SEAFILE_TARGET_CORE_BIN`、`SEAFILE_TARGET_FILESERVER_BIN`。验证前后台启停、`-t`、`SEAFILE_PIDFILE`、私有 Unix socket、HTTP 就绪、日志轮转、故障恢复及 C 接管。
