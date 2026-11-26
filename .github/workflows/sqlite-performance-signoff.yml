@@ -1,0 +1,44 @@
+name: SQLite C and Go performance signoff
+
+on:
+  push:
+    branches: [codex/sqlite-performance-signoff]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Prepare the pinned amd64 runtime and corrected C binary
+        run: |
+          bash ci/run-sqlite-performance-signoff.sh prepare \
+            "$RUNNER_TEMP/sqlite-performance-inputs" "$RUNNER_TEMP/sqlite-performance"
+      - name: Confirm the exact candidate passed the release matrix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 45793601237 --exit-status --interval 15
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: sqlite-v10-amd64
+          run-id: 45793601237
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/sqlite-candidate
+      - name: Run the baseline and comparison on one Linux host
+        run: |
+          bash ci/run-sqlite-performance-signoff.sh compare \
+            "$RUNNER_TEMP/sqlite-performance-inputs" "$RUNNER_TEMP/sqlite-performance" "$RUNNER_TEMP/sqlite-candidate"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: sqlite-amd64-performance
+          path: ${{ runner.temp }}/sqlite-performance/
+          if-no-files-found: error
+          retention-days: 90
