@@ -1,0 +1,373 @@
+{
+  "profiles": {
+    "alternate-delete-restore-and-continue-writing": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "origin": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "other": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "token": "6666666666666666666666666666666666666666"
+      },
+      "seed": [
+        {
+          "sql": "INSERT OR REPLACE INTO RepoUserToken (repo_id, email, token) VALUES (?, ?, ?)",
+          "params": [
+            "$origin",
+            "$owner",
+            "$token"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoTokenPeerInfo (token, peer_id, peer_name, sync_time) VALUES (?, 'fixture-device', 'fixture', 1)",
+          "params": [
+            "$token"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "C shares the library",
+          "request": [
+            "seafile_add_share",
+            "$origin",
+            "$owner",
+            "$reader",
+            "r"
+          ]
+        },
+        {
+          "name": "C writes a recoverable payload",
+          "request": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/",
+            "restore.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "Capture original head",
+          "request": [
+            "seafile_get_repo_owner",
+            "$origin"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ],
+              "capture": "head"
+            }
+          }
+        },
+        {
+          "name": "C soft-deletes its library",
+          "request": [
+            "seafile_destroy_repo",
+            "$origin"
+          ],
+          "inspect": {
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "Reject invalid library ID",
+          "request": [
+            "restore_repo_from_trash",
+            "invalid"
+          ]
+        },
+        {
+          "name": "Restore C trash with original metadata",
+          "request": [
+            "restore_repo_from_trash",
+            "$origin"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ]
+            },
+            "owner": {
+              "sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "size": {
+              "sql": "SELECT size, head_id FROM RepoSize WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "info": {
+              "sql": "SELECT name, version, is_encrypted, last_modifier, status FROM RepoInfo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "shares": {
+              "sql": "SELECT COUNT(*) FROM SharedRepo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "tokens": {
+              "sql": "SELECT COUNT(*) FROM RepoUserToken WHERE repo_id = ? AND token = ?",
+              "params": [
+                "$origin",
+                "$token"
+              ]
+            },
+            "file_count": {
+              "sql": "SELECT file_count FROM RepoFileCount WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$head",
+              "path": "/restore.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          }
+        },
+        {
+          "name": "Restored item is no longer in trash",
+          "request": [
+            "get_trash_repo_owner",
+            "$origin"
+          ]
+        },
+        {
+          "name": "Owner can write restored library",
+          "request": [
+            "check_permission",
+            "$origin",
+            "$owner"
+          ]
+        },
+        {
+          "name": "Old share remains revoked",
+          "request": [
+            "check_permission",
+            "$origin",
+            "$reader"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "Restored content survives a restart",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$origin",
+            "/restore.txt"
+          ],
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$head",
+              "path": "/restore.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          }
+        },
+        {
+          "name": "Upload metadata advances restored head",
+          "request": [
+            "seafile_post_empty_file",
+            "$origin",
+            "/",
+            "next.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ],
+              "capture": "new_head"
+            }
+          },
+          "commits": {
+            "updated": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "$new_head",
+              "parents": [
+                "$head"
+              ]
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "Target soft-deletes its updated library",
+          "request": [
+            "seafile_destroy_repo",
+            "$origin"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C restores target trash",
+          "request": [
+            "restore_repo_from_trash",
+            "$origin"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ]
+            },
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$new_head",
+              "path": "/restore.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          }
+        },
+        {
+          "name": "C continues writing to the library",
+          "request": [
+            "seafile_post_empty_file",
+            "$origin",
+            "/",
+            "C-after-restore.txt",
+            "$owner"
+          ]
+        }
+      ]
+    },
+    "missing-trash-head-remains-retryable": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "orphan": "99999999-9999-4999-8999-999999999999",
+        "owner": "owner@example.test",
+        "missing_head": "1111111111111111111111111111111111111111"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO RepoTrash (repo_id, repo_name, head_id, owner_id, size, org_id, del_time) VALUES (?, 'incomplete', ?, ?, 28, -1, 1)",
+          "params": [
+            "$orphan",
+            "$missing_head",
+            "$owner"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Missing head prevents restore",
+          "request": [
+            "restore_repo_from_trash",
+            "$orphan"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$orphan"
+              ]
+            },
+            "owner": {
+              "sql": "SELECT owner_id FROM RepoOwner WHERE repo_id = ?",
+              "params": [
+                "$orphan"
+              ]
+            },
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$orphan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Trash owner still exists",
+          "request": [
+            "get_trash_repo_owner",
+            "$orphan"
+          ]
+        },
+        {
+          "name": "Trash listing skips missing head",
+          "request": [
+            "get_trash_repos_by_owner",
+            "$owner"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "Retry still retains the trash reference",
+          "request": [
+            "restore_repo_from_trash",
+            "$orphan"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$orphan"
+              ]
+            },
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$orphan"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

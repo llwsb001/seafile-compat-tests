@@ -1,0 +1,132 @@
+{
+  "sync-after-restore": {
+    "c_setup": [
+      {
+        "name": "issue-token",
+        "rpc": {
+          "ret": "$token"
+        }
+      },
+      {
+        "name": "C soft-deletes the synchronized library",
+        "rpc": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "Restore C trash",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "head-unchanged-before-restart",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "upload-permission",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "retry-commit-on-restart",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "retry-fs-on-restart",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "left-put-block",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "fast-forward-first",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": null
+        }
+      },
+      {
+        "name": "first-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "4f0fa23f20fb8dfd4dd796e519b477bc4dace1a9"
+          }
+        }
+      },
+      {
+        "name": "Soft-delete the library with the synced head",
+        "rpc": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C restores the synced head",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "first-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "4f0fa23f20fb8dfd4dd796e519b477bc4dace1a9"
+          }
+        }
+      },
+      {
+        "name": "c-loads-left-file",
+        "rpc": {
+          "ret": "3e2b34bbff3c77d974f11cafb6840a4e63b0e687"
+        }
+      },
+      {
+        "name": "c-reads-left-block",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 30,
+            "sha256": "cf28f9672c1782c951d1b5e6cd0d885d8fb061aef108984ec8f26f2f2ffbd8a1"
+          }
+        }
+      }
+    ]
+  }
+}
