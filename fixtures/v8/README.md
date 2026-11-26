@@ -43,7 +43,9 @@ make test-sqlite-fsck-repair FIXTURES_DIR=fixtures/v8 SEAFILE_TARGET_IMPL=go \
 
 ## 集成回归
 
-`make test-sqlite-lifecycle-ci` 在 Linux amd64 容器中构建锁定 C 和 Go 候选，分别回放 v8 的生命周期、离线维护和修复用例，并运行 Go controller 启停。用 `SQLITE_CI_GO_REVISION` 传入已推送的完整服务端提交可复验另一候选。
+`make test-sqlite-lifecycle-ci` 在 Linux amd64 容器中构建锁定 C 和 Go 候选，分别回放 v8 的生命周期、离线维护和修复用例，并运行 Go controller 启停与虚拟库恢复队列接管。用 `SQLITE_CI_GO_REVISION` 传入已推送的完整服务端提交可复验另一候选。
+
+虚拟库恢复对拍两端的当前文件树统计。队列接管测试另外核对 Go 在核心重启和文件服务接管后持久化的 `RepoSize`、`RepoFileCount` 与主分支。
 
 真实 Seahub 与双客户端回放沿用 [v7 的启动参数](../v7/README.md)。同时提供 `SEAFILE_TARGET_FSCK_BIN` 和 `SEAFILE_TARGET_GC_BIN` 时，回放增加历史查看、恢复文件、重启后恢复整库、恢复后增量同步和停服维护。C 接管同一份数据后，通过浏览器和两个客户端继续读写。
 

@@ -26,23 +26,23 @@
         }
       },
       {
-        "name": "origin-and-virtual-size-match-their-current-heads",
+        "name": "origin-tree-size-and-count-after-restore",
         "rpc": {
-          "ret": "0000000000000000000000000000000000000000"
-        },
-        "sqlite": {
-          "origin": [
-            [
-              144,
-              8
-            ]
-          ],
-          "virtual": [
-            [
-              101,
-              6
-            ]
-          ]
+          "ret": {
+            "file-count": 8,
+            "dir-count": 5,
+            "size": 144
+          }
+        }
+      },
+      {
+        "name": "virtual-tree-size-and-count-after-restore",
+        "rpc": {
+          "ret": {
+            "file-count": 6,
+            "dir-count": 4,
+            "size": 101
+          }
         }
       }
     ],

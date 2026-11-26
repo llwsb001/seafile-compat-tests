@@ -41,7 +41,7 @@ replay "$(cat "$image_id")" go \
 
 docker run --rm --platform "$platform" --network none --user "$(id -u):$(id -g)" \
     --mount "type=bind,source=$repo_root,target=/compat,readonly" --workdir /compat "$(cat "$image_id")" \
-    make test-fileserver-controller FIXTURES_DIR=fixtures/v8 \
+    make test-fileserver-controller test-sqlite-restore-handoff FIXTURES_DIR=fixtures/v8 \
     SEAFILE_SERVER_DIR=/opt/seafile-src/seafile-server \
     SEAFILE_BASELINE_BIN=/opt/seafile/bin/seaf-server \
     SEAFILE_TARGET_CORE_BIN=/opt/go-target/seaf-server SEAFILE_TARGET_FILESERVER_BIN=/opt/go-target/fileserver \

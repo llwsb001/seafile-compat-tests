@@ -101,6 +101,10 @@ test-sqlite-fsck-repair:
 test-sqlite-lifecycle-ci:
 	bash ci/test-sqlite-lifecycle.sh
 
+.PHONY: test-sqlite-restore-handoff
+test-sqlite-restore-handoff:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_sqlite_restore_handoff.py "$(FIXTURES_DIR)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_CORE_BIN)" "$(SEAFILE_TARGET_FILESERVER_BIN)"
+
 .PHONY: test-fileserver-ci
 test-fileserver-ci:
 	bash ci/test-sqlite-fileserver.sh
