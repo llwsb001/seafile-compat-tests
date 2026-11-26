@@ -83,6 +83,18 @@ def server_command(binary: Path, root: Path, pipe: Path, *, writes: bool, ccnet:
     return args
 
 
+def rpc_socket_ready(endpoint: Path) -> bool:
+    if not endpoint.is_socket():
+        return False
+    with socket.socket(socket.AF_UNIX) as probe:
+        probe.settimeout(0.1)
+        try:
+            probe.connect(str(endpoint))
+        except (ConnectionRefusedError, FileNotFoundError, TimeoutError):
+            return False
+    return True
+
+
 @contextmanager
 def server(
     binary: Path, root: Path, *, writes: bool = False, ccnet: bool = True,
@@ -104,8 +116,11 @@ def server(
             try:
                 deadline = time.monotonic() + 10
                 while proc.poll() is None and time.monotonic() < deadline:
-                    if endpoint.is_socket():
-                        yield RecordingClient(str(endpoint)), endpoint
+                    if rpc_socket_ready(endpoint):
+                        try:
+                            yield RecordingClient(str(endpoint)), endpoint
+                        except ConnectionRefusedError as error:
+                            raise ValueError(f"{binary} 回放连接失败\n{log.read_text()[-4000:]}") from error
                         if require_running and proc.poll() is not None:
                             raise ValueError(f"{binary} 意外退出（{proc.returncode}）\n{log.read_text()[-4000:]}")
                         return

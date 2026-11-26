@@ -17,6 +17,8 @@ REPO_NAME = "中文 库"
 FOLDER = "中文 文件夹"
 FILENAME = "多块 文件.txt"
 EMPTY = "空白.txt"
+ORIGIN = "f2207773-8420-47d0-8f7c-dd8d7aeb1ea9"
+ORIGIN_HEAD = "8e675e96ed1aacdd15b900b76324355b0e6f0398"
 ENCRYPTED = "c5015090-0666-46e6-bbd3-718ae2b601b1"
 ENCRYPTED_NAME = "Encrypted v2"
 UNKNOWN = "00000000-0000-0000-0000-000000000000"
@@ -36,6 +38,16 @@ def encrypted_objects(fixtures):
     with tarfile.open(source, "r:gz") as tar:
         chosen = [member for member in tar.getmembers() if member.isfile() and ENCRYPTED in member.name.split("/")]
         return {member.name: tar.extractfile(member).read() for member in chosen}
+
+
+def add_stable_origin_commit(overlay, fixtures):
+    member = object_path("commits", ORIGIN, ORIGIN_HEAD).removeprefix("data/")
+    with tarfile.open(fixtures / "v2" / "storage.tar.gz", "r:gz") as archive:
+        head = json.load(archive.extractfile(member))
+    # All five v2 origin commits share a timestamp. Select the original master
+    # tree with a newer commit so physical directory order cannot change it.
+    return add_commit(overlay, ORIGIN, head["root_id"], head["ctime"] + 1,
+                      head["repo_name"], "Freeze origin tree for full-storage export", ORIGIN_HEAD)
 
 
 def main():
@@ -76,6 +88,8 @@ def main():
     path_log = {"stdout": rf"(?<!Failed to )Export file [^\n]*/({re.escape(FOLDER + '/' + FILENAME)})\."}
     empty_log = {"stdout": rf"Export file [^\n]*/({re.escape(EMPTY)})\."}
     failed_file = {"stdout": rf"Failed to export file [^\n]*/({re.escape(FOLDER + '/' + FILENAME)})\."}
+    healthy = overlay | {"export-config/seafile.conf": b"[database]\ntype = unused-for-export\n"}
+    origin_tip = add_stable_origin_commit(healthy, fixtures)
     profile("healthy", [
         export_step("selected", "selected", {"scan": repo_scan, "finish": finished, "multi": path_log, "empty": empty_log},
                     REPO, flag="--export"),
@@ -86,13 +100,14 @@ def main():
         export_step("all-storage-repos", "all", {
             "scan": repo_scan, "finish": finished, "multi": path_log,
             "virtual_scan": line(f"Scanning available commits for repo {VIRTUAL}..."),
+            "origin_commit": {"stdout": rf"Find available commit ({origin_tip[:8]})\(created at .+\), will export files from it\."},
         }),
         export_step("prefix-is-ignored", "selected-prefix", {"scan": repo_scan, "finish": finished},
                     REPO, "--id-prefix", "ffffffff"),
         export_step("without-sqlite-config", "without-sqlite", {"finish": finished}, REPO,
                     config_dirs={"central": "export-config"}),
         export_step("destination-is-a-file", "seafile.conf", {"bad_target": line("already exist, but it is not a directory")}, REPO),
-    ], overlay | {"export-config/seafile.conf": b"[database]\ntype = unused-for-export\n"})
+    ], healthy)
 
     profile("missing-block", [
         export_step("drops-partial-file", "recovered", {"failed": failed_file, "empty": empty_log, "finish": finished}, REPO),

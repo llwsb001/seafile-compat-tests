@@ -31,8 +31,6 @@ def observe(root, profile, c_core, go_core, go_fileserver):
     origin, view = symbols["origin"], symbols["virtual"]
     files = {"/zero.bin": steps["origin-observes-virtual-recovery"]["await_ret"],
              "/archive (1)/child.txt": steps["origin-observes-whole-recovered-directory"]["await_ret"]}
-    size_step = steps["origin-and-virtual-size-match-their-current-heads"]
-    size_queries = substitute(size_step["inspect"], symbols)
     flags = ("--enable-management-rpcs",)
     env = {"ENABLE_GO_FILESERVER": "true", "ENABLE_NOTIFICATION_SERVER": "false"}
     port = reserve_port(set())
@@ -52,8 +50,11 @@ def observe(root, profile, c_core, go_core, go_fileserver):
                               (repo,)).fetchone()[0]
 
         def sizes():
-            return {name: [list(row) for row in db.execute(query["sql"], query["params"]).fetchall()]
-                    for name, query in size_queries.items()}
+            query = ("SELECT s.size, f.file_count FROM RepoSize s JOIN RepoFileCount f USING (repo_id) "
+                     "JOIN Branch b USING (repo_id) WHERE s.repo_id = ? AND b.name = 'master' "
+                     "AND s.head_id = b.commit_id")
+            return {name: [list(row) for row in db.execute(query, (symbols[name],))]
+                    for name in ("origin", "virtual")}
 
         with server(go_core, root, env_overrides=env, extra_args=flags, require_running=True) as (client, _):
             before = head(origin)
@@ -70,7 +71,7 @@ def observe(root, profile, c_core, go_core, go_fileserver):
             http_env = {**os.environ, **env, "JWT_PRIVATE_KEY": FIXTURE_JWT}
             with running_fileserver(go_fileserver, root, endpoint.parent, port, http_env, require_running=True):
                 wait_for("文件服务接手后的队列", queue, [])
-                wait_for("原库与虚拟库统计", sizes, size_step["await_sqlite"])
+                wait_for("原库与虚拟库统计", sizes, profile["stored_stats"])
                 verify_files(client, origin, "/work")
                 verify_files(client, view)
 

@@ -46,7 +46,7 @@ if [[ "$scenarios" != "$repo_root" ]]; then
     replay "$scenarios" "$baseline" SCENARIO_SET=all SEAFILE_TARGET_IMPL=c
 fi
 
-docker build "${build[@]}" --iidfile "$image_id" --build-arg "SQLITE_GO_REVISION=$revision" "$repo_root/ci"
+docker build "${build[@]}" --iidfile "$image_id" --target candidate --build-arg "SQLITE_GO_REVISION=$revision" "$repo_root/ci"
 candidate="$(cat "$image_id")"
 replay "$scenarios" "$candidate" "SCENARIO_SET=$suite" SEAFILE_TARGET_IMPL=go \
     SEAFILE_TARGET_CORE_BIN=/opt/go-target/seaf-server SEAFILE_TARGET_FILESERVER_BIN=/opt/go-target/fileserver

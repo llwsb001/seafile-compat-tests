@@ -8,6 +8,10 @@
         "sha256": "a3821b17bb48b2242753ccc249cadbd5cd614c0116121e68dcb4d736506452ac"
       },
       "management": true,
+      "stored_stats": {
+        "origin": [[144, 8]],
+        "virtual": [[101, 6]]
+      },
       "seed": [
         {
           "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
@@ -135,40 +139,20 @@
           "await_ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
         },
         {
-          "name": "origin-and-virtual-size-match-their-current-heads",
+          "name": "origin-tree-size-and-count-after-restore",
           "rpc": [
-            "seafile_get_file_id_by_path",
+            "get_file_count_info_by_path",
+            "$origin",
+            "/"
+          ]
+        },
+        {
+          "name": "virtual-tree-size-and-count-after-restore",
+          "rpc": [
+            "get_file_count_info_by_path",
             "$virtual",
-            "/zero.bin"
-          ],
-          "inspect": {
-            "origin": {
-              "sql": "SELECT s.size, f.file_count FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id) WHERE s.repo_id = ? AND b.name = 'master' AND s.head_id = b.commit_id",
-              "params": [
-                "$origin"
-              ]
-            },
-            "virtual": {
-              "sql": "SELECT s.size, f.file_count FROM RepoSize s JOIN RepoFileCount f USING (repo_id) JOIN Branch b USING (repo_id) WHERE s.repo_id = ? AND b.name = 'master' AND s.head_id = b.commit_id",
-              "params": [
-                "$virtual"
-              ]
-            }
-          },
-          "await_sqlite": {
-            "origin": [
-              [
-                144,
-                8
-              ]
-            ],
-            "virtual": [
-              [
-                101,
-                6
-              ]
-            ]
-          }
+            "/"
+          ]
         }
       ],
       "after_restart": [

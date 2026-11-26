@@ -40,3 +40,9 @@ RUN bash -euc 'source /opt/ci/sqlite-fileserver.lock; \
       cd go-candidate/fileserver; export CGO_ENABLED=0; mkdir /opt/go-target; \
       go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seaf-server ./cmd/seafserver; \
       go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/fileserver .'
+
+FROM candidate AS lifecycle
+RUN cd /opt/seafile-src/go-candidate/fileserver \
+    && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seaf-fsck ./cmd/seaffsck \
+    && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seafserv-gc ./cmd/seafservgc \
+    && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seafile-controller ./cmd/seafilecontroller
