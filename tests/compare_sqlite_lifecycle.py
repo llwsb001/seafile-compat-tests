@@ -42,10 +42,17 @@ def compare_suite(path, fixtures, v2, args):
                 prepare_copy(fixtures, v2, root, profile)
             if runner == "http":
                 ports = set()
-                old = http.observe(roots[0], profile, args.baseline, ports, require_running=True)
-                new = http.observe(roots[1], profile, args.baseline, ports, require_running=True,
-                                   go_core=args.go_core if use_go else None,
-                                   go_http=args.go_fileserver if use_go else None)
+                try:
+                    old = http.observe(roots[0], profile, args.baseline, ports, require_running=True)
+                except ValueError as error:
+                    raise ValueError(f"{label} C 基线：{error}") from error
+                try:
+                    new = http.observe(roots[1], profile, args.baseline, ports, require_running=True,
+                                       go_core=args.go_core if use_go else None,
+                                       go_http=args.go_fileserver if use_go else None)
+                except ValueError as error:
+                    target = "Go" if use_go else "C"
+                    raise ValueError(f"{label} 待测 {target}：{error}") from error
                 expected = http.expected_for_go(old, profile) if use_go else old
             else:
                 old = rpc.observe(args.baseline, args.baseline, roots[0], profile, go=False, require_running=True)
@@ -57,7 +64,7 @@ def compare_suite(path, fixtures, v2, args):
             check(f"{label} 冻结响应与 C", frozen[name], old)
         check(f"{label} C 与待测实例", expected, new)
         recorded[name] = old
-        count = sum(map(len, new.values()))
+        count = sum(len(step) > 1 for steps in new.values() for step in steps)
         print(f"{label}：C/{'Go' if use_go else 'C'} 通过 {count} 步")
     if args.record:
         record_expected(args.record, recorded)
