@@ -5,6 +5,7 @@ import argparse
 from collections import defaultdict
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
+import fcntl
 from hashlib import file_digest, sha256, shake_256
 import json
 import math
@@ -13,6 +14,8 @@ from pathlib import Path
 import platform
 import shutil
 import sqlite3
+from struct import Struct
+import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -21,7 +24,7 @@ from urllib.parse import urlencode
 
 from check_fileserver_seahub import (
     FILES, HOST, HUB, JWT_KEY, MIB, NOTIFICATION, OWNER, PASSWORD, Device,
-    child, converge, desktops, login, request, resources, seahub_server, stack,
+    converge, desktops, login, request, resources, seahub_server, stack,
     upload, verify_stats, web_download,
 )
 from check_fileserver_sync_client import await_condition, expect, head
@@ -33,7 +36,7 @@ from compare_share_writes import BASELINE_COMMIT, RecordingClient, check, rpc_so
 OUTSIDER = "release-load-reader@example.test"
 BINARIES = (
     "seaf-server-go", "fileserver", "seafile-controller", "seaf-fsck",
-    "seafserv-gc", "notification-server",
+    "seafserv-gc", "notification-server", "seafile-sqlite",
 )
 RATIO_GATES = {
     "web_upload_ms": "max_p95_ratio", "web_download_ms": "max_p95_ratio",
@@ -181,26 +184,34 @@ def runtime(args, root, workspace, *, go):
             check("C 实际运行二进制", str(args.baseline), str(executable(pid)))
             yield rpc, {"core_http": pid}
         return
-    release = workspace / "release"
+    release = root / "release"
     bin_dir = release / "seafile/bin"
     shutil.copytree(args.go_install / "seafile/bin", bin_dir)
     rpc_dir = release / "runtime"
     endpoint = rpc_dir / "seafile.sock"
     configure(root, 8082, go=True, overrides={})
+    config = root / "conf"
+    config.mkdir()
+    (root / "seafile.conf").rename(config / "seafile.conf")
+    (root / "seafile.conf").symlink_to("conf/seafile.conf")
+    (root / "data").rename(root / "seafile-data")
+    (root / "data").symlink_to("seafile-data", target_is_directory=True)
     env = {**os.environ, "ENABLE_NOTIFICATION_SERVER": "true", "SITE_ROOT": "/",
            "INNER_NOTIFICATION_SERVER_URL": NOTIFICATION, "JWT_PRIVATE_KEY": JWT_KEY}
-    command = [bin_dir / "seafile-controller", "-f", "-F", root, "-c", root / "ccnet",
-               "-d", root / "data", "-l", workspace / "logs", "-P", workspace / "controller.pid"]
-    with child(command, workspace / "controller.log", env) as controller:
-        await_condition(lambda: rpc_socket_ready(endpoint), controller)
+    command = [bin_dir / "seafile-sqlite", "--version-dir", release]
+    subprocess.run([*command, "start"], env=env, check=True, timeout=60)
+    try:
+        await_condition(lambda: rpc_socket_ready(endpoint))
         await_http(8082)
-        pids = {"seafile-controller": controller.pid}
-        for binary, pidfile in (("seaf-server-go", "seaf-server.pid"), ("fileserver", "fileserver.pid")):
-            pids[binary] = int((workspace / "pids" / pidfile).read_text())
+        components = {"seafile-controller": "seafile-controller.pid", "seaf-server-go": "seaf-server.pid",
+                      "fileserver": "fileserver.pid"}
+        pids = {binary: int((root / "pids" / name).read_text()) for binary, name in components.items()}
         for binary, pid in pids.items():
             check(f"{binary} 实际运行路径", str(bin_dir / binary), str(executable(pid)))
         with seahub_server(args, root, workspace, "go", rpc_dir, env):
             yield RecordingClient(str(endpoint)), pids
+    finally:
+        subprocess.run([*command, "stop"], env=env, check=True, timeout=60)
 
 
 def rss(pid, field="VmRSS"):
@@ -208,17 +219,31 @@ def rss(pid, field="VmRSS"):
     return next(int(line.split()[1]) / 1024 for line in status.splitlines() if line.startswith(field + ":"))
 
 
-def lock_probe(db):
-    started = time.perf_counter()
+POSIX_FLOCK = Struct("@hhqqi4x")
+SQLITE_PENDING_BYTE = 0x40000000
+SQLITE_WAL_WRITE_LOCK = 120
+
+
+def has_writer(path, start, length):
+    # F_GETLK checks for a conflicting write lock without acquiring a lock.
+    probe = POSIX_FLOCK.pack(fcntl.F_RDLCK, os.SEEK_SET, start, length, 0)
     try:
-        db.execute("BEGIN IMMEDIATE")
-    except sqlite3.OperationalError as error:
-        if error.sqlite_errorcode != sqlite3.SQLITE_BUSY:
-            raise
-        return (time.perf_counter() - started) * 1000, True
-    elapsed = (time.perf_counter() - started) * 1000
-    db.rollback()
-    return elapsed, False
+        with path.open("rb") as file:
+            observed = fcntl.fcntl(file, fcntl.F_GETLK, probe)
+    except FileNotFoundError:
+        return False
+    return POSIX_FLOCK.unpack(observed)[0] == fcntl.F_WRLCK
+
+
+def lock_probe(database, timeout_ms):
+    started = time.perf_counter()
+    deadline = started + timeout_ms / 1000
+    wal_locks = database.with_name(database.name + "-shm")
+    while has_writer(database, SQLITE_PENDING_BYTE, 2) or has_writer(wal_locks, SQLITE_WAL_WRITE_LOCK, 1):
+        if time.perf_counter() >= deadline:
+            return (time.perf_counter() - started) * 1000, True
+        time.sleep(0.005)
+    return (time.perf_counter() - started) * 1000, False
 
 
 @contextmanager
@@ -229,15 +254,17 @@ def monitor(root, pids, profile, *, go):
     def observe():
         start = time.perf_counter()
         lock_at = 0
+        path = root / "data/seafile.db"
         try:
-            with closing(sqlite3.connect(root / "data/seafile.db", timeout=profile.lock_timeout_ms / 1000)) as db:
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
+                                         timeout=profile.lock_timeout_ms / 1000)) as db:
                 while not stopped.is_set():
                     point = {"t_ms": (time.perf_counter() - start) * 1000,
                              "rss_mib": {name: rss(pid) for name, pid in pids.items()}}
                     if go:
                         point["queue_depth"] = db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0]
                     if point["t_ms"] >= lock_at:
-                        point["lock_ms"], point["sqlite_busy"] = lock_probe(db)
+                        point["lock_ms"], point["sqlite_busy"] = lock_probe(path, profile.lock_timeout_ms)
                         lock_at = point["t_ms"] + profile.lock_probe_ms
                     observations.append(point)
                     stopped.wait(profile.poll_ms / 1000)
@@ -371,7 +398,13 @@ def round_measure(args, profile, *, go):
         root = workspace / "server"
         init_instance(args, root, workspace)
         with resources(args, root, workspace), runtime(args, root, workspace, go=go) as (rpc, pids):
-            result = repeated_load(args, profile, root, workspace, rpc, pids, go=go)
+            try:
+                result = repeated_load(args, profile, root, workspace, rpc, pids, go=go)
+            except (ValueError, OSError) as error:
+                logs = (*root.glob("rpc-*/*.log"), *root.glob("logs/*.log"), *workspace.glob("*.log"))
+                for log in sorted(logs):
+                    print(f"{log.name}\n{log.read_text(errors='replace')[-3000:]}")
+                raise ValueError(f"{'Go' if go else 'C'} 负载阶段失败：{error}") from error
         with closing(sqlite3.connect(root / "data/seafile.db")) as db:
             check("停服后的 SQLite 完整性", [("ok",)], db.execute("PRAGMA integrity_check").fetchall())
         return result
@@ -441,7 +474,7 @@ def main():
         parser.error("--report 须为新的报告路径")
     try:
         run(args)
-    except (ValueError, KeyError, OSError, sqlite3.Error, tarfile.TarError) as error:
+    except (ValueError, KeyError, OSError, sqlite3.Error, subprocess.SubprocessError, tarfile.TarError) as error:
         parser.exit(1, f"SQLite 发行负载回放失败：{error}\n")
 
 

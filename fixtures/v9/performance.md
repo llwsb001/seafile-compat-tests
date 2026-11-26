@@ -1,6 +1,6 @@
 # Linux SQLite 发行性能与持续运行验收
 
-在同一台原生 Linux 主机上，用两套独立 SQLite 副本比较锁定 C 与已安装的 Go 发行候选。每次启动真实 Seahub、Redis、通知进程和两个锁定桌面 daemon。Go 从候选安装树启动 controller，并比对 `/proc/<pid>/exe` 指向的实际文件。两组使用同一个通知进程版本，保留 [v7 的运行依赖和版本锁](../v7/README.md#真实-seahub-与双客户端切换)。
+在同一台原生 Linux 主机上，用两套独立 SQLite 副本比较锁定 C 与已安装的 Go 发行候选。每次启动真实 Seahub、Redis、通知进程和两个锁定桌面 daemon。Go 通过候选安装树的 `seafile-sqlite` 启动，并比对 `/proc/<pid>/exe` 指向的实际文件。两组使用同一个通知进程版本，保留 [v7 的运行依赖和版本锁](../v7/README.md#真实-seahub-与双客户端切换)。
 
 测试使用回环端口 `6379`、`8000`、`8082` 和 `8083`。运行时由 `PYTHONPATH` 提供锁定版 `pysearpc`、服务端 Python 和 Seahub 依赖，由动态库搜索路径提供 C 和客户端依赖。`--seahub-db` 可传同一个已完成迁移的 SQLite 模板。测量前保存 CPU 配额和亲和性、内存限制、磁盘和文件系统信息，固定后台负载和 Python 依赖。测试进程须对本机 `/proc` 和独立临时测试目录有相应权限。
 
@@ -26,8 +26,8 @@ sha256sum "$C_REPORT"
 | `sync_batch_mib_per_s` | `min_p50_ratio` | 每批实际新增内容 MiB 除以两端收敛秒数。 |
 | `virtual_convergence_ms` | `max_p95_ratio` | 从写入虚拟库到内容、原库、`VirtualRepo.base_commit` 汇合，且 Go 对应队列排空。 |
 | `runtime_rss_mib` | `max_p95_ratio`、`max` | C 单进程或 Go controller、核心和 HTTP 服务同时采样的 RSS 之和。`max` 是采样峰值 MiB。另记录各进程 `VmHWM`。 |
-| `sqlite_lock_ms` | `max` | 探针等待的 p95 毫秒值。每 500 ms 用独立连接尝试 `BEGIN IMMEDIATE`，获得锁后立即回滚。两组使用同一探针，内部 SQLite 调用的等待由各实现自行处理。 |
-| `sqlite_busy_rate` | `max` | SQLite 探针 250 ms 内未取得锁的比例。`0` 可设为通过值。 |
+| `sqlite_lock_ms` | `max` | 探针等待写锁释放的 p95 毫秒值。每 500 ms 用 Linux `F_GETLK` 检查 SQLite 主文件及 WAL 共享内存的写锁，探针不加锁。 |
+| `sqlite_busy_rate` | `max` | 探针 250 ms 内仍观察到 SQLite 写锁的比例。 |
 | `go_queue_depth` | `max` | 每 50 ms 读取 `GoFileWriteQueue` 记录数并计算采样峰值。C 使用虚拟库投影收敛验收。 |
 
 ## 交替运行 C 与 Go
