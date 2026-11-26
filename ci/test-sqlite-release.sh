@@ -7,6 +7,10 @@ source "$repo_root/ci/sqlite-fileserver.lock"
 # shellcheck source=ci/sqlite-release-runtime.lock
 source "$repo_root/ci/sqlite-release-runtime.lock"
 revision="${SQLITE_CI_GO_REVISION:-$SQLITE_RELEASE_CANDIDATE}"
+if [[ ${SQLITE_CI_V10:-0} == 1 && -z ${SQLITE_CI_GO_REVISION:-} ]]; then
+    printf 'v10 需要显式指定已推送的完整 Go 候选提交\n' >&2
+    exit 2
+fi
 if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
     printf 'SQLITE_CI_GO_REVISION 必须是已推送的完整服务端 SHA-1\n' >&2
     exit 2
@@ -45,6 +49,30 @@ source_dir=/opt/seafile-src
         "$revision" "$SQLITE_C_REVISION" "$arch" "$name" "$expected_sha"
     printf 'replay_image=%s\n' "$(cat "$temporary/runtime")"
 } | tee "$output/versions.txt"
+
+if [[ ${SQLITE_CI_V10:-0} == 1 ]]; then
+    docker run --rm --platform "linux/$arch" --network none --add-host redis:127.0.0.1 \
+        --user "$(id -u):$(id -g)" \
+        --mount "type=bind,source=$repo_root,target=/compat,readonly" \
+        --mount "type=bind,source=$archive,target=/candidate.tar.gz,readonly" \
+        --mount "type=bind,source=$output,target=/output" --workdir /compat \
+        -e LD_LIBRARY_PATH=/opt/desktop/lib:/opt/seafile/lib \
+        -e "PYTHONPATH=$runtime/hubdeps:$source_dir/seafile-server/python:$source_dir/libsearpc" \
+        "$(cat "$temporary/runtime")" bash -e -o pipefail -c '
+            runtime="$1"
+            source_dir="$2"
+            install_dir=$(mktemp -d)
+            tar -xzf /candidate.tar.gz -C "$install_dir"
+            (cd "$install_dir" && sha256sum --quiet -c SHA256SUMS)
+            bash ci/test-sqlite-early.sh "$install_dir" "$runtime" | tee /output/v2-v6.log
+            uv run --python "$runtime/seahub-python" --script tests/check_sqlite_v10.py \
+                --fixtures fixtures/v9 --archive /candidate.tar.gz --sha256 "$3" --c-dir "$runtime/c" \
+                --seahub "$source_dir/seahub" --seahub-python "$runtime/seahub-python" \
+                --client /opt/desktop/bin/seaf-daemon --dav-python /usr/bin/python3 \
+                --dav-pythonpath "$source_dir/seafdav:$source_dir/seafobj:$source_dir/seahub:$source_dir/seahub/thirdpart:$runtime/davdeps:$runtime/dav-hubdeps:$source_dir/seafile-server/python:$source_dir/libsearpc" \
+                --report /output/v10.json
+        ' bash "$runtime" "$source_dir" "$expected_sha" 2>&1 | tee "$output/v10.log"
+fi
 
 if [[ ${SQLITE_CI_GO_LOAD:-0} == 1 ]]; then
     docker run --rm --platform "linux/$arch" --network none --add-host redis:127.0.0.1 \
