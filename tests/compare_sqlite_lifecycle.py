@@ -37,7 +37,7 @@ def compare_suite(path, fixtures, v2, args):
         if use_go and runner == "http" and not args.go_fileserver:
             raise ValueError(f"{label} 需要 Go fileserver 二进制")
         with TemporaryDirectory(prefix="sf-v8-", dir="/tmp") as directory:
-            roots = [Path(directory) / role for role in ("baseline", "target")]
+            roots = [Path(directory).resolve() / role for role in ("baseline", "target")]
             for root in roots:
                 prepare_copy(fixtures, v2, root, profile)
             if runner == "http":

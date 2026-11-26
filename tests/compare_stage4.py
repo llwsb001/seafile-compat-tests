@@ -211,12 +211,16 @@ def replay(client, root, steps, symbols, aliases, earliest):
         if step.get("seahub_trash_order"):
             raw = order_seahub_trash(raw, "-")
             typed = order_seahub_trash(typed, "_")
-        if step.get("wait_for_copy_task"):
+        if terminal := step.get("wait_for_copy_task"):
+            terminal = "successful" if terminal is True else terminal
+            states = ("successful", "failed", "canceled")
+            if terminal not in states:
+                raise ValueError(f"{step['name']} 的复制任务终态无效")
             deadline = time.monotonic() + 8
-            while not (raw.get("ret") or {}).get("successful"):
+            while not (raw.get("ret") or {}).get(terminal):
                 state = raw.get("ret")
-                if not state or state.get("failed") or state.get("canceled") or time.monotonic() >= deadline:
-                    raise ValueError(f"{step['name']} 的复制任务未成功结束")
+                if not state or any(state.get(status) for status in states) or time.monotonic() >= deadline:
+                    raise ValueError(f"{step['name']} 的复制任务未到达 {terminal}：{state}")
                 time.sleep(0.05)
                 raw, typed = replay_rpc(client, step)
         if alias := step.get("capture"):
