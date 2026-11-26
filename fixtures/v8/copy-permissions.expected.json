@@ -1,0 +1,155 @@
+{
+  "no-source-access": {
+    "c_setup": [
+      {
+        "name": "C-seeds-private-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-records-both-heads",
+        "raw": {
+          "ret": "copy-visitor@example.test"
+        },
+        "python": {
+          "ret": "copy-visitor@example.test"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "check-permission-as-Seahub-does",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "Go-enforces-Seahub-copy-permissions-at-RPC-boundary",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              1
+            ]
+          ],
+          "target_unchanged": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "read-only-destination": {
+    "c_setup": [
+      {
+        "name": "C-seeds-private-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-seeds-read-share-on-destination",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-records-both-heads",
+        "raw": {
+          "ret": "copy-visitor@example.test"
+        },
+        "python": {
+          "ret": "copy-visitor@example.test"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "check-permission-as-Seahub-does",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "Go-enforces-Seahub-copy-permissions-at-RPC-boundary",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              1
+            ]
+          ],
+          "target_unchanged": [
+            [
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

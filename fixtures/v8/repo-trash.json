@@ -1,0 +1,471 @@
+{
+  "profiles": {
+    "library-and-virtual-view": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "origin": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "other": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "token": "6666666666666666666666666666666666666666"
+      },
+      "seed": [
+        {
+          "sql": "INSERT OR REPLACE INTO RepoUserToken (repo_id, email, token) VALUES (?, ?, ?)",
+          "params": [
+            "$origin",
+            "$owner",
+            "$token"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoTokenPeerInfo (token, peer_id, peer_name, sync_time) VALUES (?, 'fixture-device', 'fixture', 1)",
+          "params": [
+            "$token"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoHistoryLimit (repo_id, days) VALUES (?, 7)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoValidSince (repo_id, timestamp) VALUES (?, 100)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO InnerPubRepo (repo_id, permission) VALUES (?, 'r')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoGroup (repo_id, group_id, user_name, permission) VALUES (?, 2, ?, 'r')",
+          "params": [
+            "$origin",
+            "$owner"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "C creates a directory",
+          "request": [
+            "seafile_post_dir",
+            "$origin",
+            "/",
+            "trash-check",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C writes payload data",
+          "request": [
+            "seafile_post_file",
+            "$origin",
+            "$sample",
+            "/trash-check",
+            "payload.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C shares the parent library",
+          "request": [
+            "seafile_add_share",
+            "$origin",
+            "$owner",
+            "$reader",
+            "r"
+          ]
+        },
+        {
+          "name": "C shares a virtual view",
+          "request": [
+            "share_subdir_to_user",
+            "$origin",
+            "/trash-check",
+            "$owner",
+            "$reader",
+            "r",
+            ""
+          ],
+          "capture": "view"
+        },
+        {
+          "name": "C captures live references",
+          "request": [
+            "seafile_get_repo_owner",
+            "$origin"
+          ],
+          "inspect": {
+            "origin_head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ],
+              "capture": "origin_head"
+            },
+            "other_head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$other"
+              ],
+              "capture": "other_head"
+            }
+          },
+          "commits": {
+            "origin": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "$origin_head"
+            }
+          },
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$origin_head",
+              "path": "/trash-check/payload.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "C prepares a separate trashed library",
+          "request": [
+            "seafile_destroy_repo",
+            "$other"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Reject invalid library ID",
+          "request": [
+            "seafile_destroy_repo",
+            "invalid"
+          ]
+        },
+        {
+          "name": "Soft-delete the origin",
+          "request": [
+            "seafile_destroy_repo",
+            "$origin"
+          ],
+          "inspect": {
+            "Repo": {
+              "sql": "SELECT COUNT(*) FROM Repo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoHead": {
+              "sql": "SELECT COUNT(*) FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "Branch": {
+              "sql": "SELECT COUNT(*) FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoOwner": {
+              "sql": "SELECT COUNT(*) FROM RepoOwner WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "SharedRepo": {
+              "sql": "SELECT COUNT(*) FROM SharedRepo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoGroup": {
+              "sql": "SELECT COUNT(*) FROM RepoGroup WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "InnerPubRepo": {
+              "sql": "SELECT COUNT(*) FROM InnerPubRepo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoUserToken": {
+              "sql": "SELECT COUNT(*) FROM RepoUserToken WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoHistoryLimit": {
+              "sql": "SELECT COUNT(*) FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoValidSince": {
+              "sql": "SELECT COUNT(*) FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoSize": {
+              "sql": "SELECT COUNT(*) FROM RepoSize WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoFileCount": {
+              "sql": "SELECT COUNT(*) FROM RepoFileCount WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoInfo": {
+              "sql": "SELECT COUNT(*) FROM RepoInfo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "RepoTrash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "GarbageRepos": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "peer": {
+              "sql": "SELECT COUNT(*) FROM RepoTokenPeerInfo WHERE token = ?",
+              "params": [
+                "$token"
+              ]
+            },
+            "trash": {
+              "sql": "SELECT head_id, owner_id, size, org_id FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "virtual": {
+              "sql": "SELECT COUNT(*) FROM VirtualRepo WHERE origin_repo = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "virtual-active": {
+              "sql": "SELECT COUNT(*) FROM Repo WHERE repo_id = ?",
+              "params": [
+                "$view"
+              ]
+            },
+            "virtual-share": {
+              "sql": "SELECT COUNT(*) FROM SharedRepo WHERE repo_id = ?",
+              "params": [
+                "$view"
+              ]
+            },
+            "virtual-garbage": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$view"
+              ]
+            }
+          },
+          "commits": {
+            "origin": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "$origin_head"
+            }
+          },
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$origin_head",
+              "path": "/trash-check/payload.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "Repeated soft delete succeeds",
+          "request": [
+            "seafile_destroy_repo",
+            "$origin"
+          ]
+        },
+        {
+          "name": "Origin disappeared from active reads",
+          "request": [
+            "seafile_get_repo",
+            "$origin"
+          ]
+        },
+        {
+          "name": "Virtual view disappeared from active reads",
+          "request": [
+            "seafile_get_repo",
+            "$view"
+          ]
+        },
+        {
+          "name": "Shared user no longer has access",
+          "request": [
+            "check_permission",
+            "$origin",
+            "$reader"
+          ]
+        },
+        {
+          "name": "Trashed library owner",
+          "request": [
+            "get_trash_repo_owner",
+            "$origin"
+          ]
+        },
+        {
+          "name": "Owner can list trashed libraries",
+          "request": [
+            "get_trash_repos_by_owner",
+            "$owner"
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        },
+        {
+          "name": "Other user has an empty trash",
+          "request": [
+            "get_trash_repos_by_owner",
+            "$reader"
+          ]
+        },
+        {
+          "name": "Admin can list all trashed libraries",
+          "request": [
+            "get_trash_repo_list",
+            -1,
+            -1
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        },
+        {
+          "name": "Admin can fetch first page",
+          "request": [
+            "get_trash_repo_list",
+            0,
+            1
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        },
+        {
+          "name": "Admin can fetch second page",
+          "request": [
+            "get_trash_repo_list",
+            1,
+            1
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        },
+        {
+          "name": "Admin can fetch beyond the final page",
+          "request": [
+            "get_trash_repo_list",
+            2,
+            1
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "Trash survives a restart",
+          "request": [
+            "get_trash_repos_by_owner",
+            "$owner"
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C can list both recoverable libraries",
+          "request": [
+            "get_trash_repo_list",
+            -1,
+            -1
+          ],
+          "time_fields": [
+            "del-time",
+            "del_time"
+          ]
+        },
+        {
+          "name": "C can restore the exact head",
+          "request": [
+            "restore_repo_from_trash",
+            "$origin"
+          ],
+          "inspect": {
+            "origin": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "files": {
+            "payload": {
+              "repo": "$origin",
+              "oid": "$origin_head",
+              "path": "/trash-check/payload.txt",
+              "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+            }
+          }
+        },
+        {
+          "name": "C can write to the restored library",
+          "request": [
+            "seafile_post_empty_file",
+            "$origin",
+            "/",
+            "handoff.txt",
+            "$owner"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "profiles": {
+    "no-source-access": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt",
+        "visitor": "copy-visitor@example.test"
+      },
+      "seed": [
+        {
+          "sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?",
+          "params": [
+            "$visitor",
+            "$target"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "C-seeds-private-source",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "report.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-records-both-heads",
+          "request": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "check-permission-as-Seahub-does",
+          "request": [
+            "check_permission",
+            "$source",
+            "$visitor"
+          ]
+        },
+        {
+          "name": "Go-enforces-Seahub-copy-permissions-at-RPC-boundary",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/",
+            "[\"denied.txt\"]",
+            "$visitor",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source_initial",
+                "$source"
+              ]
+            },
+            "target_unchanged": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target_initial",
+                "$target"
+              ]
+            }
+          },
+          "go_expected": {
+            "raw": {
+              "ret": null,
+              "err_code": 508,
+              "err_msg": "Permission denied"
+            },
+            "python": {
+              "error": "Permission denied"
+            },
+            "sqlite": {
+              "source": [
+                [
+                  1
+                ]
+              ],
+              "target_unchanged": [
+                [
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "read-only-destination": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt",
+        "visitor": "copy-visitor@example.test"
+      },
+      "seed": [
+        {
+          "sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?",
+          "params": [
+            "$visitor",
+            "$target"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "C-seeds-private-source",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "report.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-seeds-read-share-on-destination",
+          "request": [
+            "seafile_add_share",
+            "$target",
+            "$visitor",
+            "$owner",
+            "r"
+          ]
+        },
+        {
+          "name": "C-records-both-heads",
+          "request": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "check-permission-as-Seahub-does",
+          "request": [
+            "check_permission",
+            "$target",
+            "$owner"
+          ]
+        },
+        {
+          "name": "Go-enforces-Seahub-copy-permissions-at-RPC-boundary",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/",
+            "[\"denied.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source_initial",
+                "$source"
+              ]
+            },
+            "target_unchanged": {
+              "sql": "SELECT commit_id = ? FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target_initial",
+                "$target"
+              ]
+            }
+          },
+          "go_expected": {
+            "raw": {
+              "ret": null,
+              "err_code": 508,
+              "err_msg": "Permission denied"
+            },
+            "python": {
+              "error": "Permission denied"
+            },
+            "sqlite": {
+              "source": [
+                [
+                  1
+                ]
+              ],
+              "target_unchanged": [
+                [
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

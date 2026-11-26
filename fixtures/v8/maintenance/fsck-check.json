@@ -1,0 +1,600 @@
+{
+  "profiles": {
+    "healthy": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "explicit",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "check": {
+              "stdout": "(Checking\\ file\\ system\\ integrity\\ of\\ repo\\ fsck\\ sample\\(2526f1ca\\)\\.\\.\\.)"
+            },
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "legacy",
+          "cli": "fsck",
+          "args": [
+            "0abbbe55-c591-46ff-9d59-b79035a6aed8"
+          ],
+          "exit_code": 0,
+          "output": {
+            "check": {
+              "stdout": "(Checking\\ file\\ system\\ integrity\\ of\\ repo\\ legacy\\ fsck\\ sample\\(0abbbe55\\)\\.\\.\\.)"
+            },
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 0abbbe55\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "virtual",
+          "cli": "fsck",
+          "args": [
+            "daa1e795-8e28-439a-956c-ee6eb953ae57"
+          ],
+          "exit_code": 0,
+          "output": {
+            "check": {
+              "stdout": "Checking file system integrity of repo .+\\((daa1e795)\\)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "threaded-explicit",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+            "-t",
+            "2"
+          ],
+          "exit_code": 0,
+          "output": {
+            "source": {
+              "stdout": "(Running\\ fsck\\ for\\ repo\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\.)"
+            },
+            "legacy": {
+              "stdout": "(Running\\ fsck\\ for\\ repo\\ 0abbbe55\\-c591\\-46ff\\-9d59\\-b79035a6aed8\\.)"
+            },
+            "no_virtual": {
+              "stdout": "Running\\ fsck\\ for\\ repo\\ daa1e795\\-8e28\\-439a\\-956c\\-ee6eb953ae57\\.",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "prefix-overrides-explicit",
+          "cli": "fsck",
+          "args": [
+            "0abbbe55-c591-46ff-9d59-b79035a6aed8",
+            "--id-prefix",
+            "2526f1",
+            "--threads",
+            "2"
+          ],
+          "exit_code": 0,
+          "output": {
+            "source": {
+              "stdout": "(Running\\ fsck\\ for\\ repo\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\.)"
+            },
+            "no_legacy": {
+              "stdout": "Running\\ fsck\\ for\\ repo\\ 0abbbe55\\-c591\\-46ff\\-9d59\\-b79035a6aed8\\.",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "prefix-no-match",
+          "cli": "fsck",
+          "args": [
+            "-i",
+            "ffffffffff"
+          ],
+          "exit_code": 0,
+          "output": {
+            "none": {
+              "stdout": "Running\\ fsck\\ for\\ repo\\ ",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "all-active",
+          "cli": "fsck",
+          "args": [],
+          "exit_code": 0,
+          "output": {
+            "all": {
+              "stdout": "Running fsck for repo [0-9a-f-]{36}\\.",
+              "count": 12
+            }
+          }
+        },
+        {
+          "name": "invalid-repo",
+          "cli": "fsck",
+          "args": [
+            "bogus"
+          ],
+          "exit_code": 0,
+          "output": {
+            "invalid": {
+              "stdout": "(Invalid\\ repo\\ id\\ bogus\\.)"
+            }
+          }
+        },
+        {
+          "name": "unknown-repo",
+          "cli": "fsck",
+          "args": [
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          "exit_code": 0,
+          "output": {
+            "absent": {
+              "stdout": "(Repo\\ 00000000\\ doesn't\\ exist\\.)"
+            }
+          }
+        },
+        {
+          "name": "missing-config",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 1,
+          "output": {
+            "failed": {
+              "stdout": "(Failed\\ to\\ create\\ seafile\\ session)"
+            }
+          },
+          "config_dirs": {
+            "central": "unavailable-conf"
+          }
+        },
+        {
+          "name": "help",
+          "cli": "fsck",
+          "args": [
+            "--help"
+          ],
+          "exit_code": 0,
+          "output": {
+            "usage": {
+              "stderr": "(usage:\\ seaf\\-fsck)"
+            }
+          }
+        },
+        {
+          "name": "unknown-option",
+          "cli": "fsck",
+          "args": [
+            "--unknown-option"
+          ],
+          "exit_code": 255,
+          "output": {
+            "usage": {
+              "stderr": "(usage:\\ seaf\\-fsck)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-healthy.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      }
+    },
+    "block-missing": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ block\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77:b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\\ is\\ missing\\.)"
+            },
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged\\.)"
+            }
+          }
+        },
+        {
+          "name": "shallow",
+          "cli": "fsck",
+          "args": [
+            "--shallow",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(\\ block\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77:b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\\ is\\ missing\\.)"
+            },
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-block-missing.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/blocks/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/b9/b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f"
+      ]
+    },
+    "block-corrupt": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged\\.)"
+            },
+            "block": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ block\\ b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\\ is\\ damaged\\.)"
+            }
+          }
+        },
+        {
+          "name": "shallow",
+          "cli": "fsck",
+          "args": [
+            "-s",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-block-corrupt.tar.gz",
+        "sha256": "00cfe7529a95296d603acd95aacc6fbfeada63a736a1a6528f484177d7a3808a"
+      }
+    },
+    "file-missing": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(File\\ 5b80ae5f4697e7a1987e35a33b813d6777f5aa48\\ is\\ missing\\.)"
+            },
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-file-missing.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/5b/80ae5f4697e7a1987e35a33b813d6777f5aa48"
+      ]
+    },
+    "file-corrupt": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "shallow",
+          "cli": "fsck",
+          "args": [
+            "-s",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-file-corrupt.tar.gz",
+        "sha256": "f51bc2cdc9d86ef4260c9f5b7e706a8bb1ecfc4ef909869c6d22e9aadf96c514"
+      }
+    },
+    "dir-missing": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Dir\\ 812606b835984cf56f32423e5714744492f2abfc\\ is\\ missing\\.)"
+            },
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ dir\\ /docs/\\(812606b8\\)\\ is\\ damaged\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-dir-missing.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/81/2606b835984cf56f32423e5714744492f2abfc"
+      ]
+    },
+    "dir-corrupt": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "shallow",
+          "cli": "fsck",
+          "args": [
+            "--shallow",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "damage": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ dir\\ /docs/\\(812606b8\\)\\ is\\ damaged\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-dir-corrupt.tar.gz",
+        "sha256": "a9efccfdade6acdea0b92317d761c3b61cb2e82874200fde3654a7642779b633"
+      }
+    },
+    "root-missing": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Dir\\ 9de24b1a015a19f99957ffaf7d3cc2e863419ad7\\ is\\ missing\\.)"
+            },
+            "head": {
+              "stdout": "(Repo\\ 2526f1ca\\ HEAD\\ commit\\ is\\ damaged,\\ need\\ to\\ restore\\ to\\ an\\ old\\ version\\.)"
+            },
+            "fallback": {
+              "stdout": "Find available commit (0d5a4a4a)\\(created at .*\\) for repo 2526f1ca\\."
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-root-missing.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/9d/e24b1a015a19f99957ffaf7d3cc2e863419ad7"
+      ]
+    },
+    "root-corrupt": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "head": {
+              "stdout": "(Repo\\ 2526f1ca\\ HEAD\\ commit\\ is\\ damaged,\\ need\\ to\\ restore\\ to\\ an\\ old\\ version\\.)"
+            },
+            "fallback": {
+              "stdout": "Find available commit (0d5a4a4a)\\(created at .*\\) for repo 2526f1ca\\."
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-root-corrupt.tar.gz",
+        "sha256": "26dbf630c0b85d215a95d690b85545e49a6225b39630a4d020bfa5f2859546a5"
+      }
+    },
+    "commit-missing": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Commit\\ d3af65e255650dea7e95e5f51e5cfd844fd7b75d\\ is\\ missing)"
+            },
+            "head": {
+              "stdout": "(Repo\\ 2526f1ca\\ HEAD\\ commit\\ is\\ damaged,\\ need\\ to\\ restore\\ to\\ an\\ old\\ version\\.)"
+            },
+            "fallback": {
+              "stdout": "Find available commit (0d5a4a4a)\\(created at .*\\) for repo 2526f1ca\\."
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-commit-missing.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/d3/af65e255650dea7e95e5f51e5cfd844fd7b75d"
+      ]
+    },
+    "commit-corrupt": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Commit\\ d3af65e255650dea7e95e5f51e5cfd844fd7b75d\\ is\\ missing)"
+            },
+            "head": {
+              "stdout": "(Repo\\ 2526f1ca\\ HEAD\\ commit\\ is\\ damaged,\\ need\\ to\\ restore\\ to\\ an\\ old\\ version\\.)"
+            },
+            "fallback": {
+              "stdout": "Find available commit (0d5a4a4a)\\(created at .*\\) for repo 2526f1ca\\."
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-commit-corrupt.tar.gz",
+        "sha256": "596d12f54c0a05db9ac4a47f660f9e51caa9970b0ed6894de1c9d9a0c7176684"
+      }
+    },
+    "no-usable-commit": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "full",
+          "cli": "fsck",
+          "args": [
+            "e07c30b2-3223-4267-b39c-bdf69e2affe3"
+          ],
+          "exit_code": 0,
+          "output": {
+            "missing": {
+              "stdout": "(Commit\\ de0854064d908ced56373313423f31d2461b0dcc\\ is\\ missing)"
+            },
+            "no_fallback": {
+              "stdout": "(No\\ available\\ commits\\ for\\ repo\\ e07c30b2,\\ can't\\ be\\ repaired\\.)"
+            },
+            "no_check": {
+              "stdout": "Checking\\ file\\ system\\ integrity",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "remove": [
+        "data/storage/commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc"
+      ]
+    },
+    "file-size": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "without-flag",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "check": {
+              "stdout": "(Checking\\ file\\ system\\ integrity\\ of\\ repo\\ fsck\\ sample\\(2526f1ca\\)\\.\\.\\.)"
+            },
+            "no_size_error": {
+              "stdout": "Repo\\[2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\]\\ file\\ /docs/multi\\.txt\\ is\\ damaged,\\ as\\ its\\ size\\ does\\ not\\ match\\ the\\ expected\\ value\\.",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "with-long-flag",
+          "cli": "fsck",
+          "args": [
+            "--check-file-size",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "mismatch": {
+              "stdout": "(Repo\\[2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\]\\ file\\ /docs/multi\\.txt\\ is\\ damaged,\\ as\\ its\\ size\\ does\\ not\\ match\\ the\\ expected\\ value\\.)"
+            },
+            "first_commit": {
+              "stdout": "(\\(commit\\ id\\ is\\ 846ec4e52437c539a5b014d0e466866e3eb0fe7f\\))"
+            }
+          }
+        },
+        {
+          "name": "shallow-and-size",
+          "cli": "fsck",
+          "args": [
+            "-s",
+            "-S",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "mismatch": {
+              "stdout": "(Repo\\[2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\]\\ file\\ /docs/multi\\.txt\\ is\\ damaged,\\ as\\ its\\ size\\ does\\ not\\ match\\ the\\ expected\\ value\\.)"
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-file-size.tar.gz",
+        "sha256": "3b5b41172df59e76246255a02772af75ad2e1d295ca64bd4dd73dcd26665c440"
+      }
+    }
+  }
+}
