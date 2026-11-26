@@ -11,6 +11,7 @@ on:
       - fixtures/v8/**
       - fixtures/v9/**
       - fixtures/v10/**
+      - fixtures/v11/**
       - Makefile
       - tests/**
   workflow_dispatch:
@@ -36,7 +37,8 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             source ci/sqlite-release-runtime.lock
-            export SQLITE_CI_V10=1 SQLITE_CI_GO_REVISION="$SQLITE_V10_CANDIDATE"
+            export SQLITE_CI_V10=1 SQLITE_CI_REMAINING=1
+            export SQLITE_CI_GO_REVISION="$SQLITE_REMAINING_CANDIDATE"
           fi
           bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-release"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

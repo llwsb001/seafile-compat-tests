@@ -23,13 +23,17 @@ on:
         description: 同一候选执行 v10、Go 持续负载和旧版回归
         type: boolean
         default: false
+      remaining:
+        description: 在 v10 候选上加跑 SQLite 剩余功能回放
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   sustained-load:
-    if: ${{ !inputs.v10 }}
+    if: ${{ !inputs.v10 && !inputs.remaining }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -49,7 +53,7 @@ jobs:
           if-no-files-found: error
 
   functional-release:
-    if: ${{ inputs.v10 }}
+    if: ${{ inputs.v10 || inputs.remaining }}
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +72,7 @@ jobs:
         env:
           SQLITE_CI_V10: "1"
           SQLITE_CI_GO_LOAD: "1"
+          SQLITE_CI_REMAINING: ${{ inputs.remaining && '1' || '0' }}
           SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
         run: bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-v10"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -78,7 +83,7 @@ jobs:
           if-no-files-found: error
 
   v7-v8:
-    if: ${{ inputs.v10 }}
+    if: ${{ inputs.v10 || inputs.remaining }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
