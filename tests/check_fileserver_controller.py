@@ -90,6 +90,9 @@ def run(fixtures, c, go_core, go_http, controller_bin, *, with_seafdav=False):
             with (logs / f"{go}.launch").open("w") as output, subprocess.Popen(args, env=env, stdout=output, stderr=subprocess.STDOUT) as ctl:
                 try:
                     await_http(port, ctl)
+                    # The HTTP child can accept requests before the controller
+                    # has completed startup and begun supervising the children.
+                    until(lambda: read_pid("controller") == ctl.pid, "controller did not finish startup")
                     yield ctl
                 except Exception:
                     for log in logs.iterdir():

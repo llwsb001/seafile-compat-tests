@@ -1,0 +1,9 @@
+# Pinned consumers recorded in versions.lock and fixtures/v7.
+readonly SQLITE_RELEASE_CLIENT='5826a1330038420204ddde57973f575cff9184ea'
+readonly SQLITE_RELEASE_SEAHUB='62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab'
+readonly SQLITE_RELEASE_SEAFDAV='1d29df54f8479de960500b1518fafae91c647c4b'
+readonly SQLITE_RELEASE_SEAFOBJ='65b5bd58b3ba95eb3e11aec8b76b5b3c22fe83f4'
+readonly SQLITE_RELEASE_SEAHUB_PYTHON='3.12.12'
+
+# Reviewed release work can also be passed to the workflow by full SHA.
+readonly SQLITE_RELEASE_CANDIDATE='0f2289874dfa21da92295e2f89bd322204970181'

@@ -46,3 +46,8 @@ RUN cd /opt/seafile-src/go-candidate/fileserver \
     && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seaf-fsck ./cmd/seaffsck \
     && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seafserv-gc ./cmd/seafservgc \
     && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o /opt/go-target/seafile-controller ./cmd/seafilecontroller
+
+FROM baseline AS release-acceptance
+COPY sqlite-release-runtime.lock sqlite-release-dav-requirements.lock build-sqlite-release-runtime.sh /opt/ci/
+COPY --from=release_fixtures /seahub-requirements.lock /opt/ci/
+RUN bash /opt/ci/build-sqlite-release-runtime.sh
