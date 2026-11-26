@@ -1,0 +1,137 @@
+{
+  "target-write-failure": {
+    "c_setup": [
+      {
+        "name": "C-seeds-distinct-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "destination": [
+            [
+              "$destination_before"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "unlock-encrypted-target",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "ciphertext-write-failure-stops-copy",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "destination": [
+            [
+              "$destination_before"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "ciphertext-write-failure-stops-move",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to move"
+        },
+        "python": {
+          "error": "Failed to move"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "destination": [
+            [
+              "$destination_before"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "destination-never-publishes-path",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "destination": [
+            [
+              "$destination_before"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-source-and-keeps-both-heads",
+        "raw": {
+          "ret": "7641b898a0b48e82ed6102180e163bd1f2216ba6"
+        },
+        "python": {
+          "ret": "7641b898a0b48e82ed6102180e163bd1f2216ba6"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "destination": [
+            [
+              "$destination_before"
+            ]
+          ]
+        },
+        "files": {
+          "original": {
+            "size": 59,
+            "sha256": "8e52dbfe6006c8233e7b0cc0fc479a1d6b9bf9ddc0acb2227aea225012f3837c",
+            "blocks": [
+              "dd1200ec81ce8038323761865c314ec40c30ab4b"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

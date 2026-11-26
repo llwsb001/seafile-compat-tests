@@ -1,0 +1,836 @@
+{
+  "profiles": {
+    "copy-encryption": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "encrypted-transfer.tar.gz",
+        "sha256": "16ba6ba63787742ceffbbfca236046a539604a9fb7e72e86c944b9e277cf4416"
+      },
+      "management": true,
+      "symbols": {
+        "plain": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "aes3": "239640d7-15f0-40ed-91a5-5f01a04a5a4e",
+        "aes4": "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d",
+        "owner": "owner@example.test",
+        "pass3": "v8-fixture-aes3",
+        "pass4": "v8-fixture-aes4"
+      },
+      "c_setup": [
+        {
+          "name": "C-reads-frozen-heads",
+          "request": [
+            "seafile_get_repo_owner",
+            "$aes3"
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ],
+              "capture": "plain_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "aes3_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "aes4_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "locked-encrypted-source-preserves-heads",
+          "request": [
+            "seafile_copy_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$plain",
+            "/",
+            "[\"from-v3.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "locked-encrypted-target-preserves-heads",
+          "request": [
+            "seafile_copy_file",
+            "$plain",
+            "/",
+            "[\"plain-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"from-plain.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "wrong-password-does-not-unlock",
+          "request": [
+            "seafile_set_passwd",
+            "$aes3",
+            "$owner",
+            "v8-wrong-pass"
+          ]
+        },
+        {
+          "name": "source-stays-locked",
+          "request": [
+            "seafile_is_passwd_set",
+            "$aes3",
+            "$owner"
+          ]
+        },
+        {
+          "name": "same-library-copy-reuses-ciphertext-without-key",
+          "request": [
+            "seafile_copy_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes3",
+            "/",
+            "[\"same-locked.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "same_head",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "unlock-v3",
+          "request": [
+            "seafile_set_passwd",
+            "$aes3",
+            "$owner",
+            "$pass3"
+          ]
+        },
+        {
+          "name": "same-library-copy-keeps-block-id",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes3",
+            "$owner"
+          ],
+          "files": {
+            "source": {
+              "repo": "$aes3",
+              "oid": "$same_head",
+              "path": "/aes3-source.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 3
+            },
+            "target": {
+              "repo": "$aes3",
+              "oid": "$same_head",
+              "path": "/same-locked.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 3
+            }
+          }
+        },
+        {
+          "name": "decrypt-encrypted-source-for-plain-destination",
+          "request": [
+            "seafile_copy_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$plain",
+            "/",
+            "[\"from-v3.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ],
+              "capture": "plain_copy",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          },
+          "files": {
+            "plaintext": {
+              "repo": "$plain",
+              "oid": "$plain_copy",
+              "path": "/from-v3.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true
+            }
+          }
+        },
+        {
+          "name": "unlock-v4",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "copy-across-distinct-keys-and-cipher-versions",
+          "request": [
+            "seafile_copy_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"from-v3.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "aes4_copy",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "ciphertext-has-a-target-key-block-id",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes4",
+            "$owner"
+          ],
+          "files": {
+            "reencrypted": {
+              "repo": "$aes4",
+              "oid": "$aes4_copy",
+              "path": "/from-v3.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 4
+            }
+          }
+        },
+        {
+          "name": "start-plain-to-encrypted-background-copy",
+          "request": [
+            "seafile_copy_file",
+            "$plain",
+            "/",
+            "[\"plain-source.txt\"]",
+            "$aes3",
+            "/",
+            "[\"from-plain.txt\"]",
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "copy_task",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "encrypted-background-copy-publishes",
+          "request": [
+            "get_copy_task",
+            "$copy_task"
+          ],
+          "wait_for_copy_task": true,
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "aes3_copy",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "target-v3-ciphertext-has-valid-block-id",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes3",
+            "$owner"
+          ],
+          "files": {
+            "reencrypted": {
+              "repo": "$aes3",
+              "oid": "$aes3_copy",
+              "path": "/from-plain.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 3
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "restart-drops-process-local-keys",
+          "request": [
+            "seafile_is_passwd_set",
+            "$aes3",
+            "$owner"
+          ]
+        },
+        {
+          "name": "restart-locked-copy-keeps-heads",
+          "request": [
+            "seafile_copy_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$plain",
+            "/",
+            "[\"after-restart.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "unlock-v3",
+          "request": [
+            "seafile_set_passwd",
+            "$aes3",
+            "$owner",
+            "$pass3"
+          ]
+        },
+        {
+          "name": "previous-ciphertext-decrypts-after-restart",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes3",
+            "$owner"
+          ],
+          "files": {
+            "reencrypted": {
+              "repo": "$aes3",
+              "oid": "$aes3_copy",
+              "path": "/from-plain.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 3
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "unlock-v4",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "C-decrypts-the-new-destination-object",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes4",
+            "$owner"
+          ],
+          "files": {
+            "reencrypted": {
+              "repo": "$aes4",
+              "oid": "$aes4_copy",
+              "path": "/from-v3.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 4
+            }
+          }
+        }
+      ]
+    },
+    "move-encryption": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "encrypted-transfer.tar.gz",
+        "sha256": "16ba6ba63787742ceffbbfca236046a539604a9fb7e72e86c944b9e277cf4416"
+      },
+      "management": true,
+      "symbols": {
+        "plain": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "aes3": "239640d7-15f0-40ed-91a5-5f01a04a5a4e",
+        "aes4": "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d",
+        "owner": "owner@example.test",
+        "pass3": "v8-fixture-aes3",
+        "pass4": "v8-fixture-aes4"
+      },
+      "c_setup": [
+        {
+          "name": "C-reads-frozen-heads",
+          "request": [
+            "seafile_get_repo_owner",
+            "$aes3"
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ],
+              "capture": "plain_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "aes3_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "aes4_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "unlock-v3",
+          "request": [
+            "seafile_set_passwd",
+            "$aes3",
+            "$owner",
+            "$pass3"
+          ]
+        },
+        {
+          "name": "move-denied-while-target-key-is-locked",
+          "request": [
+            "seafile_move_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"moved-from-v3.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "background-move-accepts-task-before-key-check",
+          "request": [
+            "seafile_move_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"moved-from-v3.txt\"]",
+            0,
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "move_task",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "background-task-reports-missing-target-key",
+          "request": [
+            "get_copy_task",
+            "$move_task"
+          ],
+          "wait_for_copy_task": "failed",
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "unlock-v4",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "encrypted-move-publishes-both-heads",
+          "request": [
+            "seafile_move_file",
+            "$aes3",
+            "/",
+            "[\"aes3-source.txt\"]",
+            "$aes4",
+            "/",
+            "[\"moved-from-v3.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ],
+              "capture": "aes3_moved",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "aes4_moved",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "commits": {
+            "source": {
+              "repo": "$aes3",
+              "store": "$aes3",
+              "oid": "$aes3_moved",
+              "parents": [
+                "$aes3_initial"
+              ]
+            },
+            "target": {
+              "repo": "$aes4",
+              "store": "$aes4",
+              "oid": "$aes4_moved",
+              "parents": [
+                "$aes4_initial"
+              ]
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "encrypted-move-removes-original-path",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$aes3",
+            "/aes3-source.txt"
+          ]
+        },
+        {
+          "name": "encrypted-move-uses-the-new-key",
+          "request": [
+            "seafile_get_decrypt_key",
+            "$aes4",
+            "$owner"
+          ],
+          "files": {
+            "content": {
+              "repo": "$aes4",
+              "oid": "$aes4_moved",
+              "path": "/moved-from-v3.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true,
+              "encryption_version": 4
+            }
+          }
+        },
+        {
+          "name": "unset-target-key",
+          "request": [
+            "seafile_unset_passwd",
+            "$aes4",
+            "$owner"
+          ]
+        },
+        {
+          "name": "explicit-lock-prevents-moving-existing-ciphertext",
+          "request": [
+            "seafile_move_file",
+            "$aes4",
+            "/",
+            "[\"moved-from-v3.txt\"]",
+            "$plain",
+            "/",
+            "[\"moved-to-clear.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ]
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "unlock-v4-again",
+          "request": [
+            "seafile_set_passwd",
+            "$aes4",
+            "$owner",
+            "$pass4"
+          ]
+        },
+        {
+          "name": "move-to-clear-repo-stores-plaintext",
+          "request": [
+            "seafile_move_file",
+            "$aes4",
+            "/",
+            "[\"moved-from-v3.txt\"]",
+            "$plain",
+            "/",
+            "[\"moved-to-clear.txt\"]",
+            0,
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "plain": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$plain"
+              ],
+              "capture": "plain_moved",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "aes3": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes3"
+              ]
+            },
+            "aes4": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$aes4"
+              ],
+              "capture": "aes4_after",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "files": {
+            "content": {
+              "repo": "$plain",
+              "oid": "$plain_moved",
+              "path": "/moved-to-clear.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072",
+              "verify_blocks": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}
