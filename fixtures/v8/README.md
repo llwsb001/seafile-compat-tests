@@ -21,6 +21,8 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 | `lifecycle` | C 读取存量库，待测端通过 Python RPC 写入并重启，随后 C 接管同一份数据继续发布。 |
 | `lifecycle-http` | 为存量库签发同步令牌，在待测端重启和 C 接管后通过 HTTP 读取同一 head。 |
 | `healthy-fsck` | 指定存量库，验证默认检查的退出码和库选择。 |
+| `fsck-check` | 对拍正常、损坏的普通库、旧格式库和虚拟库，验证检查选项和源数据不变。 |
+| `fsck-export` | 对拍导出目录和文件摘要，覆盖空文件、多块文件、Unicode 名称、损坏对象和真实加密库。 |
 | `healthy-gc` | 指定存量库，验证 `-C` 完整性检查的退出码和库选择。 |
 
 ## 增加场景
@@ -31,6 +33,7 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 - 维护步骤声明 `cli`、`args`、`exit_code` 和 `output`。输出规则从 `stdout` 或 `stderr` 匹配稳定文本。可用一个捕获组保留标识符，配合 `count` 限定次数，或用 `absent: true` 验证某条消息未出现。
 - 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。
 - 缺失对象可在场景的 `remove` 中列出相对副本的对象路径。命令工作目录 `cwd` 和可选的 `config_dirs`（`central`、`ccnet`、`data`）均以同一副本为根。
+- 导出步骤用 `export_output` 指向 `-E` 的目标路径。运行器记录该路径中目录、文件大小与 SHA-256，并检查目标路径外的文件树没有变化。
 
 使用锁定 C 进程生成冻结结果。指定单个场景组和一个新路径，检查两份独立 C 回放结果一致后再提交场景及响应。
 
