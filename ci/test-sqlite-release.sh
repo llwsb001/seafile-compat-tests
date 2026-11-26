@@ -7,6 +7,10 @@ source "$repo_root/ci/sqlite-fileserver.lock"
 # shellcheck source=ci/sqlite-release-runtime.lock
 source "$repo_root/ci/sqlite-release-runtime.lock"
 revision="${SQLITE_CI_GO_REVISION:-$SQLITE_RELEASE_CANDIDATE}"
+if [[ ${SQLITE_CI_REMAINING:-0} == 1 && ${SQLITE_CI_V10:-0} != 1 ]]; then
+    printf 'SQLite 剩余功能回放需要同时启用 SQLITE_CI_V10=1\n' >&2
+    exit 2
+fi
 if [[ ${SQLITE_CI_V10:-0} == 1 && -z ${SQLITE_CI_GO_REVISION:-} ]]; then
     printf 'v10 需要显式指定已推送的完整 Go 候选提交\n' >&2
     exit 2
@@ -71,7 +75,14 @@ if [[ ${SQLITE_CI_V10:-0} == 1 ]]; then
                 --client /opt/desktop/bin/seaf-daemon --dav-python /usr/bin/python3 \
                 --dav-pythonpath "$source_dir/seafdav:$source_dir/seafobj:$source_dir/seahub:$source_dir/seahub/thirdpart:$runtime/davdeps:$runtime/dav-hubdeps:$source_dir/seafile-server/python:$source_dir/libsearpc" \
                 --report /output/v10.json
-        ' bash "$runtime" "$source_dir" "$expected_sha" 2>&1 | tee "$output/v10.log"
+            if [[ "$4" == 1 ]]; then
+                uv run --python "$runtime/seahub-python" --script tests/check_sqlite_remaining.py \
+                    --fixtures fixtures/v7 --archive /candidate.tar.gz --sha256 "$3" \
+                    --baseline "$runtime/c/seafile/bin/seaf-server" --client /opt/desktop/bin/seaf-daemon \
+                    --seahub "$source_dir/seahub" --seahub-python "$runtime/seahub-python" \
+                    --report /output/remaining.json | tee /output/remaining.log
+            fi
+        ' bash "$runtime" "$source_dir" "$expected_sha" "${SQLITE_CI_REMAINING:-0}" 2>&1 | tee "$output/v10.log"
 fi
 
 if [[ ${SQLITE_CI_GO_LOAD:-0} == 1 ]]; then
