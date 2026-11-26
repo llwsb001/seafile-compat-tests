@@ -1,0 +1,867 @@
+{
+  "profiles": {
+    "all-sweep": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "all-sweep",
+          "cli": "gc",
+          "args": [],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": {
+                "before": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": {
+                "before": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": {
+                "before": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": {
+                "before": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+                "after": null
+              },
+              "blocks/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/6b/4674d761308b01eeff576fa6f15efd132140ee": {
+                "before": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+                "after": null
+              },
+              "commits/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": {
+                "before": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+                "after": null
+              },
+              "fs/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/55/f2480d62acd70332091a882daee4369f9a9c68": {
+                "before": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+                "after": null
+              },
+              "fs/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/e2/058328fa6adf3e430012b2205182db2f5e12b2": {
+                "before": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+                "after": null
+              }
+            },
+            "sqlite": {
+              "seafile.db/GarbageRepos": {
+                "before": {
+                  "rows": 1,
+                  "sha256": "064a34746aaab359213a065ad6c301ca9d815a4dfde94bc1cdada3638e252cee"
+                },
+                "after": {
+                  "rows": 0,
+                  "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+                }
+              },
+              "seafile.db/RepoValidSince": {
+                "before": {
+                  "rows": 0,
+                  "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+                },
+                "after": {
+                  "rows": 2,
+                  "sha256": "a15ccb52633663e7c269b1cc7d9a94299ac402f4c1e32d976b0fde480efabdf2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "all-sweep-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "all-sweep-fs",
+          "cli": "gc",
+          "args": [
+            "-R"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs are removed[.])",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "all-dry": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "all-dry",
+          "cli": "gc",
+          "args": [
+            "-D"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "all-dry-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "all-dry-fs",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-R"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "explicit-sweep": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "explicit-sweep",
+          "cli": "gc",
+          "args": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": {
+                "before": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": {
+                "before": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": {
+                "before": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": {
+                "before": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+                "after": null
+              }
+            },
+            "sqlite": {
+              "seafile.db/RepoValidSince": {
+                "before": {
+                  "rows": 0,
+                  "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+                },
+                "after": {
+                  "rows": 2,
+                  "sha256": "a15ccb52633663e7c269b1cc7d9a94299ac402f4c1e32d976b0fde480efabdf2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "explicit-sweep-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "explicit-sweep-fs",
+          "cli": "gc",
+          "args": [
+            "-R",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs are removed[.])",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "explicit-dry": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "explicit-dry",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "explicit-dry-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "explicit-dry-fs",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-R",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 0
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 0
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "prefix-sweep": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "prefix-sweep",
+          "cli": "gc",
+          "args": [
+            "-i",
+            "509d87ab"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": {
+                "before": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": {
+                "before": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": {
+                "before": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": {
+                "before": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+                "after": null
+              },
+              "blocks/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/6b/4674d761308b01eeff576fa6f15efd132140ee": {
+                "before": "1fd466222082d6724bd9547ad0f7a298bdf3bf01fa5f2268e1dfb94e2fa9b675",
+                "after": null
+              },
+              "commits/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/30/b1c68ebe1d9bb15a661a79e5ae1a44331f1a4a": {
+                "before": "77283bc0071bf874f587623a57a0ed69d18b3e0c6c62ad2c39f0bd8961626bfb",
+                "after": null
+              },
+              "fs/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/55/f2480d62acd70332091a882daee4369f9a9c68": {
+                "before": "81fa560055e116be0f0b852447bce95507fb90d83637246e6c1ec26404ad28e0",
+                "after": null
+              },
+              "fs/6e34d8d5-29f9-4cb3-9454-00eefd5e82fa/e2/058328fa6adf3e430012b2205182db2f5e12b2": {
+                "before": "bff33ae61123afd0df603bafdf773d75c79257d58d7ebb470e9c89a5a6057299",
+                "after": null
+              }
+            },
+            "sqlite": {
+              "seafile.db/GarbageRepos": {
+                "before": {
+                  "rows": 1,
+                  "sha256": "064a34746aaab359213a065ad6c301ca9d815a4dfde94bc1cdada3638e252cee"
+                },
+                "after": {
+                  "rows": 0,
+                  "sha256": "6a7277499d1a25b694234759d2cded3c894d9e5ff080577e903aa8861d524110"
+                }
+              },
+              "seafile.db/RepoValidSince": {
+                "before": {
+                  "rows": 0,
+                  "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+                },
+                "after": {
+                  "rows": 2,
+                  "sha256": "a15ccb52633663e7c269b1cc7d9a94299ac402f4c1e32d976b0fde480efabdf2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "prefix-sweep-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "prefix-sweep-fs",
+          "cli": "gc",
+          "args": [
+            "-R",
+            "-i",
+            "509d87ab"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs are removed[.])",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "prefix-dry": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "prefix-dry",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-i",
+            "509d87ab"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "5 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "prefix-dry-fs": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "prefix-dry-fs",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-R",
+            "-i",
+            "509d87ab"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 1
+            },
+            "blocks": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            },
+            "fs": {
+              "stdout": "6 (fs can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "no-prefix-match-sweep": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "no-prefix-match-sweep",
+          "cli": "gc",
+          "args": [
+            "-i",
+            "no-match"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 0
+            }
+          }
+        }
+      ]
+    },
+    "no-prefix-match-dry": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "no-prefix-match-dry",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-i",
+            "no-match"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 0
+            }
+          }
+        }
+      ]
+    },
+    "deleted-only-sweep": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "deleted-only-sweep",
+          "cli": "gc",
+          "args": [
+            "-r"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Start to GC deleted repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa)[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 0
+            }
+          }
+        }
+      ]
+    },
+    "deleted-only-dry": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-fs-matrix.tar.gz",
+        "sha256": "feea6c1dc0c13e5cc79f2ec68be32207632b489b493fae6cf5639bfdc264ab4c"
+      },
+      "steps": [
+        {
+          "name": "deleted-only-dry",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-r"
+          ],
+          "exit_code": 0,
+          "output": {
+            "queue": {
+              "stdout": "=== Repos deleted by users ===",
+              "count": 1
+            },
+            "garbage": {
+              "stdout": "Repo (6e34d8d5-29f9-4cb3-9454-00eefd5e82fa) can be GC'ed[.]",
+              "count": 1
+            },
+            "active": {
+              "stdout": "GC finished for repo (509d87ab)",
+              "count": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}
