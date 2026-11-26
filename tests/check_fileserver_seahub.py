@@ -238,7 +238,14 @@ class Device:
 
 
 def converge(devices, expected):
-    await_condition(lambda: all(device.tree() == expected for device in devices))
+    def matches():
+        try:
+            return all(device.tree() == expected for device in devices)
+        except FileNotFoundError:
+            # A downloader can rename its temporary file during enumeration.
+            return False
+
+    await_condition(matches)
 
 
 @contextmanager
