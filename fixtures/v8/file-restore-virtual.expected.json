@@ -1,0 +1,84 @@
+{
+  "virtual": {
+    "steps": [
+      {
+        "name": "restore-empty-file-on-virtual-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-observes-virtual-recovery",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "old-directory-is-restored-on-virtual-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "origin-observes-whole-recovered-directory",
+        "rpc": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        }
+      },
+      {
+        "name": "origin-and-virtual-size-match-their-current-heads",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "sqlite": {
+          "origin": [
+            [
+              144,
+              8
+            ]
+          ],
+          "virtual": [
+            [
+              101,
+              6
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "virtual-empty-file-remains-after-restart",
+        "rpc": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "origin-keeps-restored-content-after-restart",
+        "rpc": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        }
+      },
+      {
+        "name": "no-core-mq-event-on-restore",
+        "rpc": {
+          "ret": null
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-sees-virtual-recovered-content",
+        "rpc": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        }
+      },
+      {
+        "name": "C-sees-origin-recovered-content",
+        "rpc": {
+          "ret": "a7f39c56fed38a4378a5aa9978db983358cc5b05"
+        }
+      }
+    ]
+  }
+}

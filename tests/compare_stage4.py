@@ -251,6 +251,12 @@ def replay(client, root, steps, symbols, aliases, earliest):
                     raise ValueError(f"{step['name']} 的复制任务未到达 {terminal}：{state}")
                 time.sleep(0.05)
                 raw, typed = replay_rpc(client, step)
+        for field in step.get("json_result_fields", []):
+            for response in (raw, typed):
+                result = response.get("ret") if response is not None else None
+                if not isinstance(result, dict) or not isinstance(result.get(field), str):
+                    raise ValueError(f"{step['name']} 缺少 JSON 字符串字段 {field}")
+                result[field] = json.loads(result[field])
         if alias := step.get("capture"):
             value = raw.get("ret")
             if key := step.get("capture_key"):
