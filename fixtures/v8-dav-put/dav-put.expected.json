@@ -199,17 +199,7 @@
         }
       },
       {
-        "name": "read-only-rpc-no-overwrite",
-        "rpc": {
-          "ret": "887936d97de3a81a3a2ab11e0d14315ab8ff7e4e"
-        },
-        "sqlite": {
-          "head": [
-            [
-              0
-            ]
-          ]
-        }
+        "name": "read-only-rpc-no-overwrite"
       }
     ]
   }

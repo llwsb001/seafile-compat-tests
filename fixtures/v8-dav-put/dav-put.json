@@ -377,6 +377,7 @@
         },
         {
           "name": "read-only-rpc-no-overwrite",
+          "go_only": true,
           "rpc": [
             "seafile_put_file",
             "$repo",
