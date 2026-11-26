@@ -46,3 +46,17 @@ uv run --python "$SEAHUB_PYTHON" --script tests/check_sqlite_release_load.py \
 每轮交替采用 C → Go 或 Go → C 顺序，使用独立数据副本。报告记录原始延迟、吞吐、RSS、锁探针时序、队列深度和各项 p50、p95、最大值。Go 同时对照冻结 C 报告和本次 C 样本，两组门槛均须通过。任一门槛失败，程序保存报告后返回非零。
 
 每轮核对真实 Web 下载的 SHA-256、删除路径、两个客户端的完整同步树、更新后的 head 和统计。验证无权限账户和无效同步令牌被拒绝。虚拟文件写入核对原库路径、视图和下载摘要，Go 停服前检查队列排空。所有服务退出后检查 SQLite 完整性。脚本报告观测到的候选归档 SHA-256，候选变化后应对新的候选重新运行对照。
+
+## Go 独立持续负载
+
+使用 `--mode go-only` 从校验后的 Go 归档启动服务，通知进程也来自同一归档。运行器预热后执行三轮，每轮至少 180 秒且至少有两次完整负载。每轮排空队列并停止服务，验证 SQLite 完整性和安装版 fsck，再从同一数据启动并验证已有文件和新增量同步。省略周期性的 SQLite 队列读取，记录虚拟库收敛和排空检查点的队列样本及观测峰值。
+
+```sh
+uv run --python "$SEAHUB_PYTHON" --script tests/check_sqlite_release_load.py \
+  --mode go-only --fixtures fixtures/v7 --client "$SEAFILE_SYNC_CLIENT_BIN" \
+  --seahub "$SEAHUB_DIR" --seahub-python "$SEAHUB_PYTHON" \
+  --go-install "$GO_INSTALL_DIR" --archive "$GO_ARCHIVE" --archive-sha256 "$GO_ARCHIVE_SHA256" \
+  --report "$GO_REPORT"
+```
+
+在 amd64 原生 Linux 上用锁定依赖复跑时，设置 `SQLITE_CI_GO_LOAD=1` 执行 `bash ci/test-sqlite-release.sh "$OUTPUT_DIRECTORY"`。该命令构建一次归档，随后复用同一归档执行 Go 负载和 v9 安装回放。Go 独立结果保留在 `go-load.json` 和 `go-load.log`。三轮报告按现有发行门槛单独记录。

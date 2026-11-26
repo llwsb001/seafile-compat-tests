@@ -129,7 +129,7 @@ def resources(inputs, root, workspace):
         await_condition(lambda: subprocess.run(["redis-cli", "-h", HOST, "ping"], capture_output=True).stdout == b"PONG\n", redis)
         # The notification ping response uses its HTTP default content type.
         await_condition(lambda: ping_notification(), notification)
-        yield
+        yield notification
 
 
 def ping_notification():

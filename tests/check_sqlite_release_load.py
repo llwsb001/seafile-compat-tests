@@ -30,7 +30,7 @@ from check_fileserver_seahub import (
 from check_fileserver_sync_client import await_condition, expect, head
 from compare_fileserver import await_http, configure, virtual_projections
 from compare_permissions import load_scenarios, prepare
-from compare_share_writes import BASELINE_COMMIT, RecordingClient, check, rpc_socket_ready
+from compare_share_writes import BASELINE_COMMIT, RecordingClient, check, open_readonly, rpc_socket_ready
 
 
 OUTSIDER = "release-load-reader@example.test"
@@ -186,16 +186,17 @@ def runtime(args, root, workspace, *, go):
         return
     release = root / "release"
     bin_dir = release / "seafile/bin"
-    shutil.copytree(args.go_install / "seafile/bin", bin_dir)
     rpc_dir = release / "runtime"
     endpoint = rpc_dir / "seafile.sock"
-    configure(root, 8082, go=True, overrides={})
-    config = root / "conf"
-    config.mkdir()
-    (root / "seafile.conf").rename(config / "seafile.conf")
-    (root / "seafile.conf").symlink_to("conf/seafile.conf")
-    (root / "data").rename(root / "seafile-data")
-    (root / "data").symlink_to("seafile-data", target_is_directory=True)
+    if not release.exists():
+        shutil.copytree(args.go_install / "seafile/bin", bin_dir)
+        configure(root, 8082, go=True, overrides={})
+        config = root / "conf"
+        config.mkdir()
+        (root / "seafile.conf").rename(config / "seafile.conf")
+        (root / "seafile.conf").symlink_to("conf/seafile.conf")
+        (root / "data").rename(root / "seafile-data")
+        (root / "data").symlink_to("seafile-data", target_is_directory=True)
     env = {**os.environ, "ENABLE_NOTIFICATION_SERVER": "true", "SITE_ROOT": "/",
            "INNER_NOTIFICATION_SERVER_URL": NOTIFICATION, "JWT_PRIVATE_KEY": JWT_KEY}
     command = [bin_dir / "seafile-sqlite", "--version-dir", release]
@@ -216,7 +217,10 @@ def runtime(args, root, workspace, *, go):
 
 def rss(pid, field="VmRSS"):
     status = Path(f"/proc/{pid}/status").read_text()
-    return next(int(line.split()[1]) / 1024 for line in status.splitlines() if line.startswith(field + ":"))
+    value = next((line.split()[1] for line in status.splitlines() if line.startswith(field + ":")), None)
+    if value is None:
+        raise ValueError(f"/proc/{pid}/status 缺少 {field}")
+    return int(value) / 1024
 
 
 POSIX_FLOCK = Struct("@hhqqi4x")
@@ -269,7 +273,7 @@ def monitor(root, pids, profile, *, sample_queue):
                         lock_at = point["t_ms"] + profile.lock_probe_ms
                     observations.append(point)
                     stopped.wait(profile.poll_ms / 1000)
-        except (OSError, sqlite3.Error, StopIteration) as error:
+        except (ValueError, OSError, sqlite3.Error) as error:
             errors.append(error)
 
     thread = Thread(target=observe)
@@ -289,19 +293,24 @@ def file_id(rpc, repo, path):
     return expect(rpc, "seafile_get_file_id_by_path", repo, path)
 
 
-def virtual_write(root, rpc, auth, origin, view, name, content, profile, *, go):
+def virtual_write(root, rpc, auth, origin, view, name, content, profile, *, go, queue_samples):
     started = time.perf_counter()
     upload(view, auth, name, content)
     view_file = file_id(rpc, view, "/" + name)
     if not view_file:
         raise ValueError("虚拟库发布后找不到文件")
-    with closing(sqlite3.connect(root / "data/seafile.db")) as db:
+    with (closing(open_readonly(root)) if go else nullcontext()) as db:
         while time.perf_counter() - started < 60:
             if file_id(rpc, origin, "/view/" + name) == view_file:
                 projection = virtual_projections(root, {"view": view})["view"]
-                pending = go and db.execute(
-                    "SELECT count(*) FROM GoFileWriteQueue WHERE repo_id IN (?, ?)", (view, origin)
-                ).fetchone()[0]
+                pending = 0
+                if go:
+                    total, pending = db.execute(
+                        "SELECT count(*), count(*) FILTER (WHERE repo_id IN (?, ?)) FROM GoFileWriteQueue",
+                        (view, origin),
+                    ).fetchone()
+                    if queue_samples is not None:
+                        queue_samples.append(total)
                 if projection["matches_base"] and projection["matches_origin"] and not pending:
                     break
             time.sleep(profile.poll_ms / 1000)
@@ -325,6 +334,9 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
     devices = (Device(workspace, "left"), Device(workspace, "right"))
     auth, expected = login(), {}
     samples = defaultdict(list)
+    standalone = args.mode == "go-only"
+    observed_queue = [] if standalone else None
+    virtual_files, deleted = {}, []
 
     def cycle(index):
         name = f"web-{index}.bin"
@@ -333,6 +345,7 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
         down = web_download(web, auth, name, content)
         check("删除已下载文件", 0, expect(rpc, "seafile_del_file", web, "/", json.dumps([name]), OWNER))
         check("已删除 Web 路径", None, file_id(rpc, web, "/" + name))
+        deleted.append(name)
 
         old_head = head(root, sync)
         started = time.perf_counter()
@@ -348,8 +361,11 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
             raise ValueError("两个客户端收敛后 head 没有前进")
         verify_stats(root, sync, expected)
 
-        elapsed = virtual_write(root, rpc, auth, origin, view, f"projected-{index}.txt",
-                                f"round {index}".encode(), profile, go=go)
+        projected_name = f"projected-{index}.txt"
+        content = f"round {index}".encode()
+        elapsed = virtual_write(root, rpc, auth, origin, view, projected_name, content, profile,
+                                go=go, queue_samples=observed_queue)
+        virtual_files[projected_name] = content
         request(HUB + f"/api2/repos/{sync}/", token=outsider, expected=403)
         request(FILES + f"/repo/{sync}/commit/HEAD",
                 headers={"Seafile-Repo-Token": "no-access-fixture-token"}, expected=403)
@@ -367,7 +383,9 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
             await_condition(lambda: expect(client, "seafile_get_repo", sync) is not None)
             await_condition(device.notification_connected)
         cycle(-1)
-        with monitor(root, pids, profile, sample_queue=go) as observations:
+        if standalone:
+            observed_queue.clear()
+        with monitor(root, pids, profile, sample_queue=go and not standalone) as observations:
             start, cycles = time.perf_counter(), 0
             while cycles < 2 or time.perf_counter() - start < profile.seconds:
                 for name, value in cycle(cycles).items():
@@ -385,30 +403,146 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
     samples["sqlite_lock_ms"] = [point["lock_ms"] for point in observations if "lock_ms" in point]
     samples["sqlite_busy_rate"] = [sum(point.get("sqlite_busy", False) for point in observations) / len(samples["sqlite_lock_ms"])]
     if go:
-        samples["go_queue_depth"] = [point["queue_depth"] for point in observations]
-        with closing(sqlite3.connect(root / "data/seafile.db")) as db:
-            await_condition(lambda: db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0] == 0)
-    return {"cycles": cycles, "seconds": wall_time, "samples": dict(samples), "observations": observations,
-            "peak_rss_mib": {name: rss(pid, "VmHWM") for name, pid in pids.items()},
-            "executables": {name: str(executable(pid)) for name, pid in pids.items()}}
+        samples["go_queue_depth"] = observed_queue if standalone else [point["queue_depth"] for point in observations]
+        with closing(open_readonly(root)) as db:
+            def empty():
+                count = db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0]
+                if observed_queue is not None:
+                    observed_queue.append(count)
+                return count == 0
+
+            started = time.monotonic()
+            await_condition(empty)
+        samples["queue_drain_ms"] = [(time.monotonic() - started) * 1000]
+        if standalone:
+            verify_stats(root, origin, virtual_files)
+            verify_stats(root, view, virtual_files)
+    report = {"cycles": cycles, "seconds": wall_time, "samples": dict(samples), "observations": observations,
+              "peak_rss_mib": {name: rss(pid, "VmHWM") for name, pid in pids.items()},
+              "executables": {name: str(executable(pid)) for name, pid in pids.items()}}
+    state = {"repos": {"web": web, "sync": sync, "origin": origin, "view": view},
+             "devices": devices, "files": expected, "virtual_files": virtual_files, "deleted": deleted,
+             "sync_deleted": name}
+    return report, state
 
 
-def round_measure(args, profile, *, go):
+def verify_go_restart(args, root, workspace, state, heads):
+    web, sync, origin, view = (state["repos"][name] for name in ("web", "sync", "origin", "view"))
+    for name in (web, sync, origin):
+        result = subprocess.run(
+            [root / "release/seafile/bin/seafile-sqlite", "--version-dir", root / "release", "fsck", "--", name],
+            check=True, capture_output=True, text=True, timeout=60,
+        )
+        if any(text in result.stdout + result.stderr for text in (" is damaged", " is missing", " is corrupted")):
+            raise ValueError(f"发行版 fsck 报告损坏：{result.stdout}{result.stderr}")
+    check("停服后 head", heads, {repo: head(root, repo) for repo in heads})
+    with closing(open_readonly(root)) as db:
+        check("停服后 Go 队列", 0, db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0])
+    projection = virtual_projections(root, {"view": view})["view"]
+    check("停服后视图对应 base 和原库 head", [True, True],
+          [projection["matches_base"], projection["matches_origin"]])
+    with runtime(args, root, workspace, go=True) as (rpc, pids), desktops(args, state["devices"]):
+        check("重启后 head", heads, {repo: head(root, repo) for repo in heads})
+        for name in state["deleted"]:
+            check("重启后仍保留 Web 删除", None, file_id(rpc, web, "/" + name))
+        check("重启后仍保留同步删除", None, file_id(rpc, sync, "/" + state["sync_deleted"]))
+        auth = login()
+        for name, content in state["virtual_files"].items():
+            web_download(view, auth, name, content)
+            web_download(origin, auth, "view/" + name, content)
+        converge(state["devices"], state["files"])
+        name = "after-restart.bin"
+        content = b"SQLite release load after restart\n"
+        (state["devices"][0].worktree / name).write_bytes(content)
+        expected = {**state["files"], name: content}
+        converge(state["devices"], expected)
+        verify_stats(root, sync, expected)
+        if head(root, sync) == heads[sync]:
+            raise ValueError("重启后同步写入没有推进 head")
+        check("重启后同步下载", sha256(content).hexdigest(), sha256(
+            (state["devices"][1].worktree / name).read_bytes(),
+        ).hexdigest())
+        return {"offline_heads": heads, "verified_virtual_files": len(state["virtual_files"]),
+                "verified_sync_files": len(state["files"]), "new_sync_head": head(root, sync),
+                "executables": {name: str(executable(pid)) for name, pid in pids.items()}}
+
+
+def round_measure(args, profile, *, go, failure=None):
     with TemporaryDirectory(prefix="sf-load-", dir="/tmp") as directory:
         workspace = Path(directory)
         root = workspace / "server"
-        init_instance(args, root, workspace)
-        with resources(args, root, workspace), runtime(args, root, workspace, go=go) as (rpc, pids):
+        standalone = args.mode == "go-only"
+        try:
+            init_instance(args, root, workspace)
+            with resources(args, root, workspace) as notification:
+                with runtime(args, root, workspace, go=go) as (rpc, pids):
+                    result, state = repeated_load(args, profile, root, workspace, rpc, pids, go=go)
+                    if standalone:
+                        heads = {repo: head(root, repo) for repo in state["repos"].values()}
+                        check("通知进程实际路径", str(args.notification), str(executable(notification.pid)))
+                        result["executables"]["notification-server"] = str(executable(notification.pid))
+                with closing(open_readonly(root)) as db:
+                    check("停服后的 SQLite 完整性", [("ok",)], db.execute("PRAGMA integrity_check").fetchall())
+                if standalone:
+                    result["restart"] = verify_go_restart(args, root, workspace, state, heads)
+            return result
+        except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as error:
+            paths = (*root.glob("rpc-*/*.log"), *root.glob("logs/*.log"), *workspace.glob("*.log"),
+                     *workspace.glob("*/config/logs/*.log"))
+            logs = {str(log.relative_to(workspace)): log.read_text(errors="replace")[-5000:]
+                    for log in sorted(paths)}
+            if failure is not None:
+                failure.update({"error": str(error), "logs": logs})
+            for name, log in logs.items():
+                print(f"{name}\n{log}")
+            raise ValueError(f"{'Go' if go else 'C'} 负载阶段失败：{error}") from error
+
+
+def check_go_rounds(profile, rounds):
+    check("完成的 Go 轮次", profile.rounds, len(rounds))
+    for index, result in enumerate(rounds, 1):
+        if result["cycles"] < 2 or result["seconds"] < profile.seconds or not result["restart"]:
+            raise ValueError(f"Go 第 {index} 轮的时长、循环数或重启验收未完成")
+        if any(not result["samples"].get(name) for name in (*RATIO_GATES, *ABSOLUTE_GATES, "queue_drain_ms")):
+            raise ValueError(f"Go 第 {index} 轮缺少负载样本")
+
+
+def run_go(args):
+    profile = SMOKE if args.smoke else Profile()
+    rounds = []
+    failures = []
+    report = {"schema": 1, "mode": args.mode, "smoke": args.smoke, "host": host_details(),
+              "profile": asdict(profile), "rounds": {"Go": rounds}, "failures": failures,
+              "queue_sampling": "virtual convergence and drain checkpoints"}
+    try:
+        report["candidate"] = installed_release(args)
+        report["input_sha256"] = {
+            name: digest(path) for name, path in {
+                "client": args.client, "seahub_python": args.seahub_python,
+                "seahub_manage": args.seahub / "manage.py",
+                "snapshot_manifest": args.fixtures.parent / "v2/manifest.json",
+            }.items()
+        }
+        if args.seahub_db:
+            report["input_sha256"]["seahub_db"] = digest(args.seahub_db)
+        for index in range(profile.rounds):
+            print(f"Go 第 {index + 1} 轮", flush=True)
+            failure = {"round": index + 1}
             try:
-                result = repeated_load(args, profile, root, workspace, rpc, pids, go=go)
-            except (ValueError, OSError) as error:
-                logs = (*root.glob("rpc-*/*.log"), *root.glob("logs/*.log"), *workspace.glob("*.log"))
-                for log in sorted(logs):
-                    print(f"{log.name}\n{log.read_text(errors='replace')[-3000:]}")
-                raise ValueError(f"{'Go' if go else 'C'} 负载阶段失败：{error}") from error
-        with closing(sqlite3.connect(root / "data/seafile.db")) as db:
-            check("停服后的 SQLite 完整性", [("ok",)], db.execute("PRAGMA integrity_check").fetchall())
-        return result
+                rounds.append(round_measure(args, profile, go=True, failure=failure))
+            except ValueError:
+                failures.append(failure)
+                raise
+        check_go_rounds(profile, rounds)
+        report["summary"] = {"Go": summarize(rounds)}
+    except (ValueError, OSError, KeyError, tarfile.TarError) as error:
+        if not failures:
+            failures.append({"error": str(error)})
+        raise
+    finally:
+        with args.report.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2, allow_nan=False)
+            stream.write("\n")
 
 
 def run(args):
@@ -456,10 +590,10 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", required=True, choices=("baseline", "compare"))
-    for name in ("fixtures", "baseline", "client", "notification", "seahub", "seahub-python"):
+    parser.add_argument("--mode", required=True, choices=("baseline", "compare", "go-only"))
+    for name in ("fixtures", "client", "seahub", "seahub-python"):
         parser.add_argument("--" + name, required=True, type=existing)
-    for name in ("seahub-db", "go-install", "archive", "c-report", "limits"):
+    for name in ("baseline", "notification", "seahub-db", "go-install", "archive", "c-report", "limits"):
         parser.add_argument("--" + name, type=existing)
     parser.add_argument("--archive-sha256")
     parser.add_argument("--report", required=True, type=Path)
@@ -467,14 +601,23 @@ def main():
     args = parser.parse_args()
     if platform.system() != "Linux":
         parser.error("需要 Linux 和 /proc")
+    if args.mode in ("baseline", "compare") and not all((args.baseline, args.notification)):
+        parser.error("基线和对照阶段需指定 --baseline 和 --notification")
     if args.mode == "compare" and not all((args.go_install, args.archive, args.archive_sha256)):
         parser.error("对照阶段需指定 --go-install、--archive 及 --archive-sha256")
     if args.mode == "compare" and not args.smoke and not all((args.c_report, args.limits)):
         parser.error("发行对照需指定候选测量前冻结的 --c-report 与 --limits")
     if args.report.exists():
         parser.error("--report 须为新的报告路径")
+    if args.mode == "go-only":
+        if not all((args.go_install, args.archive, args.archive_sha256)):
+            parser.error("Go 独立阶段需指定 --go-install、--archive 及 --archive-sha256")
+        args.notification = args.go_install / "seafile/bin/notification-server"
     try:
-        run(args)
+        if args.mode == "go-only":
+            run_go(args)
+        else:
+            run(args)
     except (ValueError, KeyError, OSError, sqlite3.Error, subprocess.SubprocessError, tarfile.TarError) as error:
         parser.exit(1, f"SQLite 发行负载回放失败：{error}\n")
 
