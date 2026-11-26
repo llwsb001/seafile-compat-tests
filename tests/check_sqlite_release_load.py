@@ -342,7 +342,10 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
         name = f"web-{index}.bin"
         content = shake_256(f"sqlite-release-load-{name}".encode()).digest(profile.web_mib * MIB)
         up = upload(web, auth, name, content)
-        down = web_download(web, auth, name, content)
+        try:
+            down = web_download(web, auth, name, content)
+        except ValueError as error:
+            raise ValueError(f"已确认上传的 {name} 无法下载：{error}") from error
         check("删除已下载文件", 0, expect(rpc, "seafile_del_file", web, "/", json.dumps([name]), OWNER))
         check("已删除 Web 路径", None, file_id(rpc, web, "/" + name))
         deleted.append(name)
