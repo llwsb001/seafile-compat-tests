@@ -85,10 +85,26 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: Replay v7 and v8 on the same Go source revision
+      - name: Replay v7
+        shell: bash
         env:
           SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
         run: |
           [[ $SQLITE_CI_GO_REVISION =~ ^[0-9a-f]{40}$ ]]
-          bash ci/test-sqlite-fileserver.sh
-          bash ci/test-sqlite-lifecycle.sh
+          mkdir -p "$RUNNER_TEMP/sqlite-v7-v8"
+          bash ci/test-sqlite-fileserver.sh 2>&1 | tee "$RUNNER_TEMP/sqlite-v7-v8/v7.log"
+      - name: Replay v8 on the same Go source revision
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: |
+          [[ $SQLITE_CI_GO_REVISION =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$RUNNER_TEMP/sqlite-v7-v8"
+          bash ci/test-sqlite-lifecycle.sh 2>&1 | tee "$RUNNER_TEMP/sqlite-v7-v8/v8.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: sqlite-v7-v8-regression
+          path: ${{ runner.temp }}/sqlite-v7-v8/
+          if-no-files-found: error

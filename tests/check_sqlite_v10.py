@@ -16,7 +16,7 @@ from check_fileserver_seahub import (
     resources, upload, verify_stats, web_download,
 )
 from check_fileserver_sync_client import await_condition, expect, head, running_client
-from check_sqlite_release import consumers, create, layout, prepare, queue, service_env
+from check_sqlite_release import consumers, create, database, layout, prepare, queue, service_env
 from compare_fileserver import reserve_port
 from compare_permissions import call_raw, sha256 as file_sha256
 from compare_share_writes import BASELINE_COMMIT, check
@@ -47,6 +47,9 @@ def admin_and_browse(rpc, token, reader, repo, layout_path):
     hub(ADMIN + "/libraries/", reader, expected=403)
     check("真实后台按名找到样本库", True, any(row["id"] == repo for row in hub(
         ADMIN + "/search-library/?query=v10-work", token)["repo_list"]))
+    metrics = hub(ADMIN + "/sysinfo/", token)
+    check("后台统计字段", True, all(type(metrics[key]) == int for key in (
+        "repos_count", "total_files_count", "total_storage")))
     previous = head(layout_path, repo)
     endpoint = ADMIN + f"/libraries/{repo}/"
     updated = hub(endpoint, token, {"name": "v10-renamed", "desc": "v10 description"}, method="PUT")
@@ -67,8 +70,9 @@ def admin_and_browse(rpc, token, reader, repo, layout_path):
     hub(f"/api/v2.1/repos/{view}/dir/?p=/v10-missing", reader, expected=404)
     hub(f"/api/v2.1/repos/{repo}/dir/?p=/", reader, expected=403)
     check("撤回子目录共享", 0, expect(rpc, "unshare_subdir_for_user", repo, "/shared", OWNER, READER))
+    check("撤回后原视图权限为空", None, expect(rpc, "check_permission", view, READER))
     return {"admin_list": 200, "admin_nonstaff": 403, "admin_search": 200, "rename": True,
-            "status_web_upload": [403, 200], "transfer": True,
+            "admin_statistics": True, "status_web_upload": [403, 200], "transfer": True,
             "virtual_read": "r", "virtual_missing_path": 404, "unshared_origin": 403,
             "virtual_share_revoked": True}
 
@@ -142,7 +146,7 @@ def clone_encrypted(args, workspace, repo, password, expected):
         converge([device], expected)
 
 
-def encrypted_workflow(args, workspace, rpc, token, layout_path):
+def encrypted_workflow(args, workspace, rpc, token, root, layout_path):
     repo = str(uuid4())
     material = expect(rpc, "generate_magic_and_random_key", 2, repo, OLD_PASSWORD)
     request_fields = {"name": "v10-encrypted", "enc_version": 2, "repo_id": repo,
@@ -172,8 +176,11 @@ def encrypted_workflow(args, workspace, rpc, token, layout_path):
     clone_encrypted(args, workspace, repo, NEW_PASSWORD, verify)
     check("改密保留已有密文块", blocks, ciphertext_blocks(rpc, repo, "sealed.txt"))
     before = head(layout_path, repo)
+    tokens = "SELECT COUNT(*) FROM RepoUserToken WHERE repo_id = ?"
+    check("迁移前有现存同步令牌", True, database(root, tokens, (repo,))[0][0] > 0)
     check("升级加密口令摘要", 0, expect(rpc, "seafile_upgrade_repo_pwd_hash_algorithm", repo, OWNER,
                                          NEW_PASSWORD, "pbkdf2_sha256", "2000"))
+    check("迁移摘要撤销旧令牌", [(0,)], database(root, tokens, (repo,)))
     check("升级摘要推进 head", True, before != head(layout_path, repo))
     check("迁移摘要保留已写密文块", blocks, ciphertext_blocks(rpc, repo, "sealed.txt"))
     password_route(repo, token, NEW_PASSWORD)
@@ -181,7 +188,8 @@ def encrypted_workflow(args, workspace, rpc, token, layout_path):
     return repo, verify, {"client_encrypted_create": 200, "duplicate_create": 500,
                           "wrong_password_change": 403, "old_password_after_change": 400,
                           "new_password_reclone": True, "ciphertext_unchanged": True,
-                          "password_hash_upgrade": "pbkdf2_sha256", "sha256": sha256(FILE_CONTENT).hexdigest()}
+                          "password_hash_upgrade": "pbkdf2_sha256", "hash_revokes_sync_tokens": True,
+                          "sha256": sha256(FILE_CONTENT).hexdigest()}
 
 
 def read_back(token, repo, files):
@@ -229,13 +237,14 @@ def exercise(args, workspace, implementation):
                 for device, client in zip(devices, clients, strict=True):
                     device.clone(client, repo)
                 converge(devices, normal_files)
+                await_condition(lambda: all(device.notification_connected() for device in devices))
                 normal_files.update(staged_import(rpc, repo, staging))
                 converge(devices, normal_files)
                 verify_stats(paths, repo, normal_files)
                 observed["staged_import_synced"] = read_back(admin, repo, normal_files)
             if implementation == "go":
                 differences["rejected_staging_requests"] = rejected_import(rpc, workspace, staging, paths, repo)
-            encrypted, encrypted_files, crypto = encrypted_workflow(args, workspace, rpc, admin, paths)
+            encrypted, encrypted_files, crypto = encrypted_workflow(args, workspace, rpc, admin, root, paths)
             observed.update(crypto)
             before = (head(paths, repo), head(paths, encrypted))
             if implementation == "go":
