@@ -398,6 +398,8 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
         if alias := step.get("capture"):
             value = capture_source
             if isinstance(value, dict):
+                if "err_code" in value:
+                    raise ValueError(f"{step['name']}：RPC {value['err_code']}：{value.get('err_msg')}")
                 key = step.get("capture_key", "ret")
                 for component in (key if isinstance(key, list) else [key]):
                     if not isinstance(value, dict) or component not in value:

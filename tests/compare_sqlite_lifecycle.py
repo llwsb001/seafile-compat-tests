@@ -42,10 +42,17 @@ def compare_suite(path, fixtures, v2, args):
                 prepare_copy(fixtures, v2, root, profile)
             if runner == "http":
                 ports = set()
-                old = http.observe(roots[0], profile, args.baseline, ports, require_running=True)
-                new = http.observe(roots[1], profile, args.baseline, ports, require_running=True,
-                                   go_core=args.go_core if use_go else None,
-                                   go_http=args.go_fileserver if use_go else None)
+                try:
+                    old = http.observe(roots[0], profile, args.baseline, ports, require_running=True)
+                except ValueError as error:
+                    raise ValueError(f"{label} C 基线：{error}") from error
+                try:
+                    new = http.observe(roots[1], profile, args.baseline, ports, require_running=True,
+                                       go_core=args.go_core if use_go else None,
+                                       go_http=args.go_fileserver if use_go else None)
+                except ValueError as error:
+                    target = "Go" if use_go else "C"
+                    raise ValueError(f"{label} 待测 {target}：{error}") from error
                 expected = http.expected_for_go(old, profile) if use_go else old
             else:
                 old = rpc.observe(args.baseline, args.baseline, roots[0], profile, go=False, require_running=True)
