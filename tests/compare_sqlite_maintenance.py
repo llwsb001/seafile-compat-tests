@@ -131,14 +131,16 @@ def read_output(label: str, result: subprocess.CompletedProcess, rules: dict) ->
         regex = re.compile(rule[stream], re.MULTILINE)
         if regex.groups > 1 or not rule[stream]:
             raise ValueError(f"{label} 的输出规则最多声明一个捕获组：{name}")
-        matches = sorted(match.group(regex.groups) for match in regex.finditer(content))
+        matches = [match.group(regex.groups) for match in regex.finditer(content)]
+        if any(not match for match in matches):
+            raise ValueError(f"{label} 的输出规则匹配了空值：{name}")
         if "count" in rule:
             valid = type(rule["count"]) is int and len(matches) == rule["count"] and "absent" not in rule
         else:
             valid = bool(matches) != rule.get("absent", False)
         if not valid:
             raise ValueError(f"{label} 的 {stream} 不符合输出规则 {name}：\n{content[-4000:]}")
-        observed[name] = matches
+        observed[name] = sorted(matches)
     return observed
 
 
@@ -197,7 +199,7 @@ def compare_suite(path: Path, fixtures: Path, v2: Path, args) -> None:
             raise ValueError(f"{label} 没有步骤或存在重名步骤")
         use_go = args.impl == "go" and not profile.get("c_only", False)
         with TemporaryDirectory(prefix="sf-v8-cli-") as directory:
-            roots = [Path(directory) / role for role in ("baseline", "target")]
+            roots = [Path(directory).resolve() / role for role in ("baseline", "target")]
             for root in roots:
                 prepare_copy(fixtures, v2, root, profile)
             old = observe(roots[0], profile, args.c_binaries, go=False)

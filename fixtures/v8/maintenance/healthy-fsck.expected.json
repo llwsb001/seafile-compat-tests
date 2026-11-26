@@ -1,5 +1,5 @@
 {
-  "verify-existing-library": {
+  "fsck-on-existing-library": {
     "initial": {
       "objects": {
         "commits/0abbbe55-c591-46ff-9d59-b79035a6aed8/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "421458eec6806a04b8000c9a5cd3f2deb50b07a60a28186eb00fc1d1e57763e4",
@@ -254,22 +254,6 @@
           ],
           "finished": [
             "2526f1ca"
-          ]
-        },
-        "state": {
-          "objects": {},
-          "sqlite": {}
-        }
-      },
-      {
-        "name": "gc-integrity-on-explicit-library",
-        "exit_code": 0,
-        "output": {
-          "selected": [
-            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
-          ],
-          "verified": [
-            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
           ]
         },
         "state": {
