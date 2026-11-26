@@ -1,0 +1,531 @@
+{
+  "nested-views-of-one-origin": {
+    "c_setup": [
+      {
+        "name": "create-origin",
+        "rpc": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "create-a-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-b-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-neighbor-path",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-a-source",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-neighbor",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "capture-source-file-id",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "create-team",
+        "rpc": {
+          "ret": "$team"
+        }
+      },
+      {
+        "name": "create-a",
+        "rpc": {
+          "ret": "$a"
+        }
+      },
+      {
+        "name": "create-b",
+        "rpc": {
+          "ret": "$b"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "nested-views-map-to-original-store",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "a": [
+            [
+              "/team/a",
+              "$origin",
+              1
+            ]
+          ],
+          "b": [
+            [
+              "/team/b",
+              "$origin",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "origin-to-view-copies-by-reference-and-is-synchronous",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "direct-copy-visible-in-target-view",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "direct-copy-merges-back-to-origin",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "sibling-view-move-runs-background-copy",
+        "rpc": {
+          "ret": {
+            "background": true,
+            "task-id": "$sibling_task"
+          }
+        }
+      },
+      {
+        "name": "sibling-task-completes",
+        "rpc": {
+          "ret": {
+            "done": 1,
+            "total": 1,
+            "canceled": false,
+            "failed": false,
+            "failed-reason": null,
+            "successful": true
+          }
+        }
+      },
+      {
+        "name": "source-view-no-longer-contains-file",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "new-destination-view-contains-original-bytes",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "origin-no-longer-contains-moved-source",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "origin-destination-preserves-bytes",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "neighbor-path-is-isolated",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "destination-view-stats-reflect-copied-and-moved-files",
+        "rpc": {
+          "ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 86
+          }
+        }
+      },
+      {
+        "name": "destination-base-commit-advances",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "virtual": {
+          "source": {
+            "path": "/team/a",
+            "matches_base": true,
+            "matches_origin": true
+          },
+          "target": {
+            "path": "/team/b",
+            "matches_base": true,
+            "matches_origin": true
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "restart-keeps-origin-and-view-consistent",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-moved-file-in-origin",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "C-sees-the-neighbor-unchanged",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      }
+    ]
+  },
+  "views-of-different-origins": {
+    "c_setup": [
+      {
+        "name": "create-origin1",
+        "rpc": {
+          "ret": "$origin1"
+        }
+      },
+      {
+        "name": "create-origin2",
+        "rpc": {
+          "ret": "$origin2"
+        }
+      },
+      {
+        "name": "create-source-scope",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-target-scope",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-cross-origin-source",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "capture-cross-origin-object-id",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "create-source",
+        "rpc": {
+          "ret": "$source"
+        }
+      },
+      {
+        "name": "create-target",
+        "rpc": {
+          "ret": "$target"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "capture-before-failure",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ],
+          "origin1": [
+            [
+              "$origin1_before"
+            ]
+          ],
+          "origin2": [
+            [
+              "$origin2_before"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "missing-destination-directory-keeps-all-heads",
+        "rpc": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to move"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_before"
+            ]
+          ],
+          "target": [
+            [
+              "$target_before"
+            ]
+          ],
+          "origin1": [
+            [
+              "$origin1_before"
+            ]
+          ],
+          "origin2": [
+            [
+              "$origin2_before"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "cross-origin-copy-publishes-destination",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "cross-origin-copy-reaches-original-destination",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "cross-origin-copy-keeps-source-origin",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "cross-origin-move-removes-source-and-publishes-destination",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "cross-origin-move-advances-source-origin",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "cross-origin-move-advances-destination-origin",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "cross-origin-files-are-reflected-in-stats",
+        "rpc": {
+          "ret": {
+            "file-count": 2,
+            "dir-count": 0,
+            "size": 86
+          }
+        }
+      },
+      {
+        "name": "both-virtual-base-commits-converge",
+        "rpc": {
+          "ret": "owner@example.test"
+        },
+        "virtual": {
+          "source": {
+            "path": "/scope/nested",
+            "matches_base": true,
+            "matches_origin": true
+          },
+          "target": {
+            "path": "/receiving",
+            "matches_base": true,
+            "matches_origin": true
+          }
+        }
+      },
+      {
+        "name": "issue-web-token-for-copied-object",
+        "rpc": {
+          "ret": "$download"
+        }
+      },
+      {
+        "name": "download-transferred-bytes",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-both-copied-and-moved-paths",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "C-sees-source-removal",
+        "rpc": {
+          "ret": null
+        }
+      }
+    ]
+  },
+  "nested-permission-inheritance": {
+    "c_setup": [
+      {
+        "name": "create-shared-origin",
+        "rpc": {
+          "ret": "$origin"
+        }
+      },
+      {
+        "name": "create-reader-destination",
+        "rpc": {
+          "ret": "$target"
+        }
+      },
+      {
+        "name": "create-shared-nested-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "create-adjacent-private-directory",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-shared-bytes",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "seed-private-bytes",
+        "rpc": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "capture-shared-file-id",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "share-only-parent-as-read-only",
+        "rpc": {
+          "ret": "$shared"
+        }
+      },
+      {
+        "name": "create-nested-reader-view",
+        "rpc": {
+          "ret": "$child"
+        }
+      },
+      {
+        "name": "create-private-neighbor-view",
+        "rpc": {
+          "ret": "$neighbor"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "read-only-permission-inherits-to-nested-view",
+        "rpc": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "adjacent-path-does-not-inherit-read-access",
+        "rpc": {
+          "ret": null
+        }
+      },
+      {
+        "name": "reader-can-copy-from-the-shared-view",
+        "rpc": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        }
+      },
+      {
+        "name": "destination-sees-shared-bytes",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "copy-does-not-change-the-source",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      },
+      {
+        "name": "copy-does-not-change-the-neighbor",
+        "rpc": {
+          "ret": "$source_oid"
+        }
+      }
+    ]
+  }
+}

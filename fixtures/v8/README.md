@@ -26,6 +26,7 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 | `encrypted-transfer` | 通过 Python RPC 回放 AES v3/v4 的锁定、解锁和跨库复制移动，核对目标块 ID、明文 SHA-256 及 C 接管。 |
 | `encrypted-write-fault` | 在临时副本阻断目标块写入，核对复制和移动失败后的两端 head。 |
 | `encrypted-cancel` | 取消在途的加密库移动，重启及 C 接管后核对两端 head 和源文件。 |
+| `virtual-transfer` | 回放原库与视图、同源嵌套视图及跨原库复制移动，核对文件摘要、权限继承、目录隔离和 base commit。 |
 | `healthy-fsck` | 指定存量库，验证默认检查的退出码和库选择。 |
 | `healthy-gc` | 指定存量库，验证 `-C` 完整性检查的退出码和库选择。 |
 
@@ -38,6 +39,7 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 - 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。
 - 缺失对象可在场景的 `remove` 中列出相对副本的对象路径。命令工作目录 `cwd` 和可选的 `config_dirs`（`central`、`ccnet`、`data`）均以同一副本为根。
 - 加密文件场景在 `seafile_get_decrypt_key` 步骤中以 `files` 声明待核对文件，并用 `encryption_version` 选择 OpenSSL 解密方式。`verify_blocks: true` 同时复算并冻结块 ID。
+- HTTP 步骤可使用 `virtual_projections` 检查视图。运行器读取虚拟 head、原库 head 和所记录的 base commit，并核对该视图路径的目录对象是否一致。
 
 使用锁定 C 进程生成冻结结果。指定单个场景组和一个新路径，检查两份独立 C 回放结果一致后再提交场景及响应。
 
