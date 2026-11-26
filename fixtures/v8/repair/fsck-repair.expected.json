@@ -1,0 +1,679 @@
+{
+  "missing-block": {
+    "steps": [
+      {
+        "name": "replace-file",
+        "exit_code": 0,
+        "output": {
+          "empty_file": [
+            "Repo[2526f1ca] file /docs/multi.txt(5b80ae5f) is damaged, recreate an empty file."
+          ],
+          "update": [
+            "Update repo 2526f1ca status to commit"
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged files:\n/docs/multi.txt\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": false
+            },
+            "/docs/multi.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {
+            "seafile.db/RepoTokenPeerInfo": {
+              "before": {
+                "rows": 1,
+                "sha256": "c20480e950dd063bbead57a046682924a9f51fc46825a9437370d127f6b8191a"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+              }
+            },
+            "seafile.db/RepoUserToken": {
+              "before": {
+                "rows": 1,
+                "sha256": "15a297f17c426cb9768dd8de2ddf0915e84b58ce0accbf4952e2414a6f305eca"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+              }
+            }
+          },
+          "added_objects": {
+            "commits": 1,
+            "fs": 2
+          }
+        }
+      },
+      {
+        "name": "repeat-repair",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged files:\n/docs/multi.txt\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": false
+            },
+            "/docs/multi.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      },
+      {
+        "name": "new-process-check",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged files:\n/docs/multi.txt\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": false
+            },
+            "/docs/multi.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": "/docs/multi.txt"
+    }
+  },
+  "corrupt-block": {
+    "steps": [
+      {
+        "name": "shallow-preserves-bad-block",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "original_head": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d"
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      },
+      {
+        "name": "remove-bad-block",
+        "exit_code": 0,
+        "output": {
+          "empty_file": [
+            "Repo[2526f1ca] file /docs/multi.txt(5b80ae5f) is damaged, recreate an empty file."
+          ],
+          "update": [
+            "Update repo 2526f1ca status to commit"
+          ],
+          "bad_block": [
+            "Repo[2526f1ca] block b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f is damaged, remove it."
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged files:\n/docs/multi.txt\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": false
+            },
+            "/docs/multi.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {
+            "blocks/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/b9/b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f": {
+              "before": "969645c15b13eee183fb6a81cffb87ac6221b85d37abd895d81d15c60d1959cf",
+              "after": null
+            }
+          },
+          "sqlite": {
+            "seafile.db/RepoTokenPeerInfo": {
+              "before": {
+                "rows": 1,
+                "sha256": "c20480e950dd063bbead57a046682924a9f51fc46825a9437370d127f6b8191a"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+              }
+            },
+            "seafile.db/RepoUserToken": {
+              "before": {
+                "rows": 1,
+                "sha256": "15a297f17c426cb9768dd8de2ddf0915e84b58ce0accbf4952e2414a6f305eca"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+              }
+            }
+          },
+          "added_objects": {
+            "commits": 1,
+            "fs": 2
+          }
+        }
+      },
+      {
+        "name": "repeat-repair",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged files:\n/docs/multi.txt\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": false
+            },
+            "/docs/multi.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ]
+  },
+  "missing-dir": {
+    "steps": [
+      {
+        "name": "replace-dir",
+        "exit_code": 0,
+        "output": {
+          "empty_dir": [
+            "Repo[2526f1ca] dir /docs/(812606b8) is damaged, recreate an empty dir."
+          ],
+          "update": [
+            "Update repo 2526f1ca status to commit"
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged folders:\n/docs/\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {
+            "seafile.db/RepoTokenPeerInfo": {
+              "before": {
+                "rows": 1,
+                "sha256": "c20480e950dd063bbead57a046682924a9f51fc46825a9437370d127f6b8191a"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+              }
+            },
+            "seafile.db/RepoUserToken": {
+              "before": {
+                "rows": 1,
+                "sha256": "15a297f17c426cb9768dd8de2ddf0915e84b58ce0accbf4952e2414a6f305eca"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+              }
+            }
+          },
+          "added_objects": {
+            "commits": 1,
+            "fs": 1
+          }
+        }
+      },
+      {
+        "name": "repeat-repair",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged folders:\n/docs/\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      },
+      {
+        "name": "new-process-check",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged folders:\n/docs/\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": "/blank.txt"
+    }
+  },
+  "missing-head": {
+    "steps": [
+      {
+        "name": "restore-fallback",
+        "exit_code": 0,
+        "output": {
+          "bad_head": [
+            "Repo 2526f1ca HEAD commit is damaged"
+          ],
+          "update": [
+            "Update repo 2526f1ca status to commit"
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+          "description": "Repaired by system.",
+          "version": 1,
+          "tree": {}
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {
+            "seafile.db/RepoTokenPeerInfo": {
+              "before": {
+                "rows": 1,
+                "sha256": "c20480e950dd063bbead57a046682924a9f51fc46825a9437370d127f6b8191a"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74a3d2910c6ed1ca75b2c2ad70e79efbd09edfb86231182f08d3cd095be62fbe"
+              }
+            },
+            "seafile.db/RepoUserToken": {
+              "before": {
+                "rows": 1,
+                "sha256": "15a297f17c426cb9768dd8de2ddf0915e84b58ce0accbf4952e2414a6f305eca"
+              },
+              "after": {
+                "rows": 0,
+                "sha256": "74e6f68cf4d6602c12d8d4869e0e8dc2b3c03791b861544c4ff60f3d89142a8f"
+              }
+            }
+          },
+          "added_objects": {
+            "commits": 1
+          }
+        }
+      },
+      {
+        "name": "repeat-repair",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+          "description": "Repaired by system.",
+          "version": 1,
+          "tree": {}
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      },
+      {
+        "name": "new-process-check",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "0d5a4a4ac612380c2cb25b9b3347ee780fc75ab9",
+          "description": "Repaired by system.",
+          "version": 1,
+          "tree": {}
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": ""
+    }
+  },
+  "no-usable-commit": {
+    "steps": [
+      {
+        "name": "leave-head-unmodified",
+        "exit_code": 0,
+        "output": {
+          "no_fallback": [
+            "No available commits for repo 2526f1ca, can't be repaired."
+          ],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "original_head": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d"
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ]
+  },
+  "object-write-failed": {
+    "steps": [
+      {
+        "name": "retain-branch-and-tokens",
+        "exit_code": 0,
+        "output": {
+          "fs_error": [
+            "failed to save dir"
+          ],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "original_head": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d"
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ]
+  },
+  "sqlite-commit-failed": {
+    "steps": [
+      {
+        "name": "hold-read-lock",
+        "exit_code": 0,
+        "output": {
+          "commit_error": [
+            "Failed to update repo 2526f1ca status to commit"
+          ],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "original_head": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d"
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {
+            "commits": 1,
+            "fs": 1
+          }
+        }
+      },
+      {
+        "name": "retry",
+        "exit_code": 0,
+        "output": {
+          "empty_dir": [
+            "Repo[2526f1ca] dir /docs/(812606b8) is damaged, recreate an empty dir."
+          ],
+          "update": [
+            "Update repo 2526f1ca status to commit"
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged folders:\n/docs/\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {
+            "commits": 1
+          }
+        }
+      },
+      {
+        "name": "repeat-repair",
+        "exit_code": 0,
+        "output": {
+          "finish": [
+            "Fsck finished for repo 2526f1ca."
+          ],
+          "no_damage": [],
+          "no_update": []
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "d3af65e255650dea7e95e5f51e5cfd844fd7b75d",
+          "description": "Repaired by system.\nDamaged folders:\n/docs/\n",
+          "version": 1,
+          "tree": {
+            "/docs": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/blank.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": "/blank.txt"
+    }
+  }
+}

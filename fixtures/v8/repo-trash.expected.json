@@ -1,0 +1,578 @@
+{
+  "library-and-virtual-view": {
+    "c_setup": [
+      {
+        "name": "C creates a directory",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C writes payload data",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C shares the parent library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C shares a virtual view",
+        "raw": {
+          "ret": "$view"
+        },
+        "python": {
+          "ret": "$view"
+        }
+      },
+      {
+        "name": "C captures live references",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "origin_head": [
+            [
+              "$origin_head"
+            ]
+          ],
+          "other_head": [
+            [
+              "$other_head"
+            ]
+          ]
+        },
+        "commits": {
+          "origin": {
+            "root_entries": [
+              "trash-check"
+            ],
+            "description": "Added \"payload.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "C prepares a separate trashed library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "Reject invalid library ID",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "Soft-delete the origin",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "Repo": [
+            [
+              0
+            ]
+          ],
+          "RepoHead": [
+            [
+              0
+            ]
+          ],
+          "Branch": [
+            [
+              0
+            ]
+          ],
+          "RepoOwner": [
+            [
+              0
+            ]
+          ],
+          "SharedRepo": [
+            [
+              0
+            ]
+          ],
+          "RepoGroup": [
+            [
+              0
+            ]
+          ],
+          "InnerPubRepo": [
+            [
+              0
+            ]
+          ],
+          "RepoUserToken": [
+            [
+              1
+            ]
+          ],
+          "RepoHistoryLimit": [
+            [
+              0
+            ]
+          ],
+          "RepoValidSince": [
+            [
+              0
+            ]
+          ],
+          "RepoSize": [
+            [
+              0
+            ]
+          ],
+          "RepoFileCount": [
+            [
+              1
+            ]
+          ],
+          "RepoInfo": [
+            [
+              0
+            ]
+          ],
+          "RepoTrash": [
+            [
+              1
+            ]
+          ],
+          "GarbageRepos": [
+            [
+              0
+            ]
+          ],
+          "peer": [
+            [
+              1
+            ]
+          ],
+          "trash": [
+            [
+              "$origin_head",
+              "owner@example.test",
+              69,
+              -1
+            ]
+          ],
+          "virtual": [
+            [
+              0
+            ]
+          ],
+          "virtual-active": [
+            [
+              0
+            ]
+          ],
+          "virtual-share": [
+            [
+              0
+            ]
+          ],
+          "virtual-garbage": [
+            [
+              1
+            ]
+          ]
+        },
+        "commits": {
+          "origin": {
+            "root_entries": [
+              "trash-check"
+            ],
+            "description": "Added \"payload.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "Repeated soft delete succeeds",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "Origin disappeared from active reads",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "Virtual view disappeared from active reads",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "Shared user no longer has access",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "Trashed library owner",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        }
+      },
+      {
+        "name": "Owner can list trashed libraries",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "head-id": "$origin_head",
+              "owner-id": "owner@example.test",
+              "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$origin_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "size": 69
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "Other user has an empty trash",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "Admin can list all trashed libraries",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "head-id": "$origin_head",
+              "owner-id": "owner@example.test",
+              "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$origin_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "size": 69
+            }
+          ]
+        }
+      },
+      {
+        "name": "Admin can fetch first page",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "Admin can fetch second page",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "head-id": "$origin_head",
+              "owner-id": "owner@example.test",
+              "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$origin_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "size": 69
+            }
+          ]
+        }
+      },
+      {
+        "name": "Admin can fetch beyond the final page",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "Trash survives a restart",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "head-id": "$origin_head",
+              "owner-id": "owner@example.test",
+              "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$origin_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "size": 69
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
+            }
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C can list both recoverable libraries",
+        "raw": {
+          "ret": [
+            {
+              "repo-id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo-name": "personal",
+              "head-id": "$other_head",
+              "owner-id": "owner@example.test",
+              "size": 0,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            },
+            {
+              "repo-id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo-name": "private",
+              "head-id": "$origin_head",
+              "owner-id": "owner@example.test",
+              "size": 69,
+              "del-time": "<unix-seconds>",
+              "encrypted": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$other_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+              "repo_name": "personal",
+              "size": 0
+            },
+            {
+              "del_time": "<unix-seconds>",
+              "encrypted": false,
+              "head_id": "$origin_head",
+              "owner_id": "owner@example.test",
+              "repo_id": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "repo_name": "private",
+              "size": 69
+            }
+          ]
+        }
+      },
+      {
+        "name": "C can restore the exact head",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "origin": [
+            [
+              "$origin_head"
+            ]
+          ]
+        },
+        "files": {
+          "payload": {
+            "size": 69,
+            "sha256": "2548e81f4aea3e5004b03c58538a1149edf18fb3933d462449555e94a8675f6c"
+          }
+        }
+      },
+      {
+        "name": "C can write to the restored library",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ]
+  }
+}

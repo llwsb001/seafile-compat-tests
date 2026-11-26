@@ -27,7 +27,18 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 | `encrypted-write-fault` | 在临时副本阻断目标块写入，核对复制和移动失败后的两端 head。 |
 | `encrypted-cancel` | 取消在途的加密库移动，重启及 C 接管后核对两端 head 和源文件。 |
 | `healthy-fsck` | 指定存量库，验证默认检查的退出码和库选择。 |
+| `fsck-check` | 对拍正常、损坏的普通库、旧格式库和虚拟库，验证检查选项和源数据不变。 |
+| `fsck-export` | 对拍导出目录和文件摘要，覆盖空文件、多块文件、Unicode 名称、损坏对象和真实加密库。 |
+| `fsck-repair` | 在独立停服副本修复目录或文件，验证对象写入失败、SQLite 提交失败、重试和新进程读取，最后由 C core 接管。 |
 | `healthy-gc` | 指定存量库，验证 `-C` 完整性检查的退出码和库选择。 |
+
+修复使用独立入口。运行器比较主分支是否发布、提交父引用、文件树和 SHA-256，校验同一副本上 Go core 重启和 C core 接管。用 `SEAFILE_TARGET_IMPL=c` 可独立回放 C/C。
+
+```sh
+make test-sqlite-fsck-repair FIXTURES_DIR=fixtures/v8 SEAFILE_TARGET_IMPL=go \
+  SEAFILE_BASELINE_BIN="$C_CORE" SEAFILE_BASELINE_FSCK_BIN="$C_FSCK" \
+  SEAFILE_TARGET_CORE_BIN="$GO_CORE" SEAFILE_TARGET_FSCK_BIN="$GO_FSCK"
+```
 
 ## 增加场景
 
@@ -35,9 +46,10 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 
 - `snapshot` 选择 v2 快照。可选 `archive` 包含相对 v8 目录的 `path` 和 `sha256`。运行器校验并解开归档，再覆盖临时副本中的文件。
 - 维护步骤声明 `cli`、`args`、`exit_code` 和 `output`。输出规则从 `stdout` 或 `stderr` 匹配稳定文本。可用一个捕获组保留标识符，配合 `count` 限定次数，或用 `absent: true` 验证某条消息未出现。
-- 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。
+- 每个维护步骤记录对象文件的 SHA-256 和 SQLite 表的逻辑行变化。运行器同时比较初始对象清单、各表行数和摘要。已知差异可在步骤中用 `go_exit_code` 或 `go_state` 声明。若两端日志格式不同，`go_output` 可用各自的正则提取相同的语义值。`go_assert_output` 使用相同的正则规则单独校验 Go 输出，例如候选块的具体 ID。
 - 缺失对象可在场景的 `remove` 中列出相对副本的对象路径。命令工作目录 `cwd` 和可选的 `config_dirs`（`central`、`ccnet`、`data`）均以同一副本为根。
 - 加密文件场景在 `seafile_get_decrypt_key` 步骤中以 `files` 声明待核对文件，并用 `encryption_version` 选择 OpenSSL 解密方式。`verify_blocks: true` 同时复算并冻结块 ID。
+- 导出步骤用 `export_output` 指向 `-E` 的目标路径。运行器记录该路径中目录、文件大小与 SHA-256，并检查目标路径外的文件树没有变化。
 
 使用锁定 C 进程生成冻结结果。指定单个场景组和一个新路径，检查两份独立 C 回放结果一致后再提交场景及响应。
 

@@ -1,0 +1,628 @@
+{
+  "profiles": {
+    "scope-and-retry": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "origin": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "other": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "token": "6666666666666666666666666666666666666666",
+        "missing": "98989898-9898-4989-8989-989898989898",
+        "missing_head": "9999999999999999999999999999999999999999"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO RepoTrash (repo_id, repo_name, head_id, owner_id, size, org_id, del_time) VALUES (?, 'missing head', ?, ?, 0, -1, 1)",
+          "params": [
+            "$missing",
+            "$missing_head",
+            "$owner"
+          ]
+        }
+      ],
+      "c_setup": [
+        {
+          "name": "C creates one",
+          "request": [
+            "seafile_create_repo",
+            "one",
+            "fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "one"
+        },
+        {
+          "name": "C creates same-owner",
+          "request": [
+            "seafile_create_repo",
+            "same-owner",
+            "fixture",
+            "$owner",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "same-owner"
+        },
+        {
+          "name": "C creates other-owner",
+          "request": [
+            "seafile_create_repo",
+            "other-owner",
+            "fixture",
+            "$reader",
+            null,
+            2,
+            null,
+            null
+          ],
+          "capture": "other-owner"
+        },
+        {
+          "name": "C trashes one",
+          "request": [
+            "seafile_destroy_repo",
+            "$one"
+          ]
+        },
+        {
+          "name": "C trashes same-owner",
+          "request": [
+            "seafile_destroy_repo",
+            "$same-owner"
+          ]
+        },
+        {
+          "name": "C trashes other-owner",
+          "request": [
+            "seafile_destroy_repo",
+            "$other-owner"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Reject malformed library ID",
+          "request": [
+            "del_repo_from_trash",
+            "bad"
+          ]
+        },
+        {
+          "name": "Mark one library",
+          "request": [
+            "del_repo_from_trash",
+            "$one"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark the same library again",
+          "request": [
+            "del_repo_from_trash",
+            "$one"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Empty only the requested owner",
+          "request": [
+            "empty_repo_trash_by_owner",
+            "$owner"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Empty remaining visible trash",
+          "request": [
+            "empty_repo_trash"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Explicitly mark hidden trash row",
+          "request": [
+            "del_repo_from_trash",
+            "$missing"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "Repeated empty leaves only the GC markers",
+          "request": [
+            "empty_repo_trash"
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C still sees the queued marks",
+          "request": [
+            "get_trash_repo_list",
+            -1,
+            -1
+          ],
+          "inspect": {
+            "one-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "one-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$one"
+              ]
+            },
+            "same-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "same-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$same-owner"
+              ]
+            },
+            "other-owner-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "other-owner-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$other-owner"
+              ]
+            },
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "active-library-protection": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "origin": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "other": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "token": "6666666666666666666666666666666666666666",
+        "missing": "98989898-9898-4989-8989-989898989898",
+        "missing_head": "9999999999999999999999999999999999999999"
+      },
+      "steps": [
+        {
+          "name": "Active library sent to trash deletion RPC",
+          "request": [
+            "del_repo_from_trash",
+            "$origin"
+          ],
+          "inspect": {
+            "active": {
+              "sql": "SELECT COUNT(*) FROM Repo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "info": {
+              "sql": "SELECT COUNT(*) FROM RepoInfo WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "origin-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "origin-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "go_expected": {
+            "sqlite": {
+              "active": [
+                [
+                  1
+                ]
+              ],
+              "info": [
+                [
+                  1
+                ]
+              ],
+              "origin-trash": [
+                [
+                  0
+                ]
+              ],
+              "origin-marked": [
+                [
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "failed-mark-is-retryable": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "origin": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "other": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "token": "6666666666666666666666666666666666666666",
+        "missing": "98989898-9898-4989-8989-989898989898",
+        "missing_head": "9999999999999999999999999999999999999999"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO RepoTrash (repo_id, repo_name, head_id, owner_id, size, org_id, del_time) VALUES (?, 'missing head', ?, ?, 0, -1, 1)",
+          "params": [
+            "$missing",
+            "$missing_head",
+            "$owner"
+          ]
+        },
+        {
+          "sql": "CREATE TRIGGER fail_gc_marker BEFORE INSERT ON GarbageRepos BEGIN SELECT RAISE(ABORT, 'fixture marker failure'); END",
+          "params": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "Insert failure preserves trash",
+          "request": [
+            "del_repo_from_trash",
+            "$missing"
+          ],
+          "inspect": {
+            "missing-trash": {
+              "sql": "SELECT COUNT(*) FROM RepoTrash WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            },
+            "missing-marked": {
+              "sql": "SELECT COUNT(*) FROM GarbageRepos WHERE repo_id = ?",
+              "params": [
+                "$missing"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

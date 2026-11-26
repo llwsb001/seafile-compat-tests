@@ -1,0 +1,3629 @@
+{
+  "merge-and-limits": {
+    "steps": [
+      {
+        "name": "unset-global-policy",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "stored": []
+        }
+      },
+      {
+        "name": "default-full-merge-and-parent-deduplication",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Initial commit",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Initial commit",
+              "device_name": null,
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "negative-offset-and-limit",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Initial commit",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Initial commit",
+              "device_name": null,
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "page-of-merge-parents",
+        "raw": {
+          "ret": [
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "page-crosses-merge-to-common-parent",
+        "raw": {
+          "ret": [
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "offset-past-history",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "integer-overflow-offset-and-limit",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "head-only-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "head-only-ignores-explicit-offset-zero-limit",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "offset-one-with-head-only",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "virtual-inherits-head-only",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "virtual-limit-write-is-a-no-op",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "virtual": [],
+          "origin": [
+            [
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "name": "virtual-head-only",
+        "raw": {
+          "ret": [
+            {
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual head",
+              "ctime": 1700000022,
+              "parent-id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000022,
+              "desc": "Virtual head",
+              "device_name": null,
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "negative-retains-all-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": [
+            [
+              -9
+            ]
+          ]
+        }
+      },
+      {
+        "name": "negative-policy-normalized",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        }
+      },
+      {
+        "name": "unlimited-virtual-history",
+        "raw": {
+          "ret": [
+            {
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual head",
+              "ctime": 1700000022,
+              "parent-id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual initial",
+              "ctime": 1700000011,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000022,
+              "desc": "Virtual head",
+              "device_name": null,
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000011,
+              "desc": "Virtual initial",
+              "device_name": null,
+              "id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "exact-merge-parent-boundary",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "include-equal-time-recovery-parents",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "boundary-does-not-leak-through-offset",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "origin-cutoff-does-not-affect-virtual-history",
+        "raw": {
+          "ret": [
+            {
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual head",
+              "ctime": 1700000022,
+              "parent-id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual initial",
+              "ctime": 1700000011,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000022,
+              "desc": "Virtual head",
+              "device_name": null,
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000011,
+              "desc": "Virtual initial",
+              "device_name": null,
+              "id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "set-virtual-cutoff-independently",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "virtual": [
+            [
+              0
+            ]
+          ],
+          "origin": [
+            [
+              1700000020
+            ]
+          ]
+        }
+      },
+      {
+        "name": "zero-valid-since-is-head-only",
+        "raw": {
+          "ret": [
+            {
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Virtual head",
+              "ctime": 1700000022,
+              "parent-id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000022,
+              "desc": "Virtual head",
+              "device_name": null,
+              "id": "191a0d07b0ffdc79789cebd7d3d584311644b403",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "cc0a1795f7cfd936ec1cc1a83ca0c61da4893b28",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "lower-cutoff-with-direct-setter",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "include-older-common-ancestor-exactly-once",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "finite-policy-with-stronger-explicit-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "newer-explicit-cutoff-wins",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "finite-policy-with-weaker-explicit-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "newer-days-cutoff-wins",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "signed-32-bit-day-calculation",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "signed-32-bit-cutoff-overflow",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "restore-full-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "clear-direct-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "full-history-after-clearing-cutoff",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Initial commit",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Initial commit",
+              "device_name": null,
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "orphan-limit-permitted",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": [
+            [
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "name": "bad-limit-repo-id",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "direct-setter-keeps-legacy-string-id",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": [
+            [
+              2147483648
+            ]
+          ]
+        }
+      },
+      {
+        "name": "direct-setter-keeps-null-id",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": [
+            [
+              5
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "cleanup-and-handoff": {
+    "steps": [
+      {
+        "name": "invalid-cleanup-repo-id",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid arguments"
+        },
+        "python": {
+          "error": "Invalid arguments"
+        }
+      },
+      {
+        "name": "unknown-cleanup-repo-id",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Invalid arguments"
+        },
+        "python": {
+          "error": "Invalid arguments"
+        },
+        "sqlite": {
+          "stored": []
+        }
+      },
+      {
+        "name": "nonpositive-cleanup-advances-to-head",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              1700000030
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "cleanup-preserves-recovery-parents",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "finite-cleanup-advances-to-clock-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "cutoff_approximately_one_day_ago": [
+            [
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "advance-past-time-cutoff-with-64-bit-timestamp",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "cleaner-keeps-stronger-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              4294967296
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "finite-cleaner-keeps-stronger-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              4294967296
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "explicit-lookup-of-pre-cutoff-commit",
+        "raw": {
+          "ret": {
+            "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+            "creator-name": "owner@example.test",
+            "creator": "0000000000000000000000000000000000000000",
+            "desc": "Initial commit",
+            "ctime": 1700000000,
+            "parent-id": null,
+            "second-parent-id": null,
+            "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+            "root-id": "0000000000000000000000000000000000000000",
+            "version": 1,
+            "new-merge": false,
+            "conflict": false,
+            "rev-file-id": null,
+            "rev-file-size": 0,
+            "rev-renamed-old-path": null,
+            "device-name": null,
+            "client-version": null,
+            "next-start-commit": null
+          }
+        },
+        "python": {
+          "ret": {
+            "client_version": null,
+            "conflict": false,
+            "creator": "0000000000000000000000000000000000000000",
+            "creator_name": "owner@example.test",
+            "ctime": 1700000000,
+            "desc": "Initial commit",
+            "device_name": null,
+            "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+            "new_merge": false,
+            "next_start_commit": null,
+            "parent_id": null,
+            "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+            "rev_file_id": null,
+            "rev_file_size": 0,
+            "rev_renamed_old_path": null,
+            "root_id": "0000000000000000000000000000000000000000",
+            "second_parent_id": null,
+            "version": 1
+          }
+        },
+        "commits": {
+          "initial": {
+            "root_entries": [],
+            "description": "Initial commit",
+            "ctime": 1700000000
+          },
+          "left": {
+            "root_entries": [],
+            "description": "First merge parent",
+            "ctime": 1700000020
+          },
+          "right": {
+            "root_entries": [],
+            "description": "Second merge parent",
+            "ctime": 1700000020
+          },
+          "merge": {
+            "root_entries": [],
+            "description": "Merge head",
+            "ctime": 1700000030
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "persisted-cutoff-after-restart",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              4294967296
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-observes-persisted-cutoff",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              4294967296
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        },
+        "commits": {
+          "initial": {
+            "root_entries": [],
+            "description": "Initial commit",
+            "ctime": 1700000000
+          },
+          "left": {
+            "root_entries": [],
+            "description": "First merge parent",
+            "ctime": 1700000020
+          },
+          "right": {
+            "root_entries": [],
+            "description": "Second merge parent",
+            "ctime": 1700000020
+          },
+          "merge": {
+            "root_entries": [],
+            "description": "Merge head",
+            "ctime": 1700000030
+          }
+        }
+      },
+      {
+        "name": "C-clears-cutoff",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-can-walk-all-retained-objects",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Initial commit",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Initial commit",
+              "device_name": null,
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "configured-default": {
+    "steps": [
+      {
+        "name": "fallback-to-global-head-only",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "stored": []
+        }
+      },
+      {
+        "name": "global-head-only-applies",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "explicit-origin-limit-overrides-global",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "explicit-full-history-overrides-global",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Initial commit",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Initial commit",
+              "device_name": null,
+              "id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "legacy-null-cutoff": {
+    "steps": [
+      {
+        "name": "null-sql-timestamp-is-head-only",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            }
+          ]
+        },
+        "sqlite": {
+          "stored": [
+            [
+              null
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "sqlite-write-errors": {
+    "steps": [
+      {
+        "name": "policy-write-fails",
+        "raw": {
+          "ret": -1,
+          "err_code": 504,
+          "err_msg": "DB Error"
+        },
+        "python": {
+          "error": "DB Error"
+        },
+        "sqlite": {
+          "stored": []
+        }
+      },
+      {
+        "name": "direct-cutoff-write-fails",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              1700000010
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "cleanup-cutoff-write-fails",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Database error"
+        },
+        "python": {
+          "error": "Database error"
+        },
+        "sqlite": {
+          "policy": [],
+          "cutoff": [
+            [
+              1700000010
+            ]
+          ],
+          "branch": [
+            [
+              "master",
+              "37125ce67f4d47039aea7d26fca2b42153e44060"
+            ]
+          ],
+          "repo_head": [
+            [
+              "master"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "failed-writes-preserve-visible-history",
+        "raw": {
+          "ret": [
+            {
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Merge head",
+              "ctime": 1700000030,
+              "parent-id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "second-parent-id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Second merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "First merge parent",
+              "ctime": 1700000020,
+              "parent-id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Common ancestor",
+              "ctime": 1700000010,
+              "parent-id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "second-parent-id": null,
+              "repo-id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "0000000000000000000000000000000000000000",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Merge head",
+              "device_name": null,
+              "id": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "Second merge parent",
+              "device_name": null,
+              "id": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000020,
+              "desc": "First merge parent",
+              "device_name": null,
+              "id": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Common ancestor",
+              "device_name": null,
+              "id": "3ae275662e31115b192c57c6c46635fe20b82cc2",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "repo_id": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": "0000000000000000000000000000000000000000",
+              "second_parent_id": null,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
