@@ -1,0 +1,339 @@
+{
+  "profiles": {
+    "healthy": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "selected",
+          "cli": "fsck",
+          "args": [
+            "--export",
+            "selected",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "scan": {
+              "stdout": "(Scanning\\ available\\ commits\\ for\\ repo\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\.\\.\\.)"
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "multi": {
+              "stdout": "(?<!Failed to )Export file [^\\n]*/(中文\\ 文件夹/多块\\ 文件\\.txt)\\."
+            },
+            "empty": {
+              "stdout": "Export file [^\\n]*/(空白\\.txt)\\."
+            }
+          },
+          "export_output": "selected"
+        },
+        {
+          "name": "existing-library-directory",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "selected",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "already_exists": {
+              "stdout": "(Failed\\ to\\ create\\ export\\ dir)"
+            },
+            "no_finish": {
+              "stdout": "Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.",
+              "absent": true
+            }
+          },
+          "export_output": "selected"
+        },
+        {
+          "name": "all-storage-repos",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "all"
+          ],
+          "exit_code": 0,
+          "output": {
+            "scan": {
+              "stdout": "(Scanning\\ available\\ commits\\ for\\ repo\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\.\\.\\.)"
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "multi": {
+              "stdout": "(?<!Failed to )Export file [^\\n]*/(中文\\ 文件夹/多块\\ 文件\\.txt)\\."
+            },
+            "virtual_scan": {
+              "stdout": "(Scanning\\ available\\ commits\\ for\\ repo\\ daa1e795\\-8e28\\-439a\\-956c\\-ee6eb953ae57\\.\\.\\.)"
+            }
+          },
+          "export_output": "all"
+        },
+        {
+          "name": "prefix-is-ignored",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "selected-prefix",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+            "--id-prefix",
+            "ffffffff"
+          ],
+          "exit_code": 0,
+          "output": {
+            "scan": {
+              "stdout": "(Scanning\\ available\\ commits\\ for\\ repo\\ 2526f1ca\\-635b\\-4eb4\\-baf3\\-0db7fc20ff77\\.\\.\\.)"
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            }
+          },
+          "export_output": "selected-prefix"
+        },
+        {
+          "name": "without-sqlite-config",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "without-sqlite",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            }
+          },
+          "export_output": "without-sqlite",
+          "config_dirs": {
+            "central": "export-config"
+          }
+        },
+        {
+          "name": "destination-is-a-file",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "seafile.conf",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "bad_target": {
+              "stdout": "(already\\ exist,\\ but\\ it\\ is\\ not\\ a\\ directory)"
+            }
+          },
+          "export_output": "seafile.conf"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-healthy.tar.gz",
+        "sha256": "807e57a3351e8afcc31cb942c0729c418a8721924bf25fc6cd573ce4237b3acc"
+      }
+    },
+    "missing-block": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "drops-partial-file",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "recovered",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "failed": {
+              "stdout": "Failed to export file [^\\n]*/(中文\\ 文件夹/多块\\ 文件\\.txt)\\."
+            },
+            "empty": {
+              "stdout": "Export file [^\\n]*/(空白\\.txt)\\."
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            }
+          },
+          "export_output": "recovered"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-missing-block.tar.gz",
+        "sha256": "57cd6e26b929880d17f4f2bde91ec470d3852e10610e331e5164f8c291083ef6"
+      },
+      "remove": [
+        "data/storage/blocks/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/e9/1db33b8738323703491e1f83af86301175ce33"
+      ]
+    },
+    "corrupt-block": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "copies-stored-bytes",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "recovered",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "multi": {
+              "stdout": "(?<!Failed to )Export file [^\\n]*/(中文\\ 文件夹/多块\\ 文件\\.txt)\\."
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            }
+          },
+          "export_output": "recovered"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-corrupt-block.tar.gz",
+        "sha256": "87dff6494917d3c86ac714aa685d91d257b594fc7b37ce619916f523616449ed"
+      }
+    },
+    "corrupt-file": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "skips-invalid-file",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "recovered",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "failed": {
+              "stdout": "Failed to export file [^\\n]*/(中文\\ 文件夹/多块\\ 文件\\.txt)\\."
+            },
+            "empty": {
+              "stdout": "Export file [^\\n]*/(空白\\.txt)\\."
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            }
+          },
+          "export_output": "recovered"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-corrupt-file.tar.gz",
+        "sha256": "b91fc4f58d908de219eee7577dcafecfc073e3c9df30da52ece77e16dc6d8a24"
+      }
+    },
+    "corrupt-root": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "fallback-empty-commit",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "recovered",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "fallback": {
+              "stdout": "Find available commit (0d5a4a4a)\\(created at .+\\), which is an empty commit"
+            },
+            "finish": {
+              "stdout": "(Finish\\ exporting\\ files\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_file": {
+              "stdout": "Export\\ file\\ ",
+              "absent": true
+            }
+          },
+          "export_output": "recovered"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-corrupt-root.tar.gz",
+        "sha256": "7af7fbf8b9a328ea2d1063c009d40aaabe53ce3dccd78c5b7b1584d4fc109f01"
+      }
+    },
+    "encrypted": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "skips-real-ciphertext",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "recovered",
+            "c5015090-0666-46e6-bbd3-718ae2b601b1"
+          ],
+          "exit_code": 0,
+          "output": {
+            "skipped": {
+              "stdout": "(but\\ the\\ repo\\ is\\ encrypted\\ and\\ has\\ not\\ been\\ exported\\.)"
+            },
+            "summary": {
+              "stdout": "(The\\ following\\ repos\\ are\\ encrypted\\ and\\ are\\ not\\ exported:)"
+            },
+            "repo": {
+              "stdout": "(c5015090\\-0666\\-46e6\\-bbd3\\-718ae2b601b1\\(Encrypted\\ v2\\))"
+            },
+            "no_file": {
+              "stdout": "Export\\ file\\ ",
+              "absent": true
+            }
+          },
+          "export_output": "recovered"
+        }
+      ],
+      "archive": {
+        "path": "maintenance/fsck-export-encrypted.tar.gz",
+        "sha256": "c56efc99c99aba9f206900fa17a7d2e42097f2b7a6b7f7381dbb86cc2feaa43b"
+      }
+    },
+    "unavailable": {
+      "snapshot": "permissions",
+      "steps": [
+        {
+          "name": "physical-virtual-storage-missing",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "virtual",
+            "daa1e795-8e28-439a-956c-ee6eb953ae57"
+          ],
+          "exit_code": 0,
+          "output": {
+            "failed": {
+              "stdout": "(No\\ available\\ commits\\ for\\ repo\\ daa1e795,\\ export\\ failed\\.)"
+            }
+          },
+          "export_output": "virtual"
+        },
+        {
+          "name": "invalid-and-unknown-library",
+          "cli": "fsck",
+          "args": [
+            "-E",
+            "unknown",
+            "bogus",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          "exit_code": 0,
+          "output": {
+            "invalid": {
+              "stdout": "(Invalid\\ repo\\ id:\\ bogus\\.)"
+            },
+            "failed": {
+              "stdout": "(No\\ available\\ commits\\ for\\ repo\\ 00000000,\\ export\\ failed\\.)"
+            }
+          },
+          "export_output": "unknown"
+        }
+      ]
+    }
+  }
+}
