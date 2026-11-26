@@ -172,6 +172,9 @@ def encrypted_client(args, workspace, label, repo, password):
                         str(device.worktree), info["token"], password, info["magic"], info["email"],
                         info["random_key"], info["enc_version"], json.dumps({"server_url": HUB, "is_readonly": 0}))
         check("锁定客户端克隆加密库", repo, cloned)
+        # The clone RPC returns before the daemon installs the worktree monitor.
+        await_condition(lambda: any(task["repo-id"] == repo and task["state"] == "done"
+                                    for task in expect(desktop, "seafile_get_clone_tasks")))
         yield device
 
 
