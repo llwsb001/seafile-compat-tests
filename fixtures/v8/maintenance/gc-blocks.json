@@ -1,0 +1,223 @@
+{
+  "profiles": {
+    "head-only-with-virtual-base": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-head-only.tar.gz",
+        "sha256": "636bf7e545f9800269c7de114213e1d1d38a334ae18ed691b40da3072da15731"
+      },
+      "steps": [
+        {
+          "name": "Collect blocks beyond head and view",
+          "cli": "gc",
+          "args": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "5 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "4 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83": {
+                "before": "7d8b32821f48d1be82e29251c4cfa53d575d693aefa0579bc23cbe7e548e85d7",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": {
+                "before": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": {
+                "before": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/96/96b6928073d92d14b8239b7ec10540ae4e9062": {
+                "before": "f1c51fa3c9716a253e87541244b1440426acee325909ec4148808af69ec36e64",
+                "after": null
+              }
+            },
+            "sqlite": {
+              "seafile.db/RepoValidSince": {
+                "before": {
+                  "rows": 0,
+                  "sha256": "92ea994c86bf9b710c9005682c756386d8a44104002bd1b9363e67491b16da45"
+                },
+                "after": {
+                  "rows": 2,
+                  "sha256": "a15ccb52633663e7c269b1cc7d9a94299ac402f4c1e32d976b0fde480efabdf2"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Follow-up integrity check",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "success": {
+              "stdout": "Verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61) success",
+              "count": 1
+            }
+          }
+        },
+        {
+          "name": "Retry the same scan",
+          "cli": "gc",
+          "args": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "0 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "0 (blocks are removed[.])",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "finite-history-with-merge": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "steps": [
+        {
+          "name": "Collect beyond both parent boundaries",
+          "cli": "gc",
+          "args": [
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "3 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "repo": {
+              "stdout": "Scanning and deleting unused blocks for repo (509d87ab)",
+              "count": 1
+            },
+            "count": {
+              "stdout": "2 (blocks are removed[.])",
+              "count": 1
+            }
+          },
+          "go_state": {
+            "objects": {
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/46/5e7f53330df87b3e05cb795db8cad9208b8167": {
+                "before": "ab33a565e5ffeeb4507c209cdfcc64bfef2b5904d30ed9a07c532271c804b0b0",
+                "after": null
+              },
+              "blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/70/f275789717f5274c63c2946934b6167fbfac71": {
+                "before": "2e77728aa12c8355958781dbba8cea56cfd838f8cf4dc6257d4a8fb333f7f33e",
+                "after": null
+              }
+            },
+            "sqlite": {}
+          }
+        },
+        {
+          "name": "Follow-up integrity check",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "success": {
+              "stdout": "Verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61) success",
+              "count": 1
+            }
+          }
+        },
+        {
+          "name": "Follow-up view integrity check",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "21731d14-3618-4806-a14e-3a36d8dd6ae0"
+          ],
+          "exit_code": 0,
+          "output": {
+            "success": {
+              "stdout": "Verify repo (21731d14-3618-4806-a14e-3a36d8dd6ae0) success",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "recoverable-trash-preserved": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "steps": [
+        {
+          "name": "Explicit recovery store is not collected",
+          "cli": "gc",
+          "args": [
+            "8b147ee0-304b-4243-a641-cc68725cb7a4"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "=== GC is finished ===",
+              "count": 1
+            },
+            "no-removal": {
+              "stdout": "blocks are removed",
+              "count": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}
