@@ -247,7 +247,7 @@ def lock_probe(database, timeout_ms):
 
 
 @contextmanager
-def monitor(root, pids, profile, *, go):
+def monitor(root, pids, profile, *, sample_queue):
     stopped = Event()
     observations, errors = [], []
 
@@ -257,12 +257,12 @@ def monitor(root, pids, profile, *, go):
         path = root / "data/seafile.db"
         try:
             connection = closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
-                                                 timeout=profile.lock_timeout_ms / 1000)) if go else nullcontext()
+                                                 timeout=profile.lock_timeout_ms / 1000)) if sample_queue else nullcontext()
             with connection as db:
                 while not stopped.is_set():
                     point = {"t_ms": (time.perf_counter() - start) * 1000,
                              "rss_mib": {name: rss(pid) for name, pid in pids.items()}}
-                    if go:
+                    if sample_queue:
                         point["queue_depth"] = db.execute("SELECT count(*) FROM GoFileWriteQueue").fetchone()[0]
                     if point["t_ms"] >= lock_at:
                         point["lock_ms"], point["sqlite_busy"] = lock_probe(path, profile.lock_timeout_ms)
@@ -367,7 +367,7 @@ def repeated_load(args, profile, root, workspace, rpc, pids, *, go):
             await_condition(lambda: expect(client, "seafile_get_repo", sync) is not None)
             await_condition(device.notification_connected)
         cycle(-1)
-        with monitor(root, pids, profile, go=go) as observations:
+        with monitor(root, pids, profile, sample_queue=go) as observations:
             start, cycles = time.perf_counter(), 0
             while cycles < 2 or time.perf_counter() - start < profile.seconds:
                 for name, value in cycle(cycles).items():
