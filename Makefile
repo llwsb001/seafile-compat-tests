@@ -93,6 +93,10 @@ SEAFILE_TARGET_GC_BIN ?=
 test-sqlite-maintenance:
 	uv run --script tests/compare_sqlite_maintenance.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_BASELINE_FSCK_BIN),--c-fsck "$(SEAFILE_BASELINE_FSCK_BIN)") $(if $(SEAFILE_BASELINE_GC_BIN),--c-gc "$(SEAFILE_BASELINE_GC_BIN)") $(if $(SEAFILE_TARGET_FSCK_BIN),--go-fsck "$(SEAFILE_TARGET_FSCK_BIN)") $(if $(SEAFILE_TARGET_GC_BIN),--go-gc "$(SEAFILE_TARGET_GC_BIN)")
 
+.PHONY: test-sqlite-fsck-repair
+test-sqlite-fsck-repair:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_sqlite_fsck_repair.py "$(FIXTURES_DIR)" "$(SEAFILE_TARGET_IMPL)" --c-fsck "$(SEAFILE_BASELINE_FSCK_BIN)" --c-core "$(SEAFILE_BASELINE_BIN)" $(if $(SEAFILE_TARGET_FSCK_BIN),--go-fsck "$(SEAFILE_TARGET_FSCK_BIN)") $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)")
+
 .PHONY: test-fileserver-ci
 
 test-fileserver-ci:
