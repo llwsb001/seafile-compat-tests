@@ -20,6 +20,9 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 | --- | --- |
 | `lifecycle` | C 读取存量库，待测端通过 Python RPC 写入并重启，随后 C 接管同一份数据继续发布。 |
 | `lifecycle-http` | 为存量库签发同步令牌，在待测端重启和 C 接管后通过 HTTP 读取同一 head。 |
+| `copy` | 通过 Python RPC 验证同库及跨库复制、重名保留、目标配额、只读源库、后台进度和 C 接管。 |
+| `copy-cancel` | 取消包含大量块引用的后台复制，重启后核对两端 head 及目标文件。 |
+| `copy-permissions` | 验证源库不可读和目标库只读时 Go 私有 RPC 拒绝发布。锁定 C 的私有 RPC 允许调用，Seahub 在调用前检查权限。 |
 | `healthy-fsck` | 指定存量库，验证默认检查的退出码和库选择。 |
 | `fsck-check` | 对拍正常、损坏的普通库、旧格式库和虚拟库，验证检查选项和源数据不变。 |
 | `fsck-export` | 对拍导出目录和文件摘要，覆盖空文件、多块文件、Unicode 名称、损坏对象和真实加密库。 |

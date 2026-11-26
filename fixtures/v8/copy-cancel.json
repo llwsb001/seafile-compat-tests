@@ -1,0 +1,143 @@
+{
+  "profiles": {
+    "cancel-in-flight": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "copy-cancel.tar.gz",
+        "sha256": "60163d0a62f8089715adb7a4260b62caa2523369972d46daa8b4e95a6f447c7d"
+      },
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "C-reads-source-and-records-both-heads",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/cancel-source.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "start-copy-with-many-block-references",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"cancel-source.txt\"]",
+            "$target",
+            "/",
+            "[\"cancelled-destination.txt\"]",
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "task",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "cancel-in-flight-copy",
+          "request": [
+            "cancel_copy_task",
+            "$task"
+          ]
+        },
+        {
+          "name": "second-cancel-reports-terminal-task",
+          "request": [
+            "cancel_copy_task",
+            "$task"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "no-canceled-destination-after-restart",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/cancelled-destination.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-opens-unchanged-source-and-destination",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/cancel-source.txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

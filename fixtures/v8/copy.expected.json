@@ -1,0 +1,605 @@
+{
+  "ordinary-copy": {
+    "c_setup": [
+      {
+        "name": "C-seeds-original-bytes",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-seeds-duplicate-name-in-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-makes-folder-contents",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-seeds-nested-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-makes-target-directory",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-seeds-duplicate-name-in-target",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "same-library-copy-renames-conflict-and-runs-synchronously",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ]
+        },
+        "commits": {
+          "source_copy": {
+            "root_entries": [
+              "same.txt",
+              "same (1).txt",
+              "report.txt",
+              "folder"
+            ],
+            "description": "Added \"same.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "content": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      },
+      {
+        "name": "same-library-conflict-content-is-untouched",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "directory-cannot-copy-into-itself",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Can not copy directory to its subdirectory"
+        },
+        "python": {
+          "error": "Can not copy directory to its subdirectory"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "same-library-missing-source-keeps-head",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "File absent.txt does not exist"
+        },
+        "python": {
+          "error": "File absent.txt does not exist"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "cross-library-missing-source-keeps-both-heads",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "cross-library-renames-conflict-and-preserves-source",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ],
+          "target": [
+            [
+              "$cross_head"
+            ]
+          ]
+        },
+        "commits": {
+          "target_copy": {
+            "root_entries": [
+              "out"
+            ],
+            "description": "Added \"report.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "content": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      },
+      {
+        "name": "cross-library-conflict-content-is-untouched",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "start-background-directory-copy",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$background"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$background"
+          }
+        }
+      },
+      {
+        "name": "background-reports-completion",
+        "raw": {
+          "ret": {
+            "done": 1,
+            "total": 1,
+            "canceled": false,
+            "failed": false,
+            "failed-reason": null,
+            "successful": true
+          }
+        },
+        "python": {
+          "ret": {
+            "canceled": false,
+            "done": 1,
+            "failed": false,
+            "failed_reason": null,
+            "successful": true,
+            "total": 1
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ],
+          "target": [
+            [
+              "$background_head"
+            ]
+          ]
+        },
+        "commits": {
+          "target_copy": {
+            "root_entries": [
+              "out"
+            ],
+            "description": "Added directory \"background\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "nested": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      },
+      {
+        "name": "task-retires-after-observed-completion",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "cancel-retired-task-is-idempotent",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "target-bytes-survive-restart",
+        "raw": {
+          "ret": "5e63caa02725869a7cf8f70557a170f75c7b221a"
+        },
+        "python": {
+          "ret": "5e63caa02725869a7cf8f70557a170f75c7b221a"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-target-after-handoff",
+        "raw": {
+          "ret": "5e63caa02725869a7cf8f70557a170f75c7b221a"
+        },
+        "python": {
+          "ret": "5e63caa02725869a7cf8f70557a170f75c7b221a"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$same_head"
+            ]
+          ],
+          "target": [
+            [
+              "$background_head"
+            ]
+          ]
+        },
+        "files": {
+          "source": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          },
+          "target": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      }
+    ]
+  },
+  "read-only-source": {
+    "c_setup": [
+      {
+        "name": "C-seeds-owner-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-reads-destination-owner",
+        "raw": {
+          "ret": "other@example.test"
+        },
+        "python": {
+          "ret": "other@example.test"
+        },
+        "sqlite": {
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-grants-source-read",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "source-permission-is-read-only",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "destination-permission-is-write",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "collaborator-can-copy-from-read-only-library",
+        "raw": {
+          "ret": {
+            "background": false,
+            "task-id": null
+          }
+        },
+        "python": {
+          "ret": {
+            "background": false,
+            "task_id": null
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_copy"
+            ]
+          ]
+        },
+        "commits": {
+          "target_copy": {
+            "root_entries": [
+              "received.txt"
+            ],
+            "description": "Added \"received.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        },
+        "files": {
+          "content": {
+            "size": 43,
+            "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+          }
+        }
+      }
+    ]
+  },
+  "target-quota": {
+    "c_setup": [
+      {
+        "name": "C-seeds-ordinary-source",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-reads-destination-owner",
+        "raw": {
+          "ret": "other@example.test"
+        },
+        "python": {
+          "ret": "other@example.test"
+        },
+        "sqlite": {
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C-grants-source-read",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "C-limits-target-owner-quota",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "synchronous-quota-failure-keeps-both-heads",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Failed to copy"
+        },
+        "python": {
+          "error": "Failed to copy"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "start-background-copy-over-quota",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$quota_task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$quota_task"
+          }
+        }
+      },
+      {
+        "name": "background-reports-quota-failure",
+        "raw": {
+          "ret": {
+            "done": 0,
+            "total": 0,
+            "canceled": false,
+            "failed": true,
+            "failed-reason": "Quota is full",
+            "successful": false
+          }
+        },
+        "python": {
+          "ret": {
+            "canceled": false,
+            "done": 0,
+            "failed": true,
+            "failed_reason": "Quota is full",
+            "successful": false,
+            "total": 0
+          }
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "failed-task-retires-after-observation",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ]
+  }
+}
