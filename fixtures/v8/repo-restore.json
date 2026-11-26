@@ -50,7 +50,17 @@
           ]
         },
         {
-          "name": "Capture original head",
+          "name": "Seed statistics and capture original head",
+          "seed": [
+            {
+              "sql": "INSERT OR REPLACE INTO RepoSize (repo_id, size, head_id) SELECT repo_id, 69, commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": ["$origin"]
+            },
+            {
+              "sql": "INSERT OR REPLACE INTO RepoFileCount (repo_id, file_count) VALUES (?, 1)",
+              "params": ["$origin"]
+            }
+          ],
           "request": [
             "seafile_get_repo_owner",
             "$origin"
