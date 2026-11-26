@@ -1,6 +1,6 @@
 # SQLite v10 组合验收
 
-用同一份校验过的发行归档执行 v9 安装回放、v10 功能回放和 Go 三轮持续负载。v7、v8 从同一个服务端提交构建。v2–v6 复用发行包核心。v1 需要另备原始冻结归档。C、Seahub、桌面 daemon 和 SeafDAV 继续使用已有版本锁。 [RPC 与调用方基线](rpc-contracts.md) · [v9 安装回放](../v9/README.md) · [v1 冻结归档](../v1/README.md#取得冻结归档)
+用同一份校验过的发行归档执行 v9 安装回放、v10 功能回放和 Go 三轮持续负载。v7、v8 从同一个服务端提交构建。v2–v6 复用发行包核心。v1 需要另备原始冻结归档。C、Seahub、桌面 daemon 和 SeafDAV 继续使用已有版本锁。 [本轮验收记录](acceptance.md) · [RPC 与调用方基线](rpc-contracts.md) · [v9 安装回放](../v9/README.md) · [v1 冻结归档](../v1/README.md#取得冻结归档)
 
 ## 运行
 
