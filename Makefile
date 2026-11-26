@@ -80,6 +80,19 @@ SEAFILE_TARGET_FILESERVER_BIN ?=
 test-fileserver:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_fileserver.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
 
+.PHONY: test-sqlite-lifecycle
+test-sqlite-lifecycle:
+	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/compare_sqlite_lifecycle.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_BASELINE_BIN)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_TARGET_CORE_BIN),--go-core "$(SEAFILE_TARGET_CORE_BIN)") $(if $(SEAFILE_TARGET_FILESERVER_BIN),--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)")
+
+.PHONY: test-sqlite-maintenance
+SEAFILE_BASELINE_FSCK_BIN ?=
+SEAFILE_BASELINE_GC_BIN ?=
+SEAFILE_TARGET_FSCK_BIN ?=
+SEAFILE_TARGET_GC_BIN ?=
+
+test-sqlite-maintenance:
+	uv run --script tests/compare_sqlite_maintenance.py "$(FIXTURES_DIR)" "$(SCENARIO_SET)" "$(SEAFILE_TARGET_IMPL)" $(if $(SEAFILE_BASELINE_FSCK_BIN),--c-fsck "$(SEAFILE_BASELINE_FSCK_BIN)") $(if $(SEAFILE_BASELINE_GC_BIN),--c-gc "$(SEAFILE_BASELINE_GC_BIN)") $(if $(SEAFILE_TARGET_FSCK_BIN),--go-fsck "$(SEAFILE_TARGET_FSCK_BIN)") $(if $(SEAFILE_TARGET_GC_BIN),--go-gc "$(SEAFILE_TARGET_GC_BIN)")
+
 .PHONY: test-fileserver-ci
 
 test-fileserver-ci:

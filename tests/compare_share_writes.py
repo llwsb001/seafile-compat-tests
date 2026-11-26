@@ -87,6 +87,7 @@ def server_command(binary: Path, root: Path, pipe: Path, *, writes: bool, ccnet:
 def server(
     binary: Path, root: Path, *, writes: bool = False, ccnet: bool = True,
     env_overrides: dict[str, str] | None = None, extra_args: tuple[str, ...] = (),
+    require_running: bool = False,
 ):
     # A fresh pipe directory keeps a prior server's socket from satisfying readiness.
     with TemporaryDirectory(prefix="rpc-", dir=root) as directory:
@@ -105,6 +106,8 @@ def server(
                 while proc.poll() is None and time.monotonic() < deadline:
                     if endpoint.is_socket():
                         yield RecordingClient(str(endpoint)), endpoint
+                        if require_running and proc.poll() is not None:
+                            raise ValueError(f"{binary} 意外退出（{proc.returncode}）\n{log.read_text()[-4000:]}")
                         return
                     time.sleep(0.05)
                 raise ValueError(f"{binary} 启动失败\n{log.read_text()[-4000:]}")

@@ -234,7 +234,7 @@ def replay(client, root, steps, symbols, aliases, earliest):
         yield normalize(observed, aliases, time_fields, earliest, int(time.time()))
 
 
-def observe(binary, c_binary, root, profile, *, go):
+def observe(binary, c_binary, root, profile, *, go, require_running=False):
     if config := profile.get("config_append"):
         with (root / "seafile.conf").open("a", encoding="utf-8") as settings:
             settings.write("\n" + config + "\n")
@@ -251,7 +251,7 @@ def observe(binary, c_binary, root, profile, *, go):
         management = use_go and profile.get("management", False)
         writes = use_go and profile.get("share_writes", False)
         extra_args = ("--enable-management-rpcs",) if management else ()
-        with server(start, root, writes=writes, extra_args=extra_args) as (client, _):
+        with server(start, root, writes=writes, extra_args=extra_args, require_running=require_running) as (client, _):
             output[phase] = list(replay(client, root, profile[phase], symbols, aliases, earliest))
     return output
 

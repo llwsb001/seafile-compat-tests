@@ -1,0 +1,106 @@
+{
+  "same-sqlite-data-after-restart-and-handoff": {
+    "c_setup": [
+      {
+        "name": "C-reads-existing-library",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$previous_head"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "publish-empty-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "read-published-file",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$published_head"
+            ]
+          ]
+        },
+        "commits": {
+          "published": {
+            "root_entries": [
+              "v8-lifecycle.txt"
+            ],
+            "description": "Added \"v8-lifecycle.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "read-published-file-after-restart",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-reads-published-file",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "C-publishes-another-file",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$handoff_head"
+            ]
+          ]
+        },
+        "commits": {
+          "handoff": {
+            "root_entries": [
+              "v8-lifecycle.txt",
+              "v8-c-handoff.txt"
+            ],
+            "description": "Added \"v8-c-handoff.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ]
+  }
+}

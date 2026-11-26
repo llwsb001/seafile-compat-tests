@@ -1,0 +1,65 @@
+{
+  "read-head-over-http": {
+    "steps": [
+      {
+        "name": "issue-owner-sync-token",
+        "rpc": {
+          "ret": "$sync_token"
+        },
+        "sqlite": {
+          "token": [
+            [
+              "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+              "owner@example.test",
+              "$sync_token"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "read-head-with-owner-token",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$head"
+          }
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$head"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "read-head-after-restart",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$head"
+          }
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "c-reads-same-sqlite-head",
+        "http": {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "is_corrupted": 0,
+            "head_commit_id": "$head"
+          }
+        }
+      }
+    ]
+  }
+}
