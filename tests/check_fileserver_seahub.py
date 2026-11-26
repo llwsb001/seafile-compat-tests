@@ -43,7 +43,19 @@ def request(url, *, token=None, body=None, headers=None, expected=200, method=No
             public_path = urlsplit(url).path
             if public_path.startswith(("/files/", "/upload-api/")):
                 public_path = "/" + public_path.split("/")[1]
-            raise ValueError(f"{public_path} 返回 HTTP {error.code}") from error
+            detail = ""
+            with error:
+                if error.code == 404 and public_path.startswith("/api2/repos/") and public_path.endswith("/file/"):
+                    # Preserve Seahub's distinction without logging signed links or other response bodies.
+                    try:
+                        body = error.read(256)
+                    except OSError:
+                        body = b""
+                    for message in ("Library not found.", "File not found"):
+                        if message.encode() in body:
+                            detail = f"（{message}）"
+                            break
+            raise ValueError(f"{public_path} 返回 HTTP {error.code}{detail}") from error
         response = error
     with response:
         check("HTTP 状态", expected, response.status)
@@ -129,7 +141,7 @@ def resources(inputs, root, workspace):
         await_condition(lambda: subprocess.run(["redis-cli", "-h", HOST, "ping"], capture_output=True).stdout == b"PONG\n", redis)
         # The notification ping response uses its HTTP default content type.
         await_condition(lambda: ping_notification(), notification)
-        yield
+        yield notification
 
 
 def ping_notification():
@@ -238,7 +250,14 @@ class Device:
 
 
 def converge(devices, expected):
-    await_condition(lambda: all(device.tree() == expected for device in devices))
+    def matches():
+        try:
+            return all(device.tree() == expected for device in devices)
+        except FileNotFoundError:
+            # A downloader can rename its temporary file during enumeration.
+            return False
+
+    await_condition(matches)
 
 
 @contextmanager

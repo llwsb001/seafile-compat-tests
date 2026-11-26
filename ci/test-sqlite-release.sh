@@ -46,6 +46,26 @@ source_dir=/opt/seafile-src
     printf 'replay_image=%s\n' "$(cat "$temporary/runtime")"
 } | tee "$output/versions.txt"
 
+if [[ ${SQLITE_CI_GO_LOAD:-0} == 1 ]]; then
+    docker run --rm --platform "linux/$arch" --network none --add-host redis:127.0.0.1 \
+        --user "$(id -u):$(id -g)" \
+        --mount "type=bind,source=$repo_root,target=/compat,readonly" \
+        --mount "type=bind,source=$archive,target=/candidate.tar.gz,readonly" \
+        --mount "type=bind,source=$output,target=/output" --workdir /compat \
+        -e LD_LIBRARY_PATH=/opt/desktop/lib:/opt/seafile/lib \
+        -e "PYTHONPATH=$runtime/hubdeps:$source_dir/seafile-server/python:$source_dir/libsearpc" \
+        "$(cat "$temporary/runtime")" bash -ec '
+            install_dir=$(mktemp -d)
+            tar -xzf /candidate.tar.gz -C "$install_dir"
+            (cd "$install_dir" && sha256sum --quiet -c SHA256SUMS)
+            uv run --python "$1/seahub-python" --script tests/check_sqlite_release_load.py \
+                --mode go-only --fixtures fixtures/v7 --client /opt/desktop/bin/seaf-daemon \
+                --seahub "$2/seahub" --seahub-python "$1/seahub-python" \
+                --go-install "$install_dir" --archive /candidate.tar.gz \
+                --archive-sha256 "$3" --report /output/go-load.json
+        ' bash "$runtime" "$source_dir" "$expected_sha" 2>&1 | tee "$output/go-load.log"
+fi
+
 docker run --rm --platform "linux/$arch" --network none --add-host redis:127.0.0.1 \
     --user "$(id -u):$(id -g)" \
     --mount "type=bind,source=$repo_root,target=/compat,readonly" \

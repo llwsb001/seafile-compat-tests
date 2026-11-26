@@ -1,0 +1,44 @@
+name: SQLite Go sustained load
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/sqlite-stability.yml
+      - ci/**
+      - fixtures/v2/**
+      - fixtures/v7/seahub-requirements.lock
+      - fixtures/v8/**
+      - fixtures/v9/**
+      - Makefile
+      - tests/check_sqlite_release.py
+      - tests/check_sqlite_release_services.py
+      - tests/check_sqlite_release_load.py
+      - tests/check_fileserver_seahub.py
+  workflow_dispatch:
+    inputs:
+      go_revision:
+        description: 已推送的服务端完整提交 SHA，留空使用当前验收候选
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sustained-load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build once, run Go sustained load and replay v9
+        env:
+          SQLITE_CI_GO_LOAD: "1"
+          SQLITE_CI_GO_REVISION: ${{ inputs.go_revision }}
+        run: bash ci/test-sqlite-release.sh "$RUNNER_TEMP/sqlite-stability"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: sqlite-go-stability-results
+          path: ${{ runner.temp }}/sqlite-stability/
+          if-no-files-found: error
