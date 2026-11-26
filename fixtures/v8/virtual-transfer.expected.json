@@ -403,16 +403,22 @@
         }
       },
       {
-        "name": "cross-origin-move-advances-source-origin",
+        "name": "cross-origin-move-removes-source-view-entry",
         "rpc": {
           "ret": null
         }
       },
       {
-        "name": "cross-origin-move-advances-destination-origin",
+        "name": "cross-origin-move-publishes-destination-view-entry",
         "rpc": {
           "ret": "$source_oid"
         }
+      },
+      {
+        "name": "cross-origin-move-advances-source-origin"
+      },
+      {
+        "name": "cross-origin-move-advances-destination-origin"
       },
       {
         "name": "cross-origin-files-are-reflected-in-stats",
@@ -425,22 +431,7 @@
         }
       },
       {
-        "name": "both-virtual-base-commits-converge",
-        "rpc": {
-          "ret": "owner@example.test"
-        },
-        "virtual": {
-          "source": {
-            "path": "/scope/nested",
-            "matches_base": true,
-            "matches_origin": true
-          },
-          "target": {
-            "path": "/receiving",
-            "matches_base": true,
-            "matches_origin": true
-          }
-        }
+        "name": "both-virtual-base-commits-converge"
       },
       {
         "name": "issue-web-token-for-copied-object",

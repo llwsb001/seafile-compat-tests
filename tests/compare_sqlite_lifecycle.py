@@ -57,7 +57,7 @@ def compare_suite(path, fixtures, v2, args):
             check(f"{label} 冻结响应与 C", frozen[name], old)
         check(f"{label} C 与待测实例", expected, new)
         recorded[name] = old
-        count = sum(map(len, new.values()))
+        count = sum(len(step) > 1 for steps in new.values() for step in steps)
         print(f"{label}：C/{'Go' if use_go else 'C'} 通过 {count} 步")
     if args.record:
         record_expected(args.record, recorded)

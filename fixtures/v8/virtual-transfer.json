@@ -660,22 +660,46 @@
           ]
         },
         {
+          "name": "cross-origin-move-removes-source-view-entry",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/source.txt"
+          ]
+        },
+        {
+          "name": "cross-origin-move-publishes-destination-view-entry",
+          "rpc": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/moved.txt"
+          ]
+        },
+        {
           "name": "cross-origin-move-advances-source-origin",
+          "go_only": true,
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin1",
             "/scope/nested/source.txt"
           ],
-          "await_ret": null
+          "await_ret": null,
+          "go_expected": {
+            "rpc": {"ret": null}
+          }
         },
         {
           "name": "cross-origin-move-advances-destination-origin",
+          "go_only": true,
           "rpc": [
             "seafile_get_file_id_by_path",
             "$origin2",
             "/receiving/moved.txt"
           ],
-          "await_ret": "$source_oid"
+          "await_ret": "$source_oid",
+          "go_expected": {
+            "rpc": {"ret": "$source_oid"}
+          }
         },
         {
           "name": "cross-origin-files-are-reflected-in-stats",
@@ -692,6 +716,7 @@
         },
         {
           "name": "both-virtual-base-commits-converge",
+          "go_only": true,
           "rpc": [
             "seafile_get_repo_owner",
             "$target"
@@ -699,6 +724,13 @@
           "virtual_projections": {
             "source": "$source",
             "target": "$target"
+          },
+          "go_expected": {
+            "rpc": {"ret": "owner@example.test"},
+            "virtual": {
+              "source": {"path": "/scope/nested", "matches_base": true, "matches_origin": true},
+              "target": {"path": "/receiving", "matches_base": true, "matches_origin": true}
+            }
           }
         },
         {

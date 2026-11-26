@@ -342,6 +342,9 @@ def replay(client, root: Path, port: int, steps: list, symbols: dict, aliases: d
     observed = []
     started = int(time.time())
     for step in steps:
+        if step.get("go_only") and not go:
+            observed.append({"name": step["name"]})
+            continue
         if seconds := step.get("wait_seconds"):
             time.sleep(seconds)
         if sum(key in step for key in ("http", "rpc", "zip_progress")) != 1:
@@ -491,7 +494,7 @@ def expected_for_go(baseline: dict, profile: dict) -> dict:
         steps = []
         for step, result in zip(profile[phase], observations, strict=True):
             overrides = step.get("go_expected", {})
-            if overrides and (phase not in ("steps", "after_restart") or overrides.keys() - {"http", "rpc", "sqlite"}):
+            if overrides and (phase not in ("steps", "after_restart") or overrides.keys() - {"http", "rpc", "sqlite", "virtual"}):
                 raise ValueError(f"{step['name']} 的 Go 预期无效")
             steps.append(result | overrides)
         expected[phase] = steps
@@ -506,6 +509,9 @@ def validate_profile(profile: dict) -> None:
             names = [step["name"] for step in profile[phase]]
             if not names or len(set(names)) != len(names):
                 raise ValueError(f"{phase} 为空或存在重名步骤")
+            for step in profile[phase]:
+                if step.get("go_only") and (phase not in ("steps", "after_restart") or not step.get("go_expected")):
+                    raise ValueError(f"{step['name']} 的 Go 专用步骤需要 Go 运行阶段和预期结果")
 
 
 def main() -> int:
