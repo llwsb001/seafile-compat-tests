@@ -4,7 +4,14 @@ on:
   pull_request:
     paths:
       - .github/workflows/sqlite-stability.yml
-      - ci/test-sqlite-release.sh
+      - ci/**
+      - fixtures/v2/**
+      - fixtures/v7/seahub-requirements.lock
+      - fixtures/v8/**
+      - fixtures/v9/**
+      - Makefile
+      - tests/check_sqlite_release.py
+      - tests/check_sqlite_release_services.py
       - tests/check_sqlite_release_load.py
       - tests/check_fileserver_seahub.py
   workflow_dispatch:
