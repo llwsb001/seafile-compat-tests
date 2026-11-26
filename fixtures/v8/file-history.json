@@ -1,0 +1,889 @@
+{
+  "profiles": {
+    "historical_objects": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-history-objects.tar.gz",
+        "sha256": "7d0b00214f8fed8c812bf724f9beb0c838f28bb4b7aef35da093f33ed8374d7f"
+      },
+      "management": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "38ff80d3aa9af8213e69da31540f06be4ae1e48b"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "steps": [
+        {
+          "name": "old-file-under-former-path",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/old.txt"
+          ],
+          "files": {
+            "historical_content": {
+              "repo": "$origin",
+              "oid": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "path": "/work/old.txt",
+              "sha256": "f86b5a2596473aa9a1f0ae8f9fccf1bd39ae842a80001441b26c98296b718dd3"
+            }
+          }
+        },
+        {
+          "name": "old-file-under-new-path-not-present",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/new.txt"
+          ]
+        },
+        {
+          "name": "file-at-head-under-former-path-not-present",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            "/work/old.txt"
+          ]
+        },
+        {
+          "name": "relative-path-and-trailing-slash",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            "work//new.txt/"
+          ]
+        },
+        {
+          "name": "empty-file-object",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+            "/work/empty-new.txt"
+          ]
+        },
+        {
+          "name": "directory-is-not-a-file",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/old-dir"
+          ]
+        },
+        {
+          "name": "root-is-not-a-file",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/"
+          ]
+        },
+        {
+          "name": "old-directory",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/"
+          ],
+          "capture": "old_directory"
+        },
+        {
+          "name": "historical-directory-entries",
+          "request": [
+            "seafile_list_dir",
+            "$origin",
+            "$old_directory",
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "historical-directory-pagination",
+          "request": [
+            "seafile_list_dir",
+            "$origin",
+            "$old_directory",
+            2,
+            3
+          ]
+        },
+        {
+          "name": "file-is-not-a-directory",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/old.txt"
+          ]
+        },
+        {
+          "name": "virtual-path-at-old-commit",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$virtual",
+            "663c0be7f345cdcbf95109b3aabf7f33a1e62c95",
+            "/old.txt"
+          ]
+        },
+        {
+          "name": "virtual-root-excludes-outside-file",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$virtual",
+            "663c0be7f345cdcbf95109b3aabf7f33a1e62c95",
+            "/outside.txt"
+          ]
+        },
+        {
+          "name": "virtual-cannot-address-origin-commit",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$virtual",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/old.txt"
+          ]
+        },
+        {
+          "name": "virtual-directory-uses-origin-store",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$virtual",
+            "663c0be7f345cdcbf95109b3aabf7f33a1e62c95",
+            "/"
+          ]
+        },
+        {
+          "name": "virtual-historical-directory-pagination",
+          "request": [
+            "seafile_list_dir",
+            "$virtual",
+            "$old_directory",
+            0,
+            2
+          ]
+        },
+        {
+          "name": "file-id-invalid-commit",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "invalid",
+            "/work/old.txt"
+          ]
+        },
+        {
+          "name": "directory-id-invalid-commit",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "invalid",
+            "/work"
+          ]
+        },
+        {
+          "name": "directory-id-missing-commit",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            "/work"
+          ]
+        },
+        {
+          "name": "directory-id-missing-object",
+          "request": [
+            "seafile_list_dir",
+            "$origin",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            -1,
+            -1
+          ]
+        }
+      ]
+    },
+    "differences": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-history-objects.tar.gz",
+        "sha256": "7d0b00214f8fed8c812bf724f9beb0c838f28bb4b7aef35da093f33ed8374d7f"
+      },
+      "management": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "38ff80d3aa9af8213e69da31540f06be4ae1e48b"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "steps": [
+        {
+          "name": "initial-commit-has-no-parent-diff",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            1
+          ]
+        },
+        {
+          "name": "two-commit-folded-diff",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+            1
+          ]
+        },
+        {
+          "name": "two-commit-unfolded-diff",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+            0
+          ]
+        },
+        {
+          "name": "seahub-parent-diff",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+            1
+          ]
+        },
+        {
+          "name": "file-rename",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+            1
+          ]
+        },
+        {
+          "name": "multiple-empty-adds-are-not-a-rename",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "ef1067ead423d9d7e381f9b0973008ca61b52d21",
+            1
+          ]
+        },
+        {
+          "name": "file-and-directory-add-remove",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            0
+          ]
+        },
+        {
+          "name": "merge-compares-both-parents",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "fc5d755b4d116e88c3e121fe50d16c1f5e603cc1",
+            1
+          ]
+        },
+        {
+          "name": "same-commit-no-changes",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            1
+          ]
+        },
+        {
+          "name": "virtual-diff-uses-relative-names",
+          "request": [
+            "seafile_diff",
+            "$virtual",
+            "663c0be7f345cdcbf95109b3aabf7f33a1e62c95",
+            "7b0843ffbd44c1552f0e696ad2c9abba99be8747",
+            0
+          ]
+        },
+        {
+          "name": "explicit-missing-old-commit",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            1
+          ]
+        },
+        {
+          "name": "explicit-missing-new-commit",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            1
+          ]
+        },
+        {
+          "name": "implicit-missing-parent-commit",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "53018b952a02a9f489b72cd16368b93b5c8f5f74",
+            1
+          ]
+        },
+        {
+          "name": "merge-missing-one-parent",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "5be66e56e9ffd11ec3703e00ef7e3d5219ccf4ca",
+            1
+          ]
+        }
+      ]
+    },
+    "revisions": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-history-objects.tar.gz",
+        "sha256": "7d0b00214f8fed8c812bf724f9beb0c838f28bb4b7aef35da093f33ed8374d7f"
+      },
+      "management": true,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "38ff80d3aa9af8213e69da31540f06be4ae1e48b"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "steps": [
+        {
+          "name": "newest-first-rename-path-and-cursor",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            null,
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "file-page-ends-at-one-pending-commit",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            "/work/new.txt",
+            1
+          ]
+        },
+        {
+          "name": "following-page-includes-rename",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+            "/work/new.txt",
+            1
+          ]
+        },
+        {
+          "name": "filename-before-rename-and-unchanged-commit",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "/work/old.txt",
+            -1
+          ]
+        },
+        {
+          "name": "rename-in-ancestor-folder",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "/work/new-dir/child.txt",
+            -1
+          ]
+        },
+        {
+          "name": "empty-file-rename",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "/work/empty-new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "deleted-file-not-included-at-current-head",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            null,
+            "/work/removed.txt",
+            -1
+          ]
+        },
+        {
+          "name": "merge-does-not-return-cursor-mid-branch",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fc5d755b4d116e88c3e121fe50d16c1f5e603cc1",
+            "/work/new.txt",
+            1
+          ]
+        },
+        {
+          "name": "virtual-revision-uses-logical-commit-and-origin-storage",
+          "request": [
+            "seafile_list_file_revisions",
+            "$virtual",
+            null,
+            "/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "invalid-revision-repo",
+          "request": [
+            "seafile_list_file_revisions",
+            "invalid",
+            null,
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "absent-revision-repo",
+          "request": [
+            "seafile_list_file_revisions",
+            "$absent",
+            null,
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "invalid-revision-cursor",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "invalid",
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "head-only-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            0
+          ]
+        },
+        {
+          "name": "head-only-includes-latest-file-change",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "/work/old.txt",
+            -1
+          ]
+        },
+        {
+          "name": "explicit-old-file-remains-readable",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "/work/old.txt"
+          ]
+        },
+        {
+          "name": "restore-unlimited-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            -1
+          ]
+        },
+        {
+          "name": "set-cutoff-after-old-revisions",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            1700000029
+          ]
+        },
+        {
+          "name": "cutoff-keeps-two-most-recent-file-revisions",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            null,
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "cutoff-handles-exact-boundary",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+            "/work/old.txt",
+            -1
+          ]
+        }
+      ]
+    },
+    "missing_storage": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "file-history-objects.tar.gz",
+        "sha256": "7d0b00214f8fed8c812bf724f9beb0c838f28bb4b7aef35da093f33ed8374d7f"
+      },
+      "management": false,
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "38ff80d3aa9af8213e69da31540f06be4ae1e48b"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/work', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+          ]
+        }
+      ],
+      "symbols": {
+        "origin": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7900-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "steps": [
+        {
+          "name": "file-under-missing-root-object",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "222e1a9231d1905ab7b428333c9945b22c9b26bd",
+            "/work/new.txt"
+          ]
+        },
+        {
+          "name": "directory-under-missing-root-object",
+          "request": [
+            "seafile_get_dir_id_by_commit_and_path",
+            "$origin",
+            "222e1a9231d1905ab7b428333c9945b22c9b26bd",
+            "/work"
+          ]
+        },
+        {
+          "name": "missing-root-in-explicit-two-tree-diff",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "222e1a9231d1905ab7b428333c9945b22c9b26bd",
+            "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+            1
+          ]
+        },
+        {
+          "name": "two-tree-diff-returns-collected-prefix-on-missing-child",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+            "4c9b295baf9480d64d97bb0d067af8b1a3fe73be",
+            0
+          ]
+        },
+        {
+          "name": "missing-root-in-three-tree-diff-fails",
+          "request": [
+            "seafile_diff",
+            "$origin",
+            "",
+            "95af31dd51247d5a16dfac254baf3e922b0c6849",
+            1
+          ]
+        },
+        {
+          "name": "revision-starts-with-missing-root",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "222e1a9231d1905ab7b428333c9945b22c9b26bd",
+            "/work/old.txt",
+            -1
+          ]
+        },
+        {
+          "name": "revision-ends-with-missing-root",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "3304f99250a1420a8330690d55d0d2918441c429",
+            "/work/old.txt",
+            -1
+          ]
+        },
+        {
+          "name": "revision-root-path-with-missing-fs",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "3304f99250a1420a8330690d55d0d2918441c429",
+            "/",
+            -1
+          ]
+        },
+        {
+          "name": "revision-skips-missing-parent",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "53018b952a02a9f489b72cd16368b93b5c8f5f74",
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "revision-compares-missing-parent-fs",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "95af31dd51247d5a16dfac254baf3e922b0c6849",
+            "/work/new.txt",
+            -1
+          ]
+        },
+        {
+          "name": "file-id-still-references-missing-file-object",
+          "request": [
+            "seafile_get_file_id_by_commit_and_path",
+            "$origin",
+            "4b9233c2a493fb7da62b713fec9bffbfd1f4cbbc",
+            "/work/dangling.txt"
+          ]
+        },
+        {
+          "name": "revision-uses-directory-size-with-missing-file-object",
+          "request": [
+            "seafile_list_file_revisions",
+            "$origin",
+            "4b9233c2a493fb7da62b713fec9bffbfd1f4cbbc",
+            "/work/dangling.txt",
+            -1
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,721 @@
+{
+  "profiles": {
+    "ordinary-copy": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "C-seeds-original-bytes",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "report.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-seeds-duplicate-name-in-source",
+          "request": [
+            "seafile_post_empty_file",
+            "$source",
+            "/",
+            "same.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-makes-folder-contents",
+          "request": [
+            "seafile_mkdir_with_parents",
+            "$source",
+            "/",
+            "folder/nested",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-seeds-nested-file",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/folder/nested",
+            "inside.txt",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-makes-target-directory",
+          "request": [
+            "seafile_post_dir",
+            "$target",
+            "/",
+            "out",
+            "$owner"
+          ]
+        },
+        {
+          "name": "C-seeds-duplicate-name-in-target",
+          "request": [
+            "seafile_post_empty_file",
+            "$target",
+            "/out",
+            "report.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "same-library-copy-renames-conflict-and-runs-synchronously",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$source",
+            "/",
+            "[\"same.txt\"]",
+            "$owner",
+            1,
+            0
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "same_head",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "commits": {
+            "source_copy": {
+              "repo": "$source",
+              "store": "$source",
+              "oid": "$same_head",
+              "parents": [
+                "$source_initial"
+              ]
+            }
+          },
+          "files": {
+            "content": {
+              "repo": "$source",
+              "oid": "$same_head",
+              "path": "/same (1).txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "same-library-conflict-content-is-untouched",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$source",
+            "/same.txt"
+          ]
+        },
+        {
+          "name": "directory-cannot-copy-into-itself",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"folder\"]",
+            "$source",
+            "/folder/nested",
+            "[\"recursive\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            }
+          }
+        },
+        {
+          "name": "same-library-missing-source-keeps-head",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"absent.txt\"]",
+            "$source",
+            "/",
+            "[\"new.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            }
+          }
+        },
+        {
+          "name": "cross-library-missing-source-keeps-both-heads",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"absent.txt\"]",
+            "$target",
+            "/out",
+            "[\"new.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        },
+        {
+          "name": "cross-library-renames-conflict-and-preserves-source",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/out",
+            "[\"report.txt\"]",
+            "$owner",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "cross_head",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "commits": {
+            "target_copy": {
+              "repo": "$target",
+              "store": "$target",
+              "oid": "$cross_head",
+              "parents": [
+                "$target_initial"
+              ]
+            }
+          },
+          "files": {
+            "content": {
+              "repo": "$target",
+              "oid": "$cross_head",
+              "path": "/out/report (1).txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "cross-library-conflict-content-is-untouched",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/out/report.txt"
+          ]
+        },
+        {
+          "name": "start-background-directory-copy",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"folder\"]",
+            "$target",
+            "/out",
+            "[\"background\"]",
+            "$owner",
+            1,
+            0
+          ],
+          "capture": "background",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "background-reports-completion",
+          "request": [
+            "get_copy_task",
+            "$background"
+          ],
+          "wait_for_copy_task": true,
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "background_head",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "commits": {
+            "target_copy": {
+              "repo": "$target",
+              "store": "$target",
+              "oid": "$background_head",
+              "parents": [
+                "$cross_head"
+              ]
+            }
+          },
+          "files": {
+            "nested": {
+              "repo": "$target",
+              "oid": "$background_head",
+              "path": "/out/background/nested/inside.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "task-retires-after-observed-completion",
+          "request": [
+            "get_copy_task",
+            "$background"
+          ]
+        },
+        {
+          "name": "cancel-retired-task-is-idempotent",
+          "request": [
+            "cancel_copy_task",
+            "$background"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "target-bytes-survive-restart",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/out/background/nested/inside.txt"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-reads-target-after-handoff",
+          "request": [
+            "seafile_get_file_id_by_path",
+            "$target",
+            "/out/report (1).txt"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          },
+          "files": {
+            "source": {
+              "repo": "$source",
+              "oid": "$same_head",
+              "path": "/report.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            },
+            "target": {
+              "repo": "$target",
+              "oid": "$cross_head",
+              "path": "/out/report (1).txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            }
+          }
+        }
+      ]
+    },
+    "read-only-source": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "C-seeds-owner-file",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "report.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "C-reads-destination-owner",
+          "request": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "inspect": {
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "C-grants-source-read",
+          "request": [
+            "seafile_add_share",
+            "$source",
+            "$owner",
+            "$collaborator",
+            "r"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "source-permission-is-read-only",
+          "request": [
+            "check_permission",
+            "$source",
+            "$collaborator"
+          ]
+        },
+        {
+          "name": "destination-permission-is-write",
+          "request": [
+            "check_permission",
+            "$target",
+            "$collaborator"
+          ]
+        },
+        {
+          "name": "collaborator-can-copy-from-read-only-library",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/",
+            "[\"received.txt\"]",
+            "$collaborator",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_copy",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          },
+          "commits": {
+            "target_copy": {
+              "repo": "$target",
+              "store": "$target",
+              "oid": "$target_copy",
+              "parents": [
+                "$target_initial"
+              ]
+            }
+          },
+          "files": {
+            "content": {
+              "repo": "$target",
+              "oid": "$target_copy",
+              "path": "/received.txt",
+              "sha256": "b7c25dc1c86fbb619ec77864e40552000f4bd2a9ab4bdcd0eb35901438dd1072"
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        }
+      ],
+      "seed": [
+        {
+          "sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?",
+          "params": [
+            "$collaborator",
+            "$target"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoSize (repo_id,size,head_id) SELECT repo_id,0,commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+          "params": [
+            "$target"
+          ]
+        }
+      ]
+    },
+    "target-quota": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "source": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "target": "d0e8d3ca-9855-4f51-a8dc-af711a6638d9",
+        "owner": "owner@example.test",
+        "collaborator": "other@example.test",
+        "sample": "fixtures/v8/copy-sample.txt"
+      },
+      "c_setup": [
+        {
+          "name": "C-seeds-ordinary-source",
+          "request": [
+            "seafile_post_file",
+            "$source",
+            "$sample",
+            "/",
+            "report.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ],
+              "capture": "source_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "C-reads-destination-owner",
+          "request": [
+            "seafile_get_repo_owner",
+            "$target"
+          ],
+          "inspect": {
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ],
+              "capture": "target_initial",
+              "capture_pattern": "[0-9a-f]{40}"
+            }
+          }
+        },
+        {
+          "name": "C-grants-source-read",
+          "request": [
+            "seafile_add_share",
+            "$source",
+            "$owner",
+            "$collaborator",
+            "r"
+          ]
+        },
+        {
+          "name": "C-limits-target-owner-quota",
+          "request": [
+            "set_user_quota",
+            "$collaborator",
+            1
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "synchronous-quota-failure-keeps-both-heads",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/",
+            "[\"over-quota.txt\"]",
+            "$collaborator",
+            0,
+            1
+          ],
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        },
+        {
+          "name": "start-background-copy-over-quota",
+          "request": [
+            "seafile_copy_file",
+            "$source",
+            "/",
+            "[\"report.txt\"]",
+            "$target",
+            "/",
+            "[\"over-quota.txt\"]",
+            "$collaborator",
+            1,
+            0
+          ],
+          "capture": "quota_task",
+          "capture_key": "task-id",
+          "capture_pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        },
+        {
+          "name": "background-reports-quota-failure",
+          "request": [
+            "get_copy_task",
+            "$quota_task"
+          ],
+          "wait_for_copy_task": "failed",
+          "inspect": {
+            "source": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$source"
+              ]
+            },
+            "target": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$target"
+              ]
+            }
+          }
+        },
+        {
+          "name": "failed-task-retires-after-observation",
+          "request": [
+            "get_copy_task",
+            "$quota_task"
+          ]
+        }
+      ],
+      "seed": [
+        {
+          "sql": "UPDATE RepoOwner SET owner_id = ? WHERE repo_id = ?",
+          "params": [
+            "$collaborator",
+            "$target"
+          ]
+        },
+        {
+          "sql": "INSERT OR REPLACE INTO RepoSize (repo_id,size,head_id) SELECT repo_id,0,commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+          "params": [
+            "$target"
+          ]
+        }
+      ]
+    }
+  }
+}

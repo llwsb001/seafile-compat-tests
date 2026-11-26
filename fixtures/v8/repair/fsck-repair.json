@@ -1,0 +1,436 @@
+{
+  "profiles": {
+    "missing-block": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "replace-file",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_file": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged,\\ recreate\\ an\\ empty\\ file\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 2526f1ca status to commit) [0-9a-f]{8}\\."
+            }
+          }
+        },
+        {
+          "name": "repeat-repair",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "new-process-check",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/missing-block.tar.gz",
+        "sha256": "19d9101bcb12a967726d8fe27e679cd2a2fc0047ef18bfb3ca1816b57e56f8fa"
+      },
+      "remove": [
+        "data/storage/blocks/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/b9/b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f"
+      ],
+      "takeover_file": "/docs/multi.txt"
+    },
+    "corrupt-block": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "shallow-preserves-bad-block",
+          "cli": "fsck",
+          "args": [
+            "-s",
+            "-r",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "remove-bad-block",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_file": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ file\\ /docs/multi\\.txt\\(5b80ae5f\\)\\ is\\ damaged,\\ recreate\\ an\\ empty\\ file\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 2526f1ca status to commit) [0-9a-f]{8}\\."
+            },
+            "bad_block": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ block\\ b9b6d4a27b71a8fd76c0ac4d17907ce7733c8d6f\\ is\\ damaged,\\ remove\\ it\\.)"
+            }
+          }
+        },
+        {
+          "name": "repeat-repair",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/corrupt-block.tar.gz",
+        "sha256": "61f961c8803e4066ab9234467688fdf01ba121524fa877d21b468f35b543158d"
+      }
+    },
+    "missing-dir": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "replace-dir",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_dir": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ dir\\ /docs/\\(812606b8\\)\\ is\\ damaged,\\ recreate\\ an\\ empty\\ dir\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 2526f1ca status to commit) [0-9a-f]{8}\\."
+            }
+          }
+        },
+        {
+          "name": "repeat-repair",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "new-process-check",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/missing-dir.tar.gz",
+        "sha256": "19d9101bcb12a967726d8fe27e679cd2a2fc0047ef18bfb3ca1816b57e56f8fa"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/81/2606b835984cf56f32423e5714744492f2abfc"
+      ],
+      "takeover_file": "/blank.txt"
+    },
+    "missing-head": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "restore-fallback",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "bad_head": {
+              "stdout": "(Repo\\ 2526f1ca\\ HEAD\\ commit\\ is\\ damaged)"
+            },
+            "update": {
+              "stdout": "(Update repo 2526f1ca status to commit) [0-9a-f]{8}\\."
+            }
+          }
+        },
+        {
+          "name": "repeat-repair",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        },
+        {
+          "name": "new-process-check",
+          "cli": "fsck",
+          "args": [
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/missing-head.tar.gz",
+        "sha256": "19d9101bcb12a967726d8fe27e679cd2a2fc0047ef18bfb3ca1816b57e56f8fa"
+      },
+      "remove": [
+        "data/storage/commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/d3/af65e255650dea7e95e5f51e5cfd844fd7b75d"
+      ],
+      "takeover_file": ""
+    },
+    "no-usable-commit": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "leave-head-unmodified",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "no_fallback": {
+              "stdout": "(No\\ available\\ commits\\ for\\ repo\\ 2526f1ca,\\ can't\\ be\\ repaired\\.)"
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/no-usable-commit.tar.gz",
+        "sha256": "19d9101bcb12a967726d8fe27e679cd2a2fc0047ef18bfb3ca1816b57e56f8fa"
+      },
+      "remove": [
+        "data/storage/commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/d3/af65e255650dea7e95e5f51e5cfd844fd7b75d",
+        "data/storage/commits/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9"
+      ]
+    },
+    "object-write-failed": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "retain-branch-and-tokens",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "fs_error": {
+              "stdout": "(failed\\ to\\ save\\ dir)"
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/object-write-failed.tar.gz",
+        "sha256": "38dcc41a1d557cd1cc1014ade6ee257b5b36ca0134f572ede45d4823b72d0ba0"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/81/2606b835984cf56f32423e5714744492f2abfc"
+      ]
+    },
+    "sqlite-commit-failed": {
+      "snapshot": "permissions",
+      "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+      "steps": [
+        {
+          "name": "hold-read-lock",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "commit_error": {
+              "stdout": "(Failed\\ to\\ update\\ repo\\ 2526f1ca\\ status\\ to\\ commit)"
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          },
+          "hold_sqlite_read_lock": true
+        },
+        {
+          "name": "retry",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_dir": {
+              "stdout": "(Repo\\[2526f1ca\\]\\ dir\\ /docs/\\(812606b8\\)\\ is\\ damaged,\\ recreate\\ an\\ empty\\ dir\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 2526f1ca status to commit) [0-9a-f]{8}\\."
+            }
+          }
+        },
+        {
+          "name": "repeat-repair",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "2526f1ca-635b-4eb4-baf3-0db7fc20ff77"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finish": {
+              "stdout": "(Fsck\\ finished\\ for\\ repo\\ 2526f1ca\\.)"
+            },
+            "no_damage": {
+              "stdout": "\\ is\\ damaged",
+              "absent": true
+            },
+            "no_update": {
+              "stdout": "Update\\ repo\\ ",
+              "absent": true
+            }
+          }
+        }
+      ],
+      "archive": {
+        "path": "repair/sqlite-commit-failed.tar.gz",
+        "sha256": "56cfd6215b0cf8ed88c9e58e74addef04b02e5b121cef9a0199600baa65485f8"
+      },
+      "remove": [
+        "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/81/2606b835984cf56f32423e5714744492f2abfc"
+      ],
+      "takeover_file": "/blank.txt"
+    }
+  }
+}

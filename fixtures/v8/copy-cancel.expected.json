@@ -1,0 +1,120 @@
+{
+  "cancel-in-flight": {
+    "c_setup": [
+      {
+        "name": "C-reads-source-and-records-both-heads",
+        "raw": {
+          "ret": "cd78dd4739867ef46f82b16cbf7bb58cac87ea96"
+        },
+        "python": {
+          "ret": "cd78dd4739867ef46f82b16cbf7bb58cac87ea96"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "start-copy-with-many-block-references",
+        "raw": {
+          "ret": {
+            "background": true,
+            "task-id": "$task"
+          }
+        },
+        "python": {
+          "ret": {
+            "background": true,
+            "task_id": "$task"
+          }
+        }
+      },
+      {
+        "name": "cancel-in-flight-copy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "second-cancel-reports-terminal-task",
+        "raw": {
+          "ret": -1
+        },
+        "python": {
+          "ret": -1
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "no-canceled-destination-after-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C-opens-unchanged-source-and-destination",
+        "raw": {
+          "ret": "cd78dd4739867ef46f82b16cbf7bb58cac87ea96"
+        },
+        "python": {
+          "ret": "cd78dd4739867ef46f82b16cbf7bb58cac87ea96"
+        },
+        "sqlite": {
+          "source": [
+            [
+              "$source_initial"
+            ]
+          ],
+          "target": [
+            [
+              "$target_initial"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

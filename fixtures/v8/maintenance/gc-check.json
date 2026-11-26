@@ -1,0 +1,329 @@
+{
+  "profiles": {
+    "infinite-history": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-infinite.tar.gz",
+        "sha256": "54d373205a72f81aab76f46764da02d40cbbd1378b2a401c33ab84d14063f911"
+      },
+      "steps": [
+        {
+          "name": "Infinite history skips GC",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "skip": {
+              "stdout": "Repo (509d87ab) keeps all history, skip GC",
+              "count": 1
+            }
+          }
+        },
+        {
+          "name": "Check infinite history",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "selected": {
+              "stdout": "Start to verify repo ([0-9a-f-]+)",
+              "count": 1
+            },
+            "success": {
+              "stdout": "Verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61) success",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "head-only-and-virtual-base": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-head-only.tar.gz",
+        "sha256": "636bf7e545f9800269c7de114213e1d1d38a334ae18ed691b40da3072da15731"
+      },
+      "steps": [
+        {
+          "name": "Head-only dry-run includes virtual head and protects its base",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-V",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "selected": {
+              "stdout": "GC finished for repo (509d87ab)[.]",
+              "count": 1
+            },
+            "count": {
+              "stdout": "5 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "selected": {
+              "stdout": "GC finished for repo (509d87ab)[.]",
+              "count": 1
+            },
+            "count": {
+              "stdout": "4 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_assert_output": {
+            "total-candidates": {
+              "stdout": "Unused block [0-9a-f]{40} in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 4
+            },
+            "oldest": {
+              "stdout": "Unused block 465e7f53330df87b3e05cb795db8cad9208b8167 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "left": {
+              "stdout": "Unused block 2643cf0ee2b74dbc3f1dbcaeb439a0095b173d83 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "right": {
+              "stdout": "Unused block 9696b6928073d92d14b8239b7ec10540ae4e9062 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "unreferenced": {
+              "stdout": "Unused block 70f275789717f5274c63c2946934b6167fbfac71 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "merge": {
+              "stdout": "Unused block 190a9b325291342609f68273447890bb3e2c1783 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "virtual-base": {
+              "stdout": "Unused block e4fdb75ea86528d0666157efa304476420950476 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "virtual-head": {
+              "stdout": "Unused block 188327c4307ea87aea5fa4ba8eab013fa0615c3d in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            }
+          },
+          "go_state": {
+            "objects": {},
+            "sqlite": {}
+          }
+        }
+      ]
+    },
+    "finite-history-and-merge": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "steps": [
+        {
+          "name": "Preserve first older commit on both merge parent chains",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "-V",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "selected": {
+              "stdout": "GC finished for repo (509d87ab)[.]",
+              "count": 1
+            },
+            "count": {
+              "stdout": "3 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_output": {
+            "selected": {
+              "stdout": "GC finished for repo (509d87ab)[.]",
+              "count": 1
+            },
+            "count": {
+              "stdout": "2 (blocks can be removed[.])",
+              "count": 1
+            }
+          },
+          "go_assert_output": {
+            "total-candidates": {
+              "stdout": "Unused block [0-9a-f]{40} in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 2
+            },
+            "oldest": {
+              "stdout": "Unused block 465e7f53330df87b3e05cb795db8cad9208b8167 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "unreferenced": {
+              "stdout": "Unused block 70f275789717f5274c63c2946934b6167fbfac71 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 1
+            },
+            "left": {
+              "stdout": "Unused block 2643cf0ee2b74dbc3f1dbcaeb439a0095b173d83 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "right": {
+              "stdout": "Unused block 9696b6928073d92d14b8239b7ec10540ae4e9062 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "merge": {
+              "stdout": "Unused block 190a9b325291342609f68273447890bb3e2c1783 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "virtual-base": {
+              "stdout": "Unused block e4fdb75ea86528d0666157efa304476420950476 in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            },
+            "virtual-head": {
+              "stdout": "Unused block 188327c4307ea87aea5fa4ba8eab013fa0615c3d in repo 509d87ab-3656-4b95-923d-d9d5e3724a61",
+              "count": 0
+            }
+          }
+        },
+        {
+          "name": "Check finite history and virtual base",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "selected": {
+              "stdout": "Start to verify repo ([0-9a-f-]+)",
+              "count": 1
+            },
+            "success": {
+              "stdout": "Verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61) success",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "recoverable-trash-store": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "steps": [
+        {
+          "name": "Explicit recoverable trash store is skipped",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "8b147ee0-304b-4243-a641-cc68725cb7a4"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finished": {
+              "stdout": "=== GC is finished ===",
+              "count": 1
+            },
+            "no-candidate": {
+              "stdout": "GC finished for repo 8b147ee0",
+              "count": 0
+            }
+          }
+        }
+      ]
+    },
+    "missing-block": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "remove": [
+        "data/storage/blocks/509d87ab-3656-4b95-923d-d9d5e3724a61/26/43cf0ee2b74dbc3f1dbcaeb439a0095b173d83"
+      ],
+      "steps": [
+        {
+          "name": "Check missing retained block",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "selected": {
+              "stdout": "Start to verify repo ([0-9a-f-]+)",
+              "count": 1
+            },
+            "success": {
+              "stdout": "Verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61) success",
+              "count": 1
+            },
+            "missing": {
+              "stdout": "Block (2643cf0ee2b74dbc3f1dbcaeb439a0095b173d83) is missing",
+              "count": 1
+            }
+          }
+        }
+      ]
+    },
+    "missing-boundary-tree": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "maintenance/gc-finite.tar.gz",
+        "sha256": "58734b7465e09e75d767a38e8d618f38127692e8d82783ec5b11dbe2efd592e0"
+      },
+      "remove": [
+        "data/storage/fs/509d87ab-3656-4b95-923d-d9d5e3724a61/1b/66127efcadc47af4743138fba973690b90825b"
+      ],
+      "steps": [
+        {
+          "name": "Check missing retained tree",
+          "cli": "gc",
+          "args": [
+            "-C",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 255,
+          "output": {
+            "selected": {
+              "stdout": "Start to verify repo ([0-9a-f-]+)",
+              "count": 1
+            },
+            "failed": {
+              "stdout": "Failed to verify repo (509d87ab-3656-4b95-923d-d9d5e3724a61)",
+              "count": 1
+            }
+          }
+        },
+        {
+          "name": "Incomplete walk offers no candidate",
+          "cli": "gc",
+          "args": [
+            "-D",
+            "509d87ab-3656-4b95-923d-d9d5e3724a61"
+          ],
+          "exit_code": 0,
+          "output": {
+            "finished": {
+              "stdout": "=== GC is finished ===",
+              "count": 1
+            },
+            "no-candidate": {
+              "stdout": "blocks can be removed",
+              "count": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

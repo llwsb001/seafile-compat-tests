@@ -77,6 +77,27 @@ def state_changes(before: dict, after: dict) -> dict:
     return result
 
 
+def tree_entry(path: Path) -> dict:
+    if path.is_symlink():
+        return {"kind": "symlink", "target": str(path.readlink())}
+    if path.is_dir():
+        return {"kind": "directory"}
+    if path.is_file():
+        return {"kind": "file", "size": path.stat().st_size, "sha256": sha256(path)}
+    raise ValueError(f"导出场景存在不支持的文件类型：{path}")
+
+
+def file_tree(root: Path, exclude: Path | None = None) -> dict:
+    if not root.exists():
+        return {}
+    files = {".": tree_entry(root)}
+    if root.is_dir():
+        for path in sorted(root.rglob("*")):
+            if exclude is None or not path.is_relative_to(exclude):
+                files[path.relative_to(root).as_posix()] = tree_entry(path)
+    return files
+
+
 def setup(root: Path, profile: dict) -> None:
     config = ConfigParser(interpolation=None)
     with (root / "seafile.conf").open(encoding="utf-8") as settings:
@@ -159,6 +180,13 @@ def observe(root: Path, profile: dict, binaries: dict, *, go: bool) -> dict:
             raise ValueError(f"需要提供{' Go' if go else ' C'} 的 {kind} 二进制")
         label = step["name"]
         args = cli_arguments(root, kind, step)
+        export_path = None
+        if name := step.get("export_output"):
+            export_path = relative_path(root, name)
+            output_dirs = [args[i + 1] for i, flag in enumerate(args) if flag in ("-E", "--export")]
+            if kind != "fsck" or output_dirs != [str(export_path)]:
+                raise ValueError(f"{label} 的 export_output 必须与 -E 指定的路径一致")
+            before_files = file_tree(root, export_path)
         cwd = relative_path(root, step["cwd"]) if "cwd" in step else root
         result = subprocess.run([str(binary), *args], cwd=cwd, capture_output=True, text=True,
                                 encoding="utf-8", timeout=45, env=env | {"TZ": "UTC", "LC_ALL": "C"})
@@ -168,9 +196,15 @@ def observe(root: Path, profile: dict, binaries: dict, *, go: bool) -> dict:
                              f"stdout:\n{result.stdout[-4000:]}\nstderr:\n{result.stderr[-4000:]}")
         rules = step.get("go_output", step["output"]) if go else step["output"]
         output = read_output(label, result, rules)
+        if go and "go_assert_output" in step:
+            read_output(label, result, step["go_assert_output"])
         after = state(root)
-        steps.append({"name": label, "exit_code": result.returncode, "output": output,
-                      "state": state_changes(before, after)})
+        observed = {"name": label, "exit_code": result.returncode, "output": output,
+                    "state": state_changes(before, after)}
+        if export_path is not None:
+            check(f"{label} 导出目录外的文件", before_files, file_tree(root, export_path))
+            observed["export"] = file_tree(export_path)
+        steps.append(observed)
         before = after
     return {"initial": initial, "steps": steps}
 
