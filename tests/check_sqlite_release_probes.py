@@ -87,6 +87,7 @@ def database_state(root, repos, *, go):
 
 def check_final(root, repos, payloads, *, go):
     state = database_state(root, repos, go=go)
+    check("已测试库的持久 head", sorted(repos.values()), sorted(state["heads"]))
     projection = virtual_projections(root, {"view": repos["view"]})["view"]
     check("视图对应 base 和原库 head", [True, True], [projection["matches_base"], projection["matches_origin"]])
     for label in ("web", "origin"):
@@ -266,6 +267,8 @@ def main():
         for arm in arms[index % len(arms):] + arms[:index % len(arms)]:
             report["attempts"].append(attempt(args, arm, args.output / f"{index + 1}-{arm}"))
     (args.output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    if any(item["errors"] for item in report["attempts"]):
+        parser.exit(1, "存在失败尝试，详见 summary.json 和每轮日志\n")
 
 
 if __name__ == "__main__":
