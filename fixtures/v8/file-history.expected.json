@@ -1,0 +1,2997 @@
+{
+  "historical_objects": {
+    "steps": [
+      {
+        "name": "old-file-under-former-path",
+        "raw": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        },
+        "python": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        },
+        "files": {
+          "historical_content": {
+            "size": 14,
+            "sha256": "f86b5a2596473aa9a1f0ae8f9fccf1bd39ae842a80001441b26c98296b718dd3"
+          }
+        }
+      },
+      {
+        "name": "old-file-under-new-path-not-present",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "file-at-head-under-former-path-not-present",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "relative-path-and-trailing-slash",
+        "raw": {
+          "ret": "7ca4ea82f51752a98e4e86e992dba04a37264b9c"
+        },
+        "python": {
+          "ret": "7ca4ea82f51752a98e4e86e992dba04a37264b9c"
+        }
+      },
+      {
+        "name": "empty-file-object",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "directory-is-not-a-file",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "root-is-not-a-file",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "old-directory",
+        "raw": {
+          "ret": "$old_directory"
+        },
+        "python": {
+          "ret": "$old_directory"
+        }
+      },
+      {
+        "name": "historical-directory-entries",
+        "raw": {
+          "ret": [
+            {
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "aaa",
+              "mode": 16384,
+              "version": 1,
+              "mtime": 1700000000,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "57624ffa5009d6e7c199c780fd4379fe7008684b",
+              "obj-name": "old-dir",
+              "mode": 16384,
+              "version": 1,
+              "mtime": 1700000000,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "7cdb102a9d3be7a5e836b628bc977d17ffe929c1",
+              "obj-name": "ALPHA.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 8,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty-old.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "obj-name": "old.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 14,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "138897bdce3b38c3d8041aaa5ffce6623baece8b",
+              "obj-name": "removed.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 7,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "da0e0b6390dceb9200bf9ef06ab457fd40f25e70",
+              "obj-name": "Zoo.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 8,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 16384,
+              "modifier": null,
+              "mtime": 1700000000,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "aaa",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 16384,
+              "modifier": null,
+              "mtime": 1700000000,
+              "obj_id": "57624ffa5009d6e7c199c780fd4379fe7008684b",
+              "obj_name": "old-dir",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "7cdb102a9d3be7a5e836b628bc977d17ffe929c1",
+              "obj_name": "ALPHA.txt",
+              "permission": "",
+              "size": 8,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty-old.txt",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "obj_name": "old.txt",
+              "permission": "",
+              "size": 14,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "138897bdce3b38c3d8041aaa5ffce6623baece8b",
+              "obj_name": "removed.txt",
+              "permission": "",
+              "size": 7,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "da0e0b6390dceb9200bf9ef06ab457fd40f25e70",
+              "obj_name": "Zoo.txt",
+              "permission": "",
+              "size": 8,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "historical-directory-pagination",
+        "raw": {
+          "ret": [
+            {
+              "obj-id": "7cdb102a9d3be7a5e836b628bc977d17ffe929c1",
+              "obj-name": "ALPHA.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 8,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty-old.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "obj-name": "old.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": 1700000001,
+              "size": 14,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "7cdb102a9d3be7a5e836b628bc977d17ffe929c1",
+              "obj_name": "ALPHA.txt",
+              "permission": "",
+              "size": 8,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty-old.txt",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": 1700000001,
+              "obj_id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "obj_name": "old.txt",
+              "permission": "",
+              "size": 14,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-is-not-a-directory",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "virtual-path-at-old-commit",
+        "raw": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        },
+        "python": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        }
+      },
+      {
+        "name": "virtual-root-excludes-outside-file",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "virtual-cannot-address-origin-commit",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "bad commit id"
+        },
+        "python": {
+          "error": "bad commit id"
+        }
+      },
+      {
+        "name": "virtual-directory-uses-origin-store",
+        "raw": {
+          "ret": "$old_directory"
+        },
+        "python": {
+          "ret": "$old_directory"
+        }
+      },
+      {
+        "name": "virtual-historical-directory-pagination",
+        "raw": {
+          "ret": [
+            {
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "aaa",
+              "mode": 16384,
+              "version": 1,
+              "mtime": 1700000000,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            },
+            {
+              "obj-id": "57624ffa5009d6e7c199c780fd4379fe7008684b",
+              "obj-name": "old-dir",
+              "mode": 16384,
+              "version": 1,
+              "mtime": 1700000000,
+              "size": 0,
+              "modifier": null,
+              "permission": "",
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 16384,
+              "modifier": null,
+              "mtime": 1700000000,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "aaa",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            },
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 16384,
+              "modifier": null,
+              "mtime": 1700000000,
+              "obj_id": "57624ffa5009d6e7c199c780fd4379fe7008684b",
+              "obj_name": "old-dir",
+              "permission": "",
+              "size": 0,
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-id-invalid-commit",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "bad commit id"
+        },
+        "python": {
+          "error": "bad commit id"
+        }
+      },
+      {
+        "name": "directory-id-invalid-commit",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Invalid commit id"
+        },
+        "python": {
+          "error": "Invalid commit id"
+        }
+      },
+      {
+        "name": "directory-id-missing-commit",
+        "raw": {
+          "ret": null,
+          "err_code": 502,
+          "err_msg": "No such commit"
+        },
+        "python": {
+          "error": "No such commit"
+        }
+      },
+      {
+        "name": "directory-id-missing-object",
+        "raw": {
+          "ret": null,
+          "err_code": 511,
+          "err_msg": "Bad dir id"
+        },
+        "python": {
+          "error": "Bad dir id"
+        }
+      }
+    ]
+  },
+  "differences": {
+    "steps": [
+      {
+        "name": "initial-commit-has-no-parent-diff",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "two-commit-folded-diff",
+        "raw": {
+          "ret": [
+            {
+              "status": "mov",
+              "name": "work/empty-old.txt",
+              "new-name": "work/empty-new.txt"
+            },
+            {
+              "status": null,
+              "name": "work/old-dir",
+              "new-name": "work/new-dir"
+            },
+            {
+              "status": "mod",
+              "name": "work/old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/removed.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/empty-old.txt",
+              "new_name": "work/empty-new.txt",
+              "status": "mov"
+            },
+            {
+              "name": "work/old-dir",
+              "new_name": "work/new-dir",
+              "status": null
+            },
+            {
+              "name": "work/old.txt",
+              "new_name": null,
+              "status": "mod"
+            },
+            {
+              "name": "work/removed.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "two-commit-unfolded-diff",
+        "raw": {
+          "ret": [
+            {
+              "status": "mov",
+              "name": "work/empty-old.txt",
+              "new-name": "work/empty-new.txt"
+            },
+            {
+              "status": "mov",
+              "name": "work/old-dir/child.txt",
+              "new-name": "work/new-dir/child.txt"
+            },
+            {
+              "status": "deldir",
+              "name": "work/old-dir",
+              "new-name": null
+            },
+            {
+              "status": "mod",
+              "name": "work/old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/removed.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/empty-old.txt",
+              "new_name": "work/empty-new.txt",
+              "status": "mov"
+            },
+            {
+              "name": "work/old-dir/child.txt",
+              "new_name": "work/new-dir/child.txt",
+              "status": "mov"
+            },
+            {
+              "name": "work/old-dir",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "work/old.txt",
+              "new_name": null,
+              "status": "mod"
+            },
+            {
+              "name": "work/removed.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "seahub-parent-diff",
+        "raw": {
+          "ret": [
+            {
+              "status": "mov",
+              "name": "work/empty-old.txt",
+              "new-name": "work/empty-new.txt"
+            },
+            {
+              "status": null,
+              "name": "work/old-dir",
+              "new-name": "work/new-dir"
+            },
+            {
+              "status": "mod",
+              "name": "work/old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/removed.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/empty-old.txt",
+              "new_name": "work/empty-new.txt",
+              "status": "mov"
+            },
+            {
+              "name": "work/old-dir",
+              "new_name": "work/new-dir",
+              "status": null
+            },
+            {
+              "name": "work/old.txt",
+              "new_name": null,
+              "status": "mod"
+            },
+            {
+              "name": "work/removed.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-rename",
+        "raw": {
+          "ret": [
+            {
+              "status": "mov",
+              "name": "work/old.txt",
+              "new-name": "work/new.txt"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/old.txt",
+              "new_name": "work/new.txt",
+              "status": "mov"
+            }
+          ]
+        }
+      },
+      {
+        "name": "multiple-empty-adds-are-not-a-rename",
+        "raw": {
+          "ret": [
+            {
+              "status": "del",
+              "name": "work/ALPHA.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/Zoo.txt",
+              "new-name": null
+            },
+            {
+              "status": "deldir",
+              "name": "work/aaa",
+              "new-name": null
+            },
+            {
+              "status": "add",
+              "name": "work/empty-a.txt",
+              "new-name": null
+            },
+            {
+              "status": "add",
+              "name": "work/empty-b.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/empty-old.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/ALPHA.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/Zoo.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/aaa",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "work/empty-a.txt",
+              "new_name": null,
+              "status": "add"
+            },
+            {
+              "name": "work/empty-b.txt",
+              "new_name": null,
+              "status": "add"
+            },
+            {
+              "name": "work/empty-old.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-and-directory-add-remove",
+        "raw": {
+          "ret": [
+            {
+              "status": "newdir",
+              "name": "work/added-empty",
+              "new-name": null
+            },
+            {
+              "status": "add",
+              "name": "work/added.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/new-dir/child.txt",
+              "new-name": null
+            },
+            {
+              "status": "deldir",
+              "name": "work/new-dir",
+              "new-name": null
+            },
+            {
+              "status": "mod",
+              "name": "work/new.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/unrelated.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/added-empty",
+              "new_name": null,
+              "status": "newdir"
+            },
+            {
+              "name": "work/added.txt",
+              "new_name": null,
+              "status": "add"
+            },
+            {
+              "name": "work/new-dir/child.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/new-dir",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "work/new.txt",
+              "new_name": null,
+              "status": "mod"
+            },
+            {
+              "name": "work/unrelated.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "merge-compares-both-parents",
+        "raw": {
+          "ret": [
+            {
+              "status": "add",
+              "name": "work/merge-only.txt",
+              "new-name": null
+            },
+            {
+              "status": "mod",
+              "name": "work/new.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "work/merge-only.txt",
+              "new_name": null,
+              "status": "add"
+            },
+            {
+              "name": "work/new.txt",
+              "new_name": null,
+              "status": "mod"
+            }
+          ]
+        }
+      },
+      {
+        "name": "same-commit-no-changes",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "virtual-diff-uses-relative-names",
+        "raw": {
+          "ret": [
+            {
+              "status": "mov",
+              "name": "empty-old.txt",
+              "new-name": "empty-new.txt"
+            },
+            {
+              "status": "mov",
+              "name": "old-dir/child.txt",
+              "new-name": "new-dir/child.txt"
+            },
+            {
+              "status": "deldir",
+              "name": "old-dir",
+              "new-name": null
+            },
+            {
+              "status": "mod",
+              "name": "old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "removed.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "empty-old.txt",
+              "new_name": "empty-new.txt",
+              "status": "mov"
+            },
+            {
+              "name": "old-dir/child.txt",
+              "new_name": "new-dir/child.txt",
+              "status": "mov"
+            },
+            {
+              "name": "old-dir",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "old.txt",
+              "new_name": null,
+              "status": "mod"
+            },
+            {
+              "name": "removed.txt",
+              "new_name": null,
+              "status": "del"
+            }
+          ]
+        }
+      },
+      {
+        "name": "explicit-missing-old-commit",
+        "raw": {
+          "ret": null,
+          "err_code": -1,
+          "err_msg": "Can't find old commit"
+        },
+        "python": {
+          "error": "Can't find old commit"
+        }
+      },
+      {
+        "name": "explicit-missing-new-commit",
+        "raw": {
+          "ret": null,
+          "err_code": -1,
+          "err_msg": "Can't find new commit"
+        },
+        "python": {
+          "error": "Can't find new commit"
+        }
+      },
+      {
+        "name": "implicit-missing-parent-commit",
+        "raw": {
+          "ret": null,
+          "err_code": -1,
+          "err_msg": "Can't find old commit"
+        },
+        "python": {
+          "error": "Can't find old commit"
+        }
+      },
+      {
+        "name": "merge-missing-one-parent",
+        "raw": {
+          "ret": null,
+          "err_code": -1,
+          "err_msg": "Failed to do diff"
+        },
+        "python": {
+          "error": "Failed to do diff"
+        }
+      }
+    ]
+  },
+  "revisions": {
+    "steps": [
+      {
+        "name": "newest-first-rename-path-and-cursor",
+        "raw": {
+          "ret": [
+            {
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify renamed file",
+              "ctime": 1700000040,
+              "parent-id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev-file-size": 19,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Rename file",
+              "ctime": 1700000030,
+              "parent-id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": "/work/old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000040,
+              "desc": "Modify renamed file",
+              "device_name": null,
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev_file_size": 19,
+              "rev_renamed_old_path": null,
+              "root_id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Rename file",
+              "device_name": null,
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": "/work/old.txt",
+              "root_id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-page-ends-at-one-pending-commit",
+        "raw": {
+          "ret": [
+            {
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify renamed file",
+              "ctime": 1700000040,
+              "parent-id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev-file-size": 19,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000040,
+              "desc": "Modify renamed file",
+              "device_name": null,
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev_file_size": 19,
+              "rev_renamed_old_path": null,
+              "root_id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "following-page-includes-rename",
+        "raw": {
+          "ret": [
+            {
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Rename file",
+              "ctime": 1700000030,
+              "parent-id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": "/work/old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Rename file",
+              "device_name": null,
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": "/work/old.txt",
+              "root_id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "filename-before-rename-and-unchanged-commit",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Original tree",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev-file-size": 14,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": null,
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Original tree",
+              "device_name": null,
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev_file_size": 14,
+              "rev_renamed_old_path": null,
+              "root_id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "rename-in-ancestor-folder",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "595190a305a3097ed1dab1e3462b91df9f1d1894",
+              "rev-file-size": 5,
+              "rev-renamed-old-path": "/work/old-dir/child.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "3b0ad05356c978832b0510ce8c27f9b8fa613c50"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "595190a305a3097ed1dab1e3462b91df9f1d1894",
+              "rev_file_size": 5,
+              "rev_renamed_old_path": "/work/old-dir/child.txt",
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-file-rename",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "0000000000000000000000000000000000000000",
+              "rev-file-size": 0,
+              "rev-renamed-old-path": "/work/empty-old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "3b0ad05356c978832b0510ce8c27f9b8fa613c50"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "0000000000000000000000000000000000000000",
+              "rev_file_size": 0,
+              "rev_renamed_old_path": "/work/empty-old.txt",
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "deleted-file-not-included-at-current-head",
+        "raw": {
+          "ret": [
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "merge-does-not-return-cursor-mid-branch",
+        "raw": {
+          "ret": [
+            {
+              "id": "fc5d755b4d116e88c3e121fe50d16c1f5e603cc1",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Resolve merge",
+              "ctime": 1700000050,
+              "parent-id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "second-parent-id": "7df122a44221f503336c2e9e8f95eb03b6dc8379",
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "390d82d289a5e7e7182c1386557026f2c772e814",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "32f0bee6e501d61d5a17bbafaccbacd0d38317e2",
+              "rev-file-size": 10,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "7df122a44221f503336c2e9e8f95eb03b6dc8379",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Fork content",
+              "ctime": 1700000041,
+              "parent-id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "ea8c571f36c71019292f05d7177850a6a322a824",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "293079a9130cfef165d3be2fb54571f9898ea716",
+              "rev-file-size": 9,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify renamed file",
+              "ctime": 1700000040,
+              "parent-id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev-file-size": 19,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "69c9ec0d723c4ca6a917c21aec82e3ca92683118"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000050,
+              "desc": "Resolve merge",
+              "device_name": null,
+              "id": "fc5d755b4d116e88c3e121fe50d16c1f5e603cc1",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "32f0bee6e501d61d5a17bbafaccbacd0d38317e2",
+              "rev_file_size": 10,
+              "rev_renamed_old_path": null,
+              "root_id": "390d82d289a5e7e7182c1386557026f2c772e814",
+              "second_parent_id": "7df122a44221f503336c2e9e8f95eb03b6dc8379",
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000041,
+              "desc": "Fork content",
+              "device_name": null,
+              "id": "7df122a44221f503336c2e9e8f95eb03b6dc8379",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "293079a9130cfef165d3be2fb54571f9898ea716",
+              "rev_file_size": 9,
+              "rev_renamed_old_path": null,
+              "root_id": "ea8c571f36c71019292f05d7177850a6a322a824",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000040,
+              "desc": "Modify renamed file",
+              "device_name": null,
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev_file_size": 19,
+              "rev_renamed_old_path": null,
+              "root_id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "virtual-revision-uses-logical-commit-and-origin-storage",
+        "raw": {
+          "ret": [
+            {
+              "id": "38ff80d3aa9af8213e69da31540f06be4ae1e48b",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "View after file rename",
+              "ctime": 1700000031,
+              "parent-id": "7b0843ffbd44c1552f0e696ad2c9abba99be8747",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+              "root-id": "28385dc81d055ed9daafde9c2cbc1e682317c89c",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": "/old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "7b0843ffbd44c1552f0e696ad2c9abba99be8747"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000031,
+              "desc": "View after file rename",
+              "device_name": null,
+              "id": "38ff80d3aa9af8213e69da31540f06be4ae1e48b",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "7b0843ffbd44c1552f0e696ad2c9abba99be8747",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800002",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": "/old.txt",
+              "root_id": "28385dc81d055ed9daafde9c2cbc1e682317c89c",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "7b0843ffbd44c1552f0e696ad2c9abba99be8747",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "invalid-revision-repo",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "absent-revision-repo",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "No such repo 08ab7900-bf37-4f6f-8b6f-fbca20800003"
+        },
+        "python": {
+          "error": "No such repo 08ab7900-bf37-4f6f-8b6f-fbca20800003"
+        }
+      },
+      {
+        "name": "invalid-revision-cursor",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "failed to traverse commit of repo 08ab7900-bf37-4f6f-8b6f-fbca20800001"
+        },
+        "python": {
+          "error": "failed to traverse commit of repo 08ab7900-bf37-4f6f-8b6f-fbca20800001"
+        }
+      },
+      {
+        "name": "head-only-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "head-only-includes-latest-file-change",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": null,
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "explicit-old-file-remains-readable",
+        "raw": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        },
+        "python": {
+          "ret": "fefd71095353b09446bfad5e170183c9a3ff2bf6"
+        }
+      },
+      {
+        "name": "restore-unlimited-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "set-cutoff-after-old-revisions",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "cutoff-keeps-two-most-recent-file-revisions",
+        "raw": {
+          "ret": [
+            {
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify renamed file",
+              "ctime": 1700000040,
+              "parent-id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev-file-size": 19,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Rename file",
+              "ctime": 1700000030,
+              "parent-id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": "/work/old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000040,
+              "desc": "Modify renamed file",
+              "device_name": null,
+              "id": "dfb35f8255791202fd9c7043614a44dcedfd64f7",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "7ca4ea82f51752a98e4e86e992dba04a37264b9c",
+              "rev_file_size": 19,
+              "rev_renamed_old_path": null,
+              "root_id": "a16fdeb24cce20a6b9d5fe9dd780466df876e6c5",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Rename file",
+              "device_name": null,
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": "/work/old.txt",
+              "root_id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "cutoff-handles-exact-boundary",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Original tree",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev-file-size": 14,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": null,
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Original tree",
+              "device_name": null,
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev_file_size": 14,
+              "rev_renamed_old_path": null,
+              "root_id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "missing_storage": {
+    "steps": [
+      {
+        "name": "file-under-missing-root-object",
+        "raw": {
+          "ret": null,
+          "err_code": 515,
+          "err_msg": "directory is missing"
+        },
+        "python": {
+          "error": "directory is missing"
+        }
+      },
+      {
+        "name": "directory-under-missing-root-object",
+        "raw": {
+          "ret": null,
+          "err_code": 515,
+          "err_msg": "directory is missing"
+        },
+        "python": {
+          "error": "directory is missing"
+        }
+      },
+      {
+        "name": "missing-root-in-explicit-two-tree-diff",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "two-tree-diff-returns-collected-prefix-on-missing-child",
+        "raw": {
+          "ret": [
+            {
+              "status": "del",
+              "name": "outside.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/ALPHA.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/Zoo.txt",
+              "new-name": null
+            },
+            {
+              "status": "deldir",
+              "name": "work/aaa",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/empty-old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/old-dir/child.txt",
+              "new-name": null
+            },
+            {
+              "status": "deldir",
+              "name": "work/old-dir",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/old.txt",
+              "new-name": null
+            },
+            {
+              "status": "del",
+              "name": "work/removed.txt",
+              "new-name": null
+            },
+            {
+              "status": "deldir",
+              "name": "work",
+              "new-name": null
+            },
+            {
+              "status": "add",
+              "name": "z-top.txt",
+              "new-name": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "name": "outside.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/ALPHA.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/Zoo.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/aaa",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "work/empty-old.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/old-dir/child.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/old-dir",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "work/old.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work/removed.txt",
+              "new_name": null,
+              "status": "del"
+            },
+            {
+              "name": "work",
+              "new_name": null,
+              "status": "deldir"
+            },
+            {
+              "name": "z-top.txt",
+              "new_name": null,
+              "status": "add"
+            }
+          ]
+        }
+      },
+      {
+        "name": "missing-root-in-three-tree-diff-fails",
+        "raw": {
+          "ret": null,
+          "err_code": -1,
+          "err_msg": "Failed to do diff"
+        },
+        "python": {
+          "error": "Failed to do diff"
+        }
+      },
+      {
+        "name": "revision-starts-with-missing-root",
+        "raw": {
+          "ret": [
+            {
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Modify, delete and move",
+              "ctime": 1700000010,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Original tree",
+              "ctime": 1700000000,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev-file-size": 14,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000010,
+              "desc": "Modify, delete and move",
+              "device_name": null,
+              "id": "12c8b4d88ee557e3da25786dd4f7f293dd609125",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": null,
+              "root_id": "b8d81964b005ab035c79018fbcc9ddc5fcebf131",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000000,
+              "desc": "Original tree",
+              "device_name": null,
+              "id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "fefd71095353b09446bfad5e170183c9a3ff2bf6",
+              "rev_file_size": 14,
+              "rev_renamed_old_path": null,
+              "root_id": "17899e9dc4319560464cea0a4e631a097c6f7c69",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "revision-ends-with-missing-root",
+        "raw": {
+          "ret": [
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ],
+          "err_code": 515,
+          "err_msg": "directory is missing"
+        },
+        "python": {
+          "error": "directory is missing"
+        }
+      },
+      {
+        "name": "revision-root-path-with-missing-fs",
+        "raw": {
+          "ret": [
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ],
+          "err_code": 515,
+          "err_msg": "directory is missing"
+        },
+        "python": {
+          "error": "directory is missing"
+        }
+      },
+      {
+        "name": "revision-skips-missing-parent",
+        "raw": {
+          "ret": [
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "revision-compares-missing-parent-fs",
+        "raw": {
+          "ret": [
+            {
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Rename file",
+              "ctime": 1700000030,
+              "parent-id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev-file-size": 15,
+              "rev-renamed-old-path": "/work/old.txt",
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000030,
+              "desc": "Rename file",
+              "device_name": null,
+              "id": "69c9ec0d723c4ca6a917c21aec82e3ca92683118",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "12a63bfb988fe25c49f7c85be57d103058d46139",
+              "rev_file_size": 15,
+              "rev_renamed_old_path": "/work/old.txt",
+              "root_id": "d6cabe46e348bf5d118e3dcf26f908756fe05714",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": "fb318ab88ac74d428961fa492ef4e3a3e34fc2b2",
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "file-id-still-references-missing-file-object",
+        "raw": {
+          "ret": "ffffffffffffffffffffffffffffffffffffffff"
+        },
+        "python": {
+          "ret": "ffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      {
+        "name": "revision-uses-directory-size-with-missing-file-object",
+        "raw": {
+          "ret": [
+            {
+              "id": "4b9233c2a493fb7da62b713fec9bffbfd1f4cbbc",
+              "creator-name": "owner@example.test",
+              "creator": "0000000000000000000000000000000000000000",
+              "desc": "Missing file object under existing path",
+              "ctime": 1700000075,
+              "parent-id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "second-parent-id": null,
+              "repo-id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "root-id": "32a0adeaec2ea64a767d087b6d4b8ab98d7dbf50",
+              "version": 1,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": "ffffffffffffffffffffffffffffffffffffffff",
+              "rev-file-size": 18,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            },
+            {
+              "id": "",
+              "creator-name": null,
+              "creator": null,
+              "desc": null,
+              "ctime": 0,
+              "parent-id": null,
+              "second-parent-id": null,
+              "repo-id": null,
+              "root-id": null,
+              "version": 0,
+              "new-merge": false,
+              "conflict": false,
+              "rev-file-id": null,
+              "rev-file-size": 0,
+              "rev-renamed-old-path": null,
+              "device-name": null,
+              "client-version": null,
+              "next-start-commit": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": "0000000000000000000000000000000000000000",
+              "creator_name": "owner@example.test",
+              "ctime": 1700000075,
+              "desc": "Missing file object under existing path",
+              "device_name": null,
+              "id": "4b9233c2a493fb7da62b713fec9bffbfd1f4cbbc",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": "3b0ad05356c978832b0510ce8c27f9b8fa613c50",
+              "repo_id": "08ab7900-bf37-4f6f-8b6f-fbca20800001",
+              "rev_file_id": "ffffffffffffffffffffffffffffffffffffffff",
+              "rev_file_size": 18,
+              "rev_renamed_old_path": null,
+              "root_id": "32a0adeaec2ea64a767d087b6d4b8ab98d7dbf50",
+              "second_parent_id": null,
+              "version": 1
+            },
+            {
+              "client_version": null,
+              "conflict": false,
+              "creator": null,
+              "creator_name": null,
+              "ctime": 0,
+              "desc": null,
+              "device_name": null,
+              "id": "",
+              "new_merge": false,
+              "next_start_commit": null,
+              "parent_id": null,
+              "repo_id": null,
+              "rev_file_id": null,
+              "rev_file_size": 0,
+              "rev_renamed_old_path": null,
+              "root_id": null,
+              "second_parent_id": null,
+              "version": 0
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
