@@ -190,6 +190,18 @@ def replay_rpc(client, step):
     return client.response, json.loads(normalized_response(typed))
 
 
+def order_seahub_trash(response, separator):
+    if response is None or not isinstance(response.get("ret"), list) or not response["ret"]:
+        return response
+    entries = response["ret"]
+    # Seahub orders the visible page by delete time. Normalize ties by path
+    # because the C RPC obtains its initial order from a hash table.
+    def ordering(entry):
+        return (-entry["delete" + separator + "time"],
+                entry["basedir"] + entry["obj" + separator + "name"])
+    return {**response, "ret": [*sorted(entries[:-1], key=ordering), entries[-1]]}
+
+
 def replay(client, root, steps, symbols, aliases, earliest):
     if not steps:
         raise ValueError("场景没有声明 RPC 步骤")
@@ -198,6 +210,9 @@ def replay(client, root, steps, symbols, aliases, earliest):
         if statements := step.get("seed"):
             seed_databases(root, statements)
         raw, typed = replay_rpc(client, step)
+        if step.get("seahub_trash_order"):
+            raw = order_seahub_trash(raw, "-")
+            typed = order_seahub_trash(typed, "_")
         if terminal := step.get("wait_for_copy_task"):
             terminal = "successful" if terminal is True else terminal
             states = ("successful", "failed", "canceled")

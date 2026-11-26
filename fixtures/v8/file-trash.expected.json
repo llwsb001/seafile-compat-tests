@@ -1,0 +1,2517 @@
+{
+  "visible": {
+    "steps": [
+      {
+        "name": "full-page-deduplicates-and-filters-rebuilt-path",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "null-path-scans-repo-root",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested-path-keeps-recursive-deletions",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "deleted-directory-has-no-page-of-descendants",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "unmarked-removal-not-in-trash",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "open-most-recent-removed-file-from-parent-commit",
+        "raw": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        },
+        "python": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        },
+        "files": {
+          "original": {
+            "size": 23,
+            "sha256": "be43edd7a219da51e4949360888e4ef5927387aa33aa073cd6372903063d6703"
+          }
+        }
+      },
+      {
+        "name": "open-removed-directory-from-parent-commit",
+        "raw": {
+          "ret": "3a0dc6092730c653f290553cf6395318b9a1ac2c"
+        },
+        "python": {
+          "ret": "3a0dc6092730c653f290553cf6395318b9a1ac2c"
+        }
+      },
+      {
+        "name": "open-empty-file-from-first-parent",
+        "raw": {
+          "ret": "0000000000000000000000000000000000000000"
+        },
+        "python": {
+          "ret": "0000000000000000000000000000000000000000"
+        }
+      },
+      {
+        "name": "recent-show-window-excludes-frozen-deletions",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "wide-window-includes-frozen-deletions",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "negative-show-days-is-unbounded-in-RPC",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "move-cutoff-to-exact-deletion-time",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "history-cutoff-excludes-equal-timestamp",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "move-cutoff-to-head",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "cleanup-excludes-all-existing-deletions",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "explicit-head-only-policy",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      },
+      {
+        "name": "head-only-ignores-invalid-cursor",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "explicit-historical-read-after-cleanup",
+        "raw": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        },
+        "python": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        }
+      }
+    ]
+  },
+  "paging": {
+    "steps": [
+      {
+        "name": "first-page-scans-head-with-no-deletion",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "second-page-matches-newer-incarnation",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "third-page-scans-rebuild",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"c892e3a1d4f6a2de39020a1f395ac49f5648f6d3\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"c892e3a1d4f6a2de39020a1f395ac49f5648f6d3\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "fourth-page-can-return-older-same-name",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "105a4da4e231fa3a522c99bfc8ce3e3729f99197",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 22,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"8c7ff2a118334ce589976cc685d60f9940533376\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 22,
+              "mode": 33188,
+              "obj_id": "105a4da4e231fa3a522c99bfc8ce3e3729f99197",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"8c7ff2a118334ce589976cc685d60f9940533376\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "fifth-page-closes-cursor",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "zero-limit-still-scans-one-commit",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "negative-limit-still-scans-one-commit",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "cursor-ignores-non-commit-elements",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unknown-commit-in-cursor",
+        "raw": {
+          "ret": null,
+          "err_code": 504,
+          "err_msg": "Internal error"
+        },
+        "python": {
+          "error": "Internal error"
+        }
+      },
+      {
+        "name": "invalid-cursor-json",
+        "raw": {
+          "ret": null,
+          "err_code": 504,
+          "err_msg": "Internal error"
+        },
+        "python": {
+          "error": "Internal error"
+        }
+      },
+      {
+        "name": "valid-empty-cursor-is-rejected",
+        "raw": {
+          "ret": null,
+          "err_code": 504,
+          "err_msg": "Internal error"
+        },
+        "python": {
+          "error": "Internal error"
+        }
+      },
+      {
+        "name": "invalid-repository-id",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      },
+      {
+        "name": "missing-repository",
+        "raw": {
+          "ret": null,
+          "err_code": 500,
+          "err_msg": "Invalid repo id"
+        },
+        "python": {
+          "error": "Invalid repo id"
+        }
+      }
+    ]
+  },
+  "merge_paging": {
+    "steps": [
+      {
+        "name": "merge-page-serializes-all-parents",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resumed-merge-page-reverses-parent-ties",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"592008f8e2ea344d2ec1e79adc8a2d5c05fd0df1\",\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "second-merge-branch-resumes",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "e1b661e76984ae2980967c554e529d01a70ddf32",
+              "obj-name": "sibling",
+              "basedir": "/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "e1b661e76984ae2980967c554e529d01a70ddf32",
+              "obj_name": "sibling",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "root-merge-finds-removals-from-both-branches",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "e1b661e76984ae2980967c554e529d01a70ddf32",
+              "obj-name": "sibling",
+              "basedir": "/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "e1b661e76984ae2980967c554e529d01a70ddf32",
+              "obj_name": "sibling",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "8c7ff2a118334ce589976cc685d60f9940533376",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "virtual-history-path-is-relative",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/sub/",
+              "commit_id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/sub/",
+              "commit_id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "virtual-root-shows-only-its-tree",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "obj-id": "0000000000000000000000000000000000000000",
+              "obj-name": "empty.txt",
+              "basedir": "/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "obj-id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj-name": "early.txt",
+              "basedir": "/sub/",
+              "mode": 33188,
+              "delete-time": 1700000010,
+              "file-size": 33,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": null
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/",
+              "commit_id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/",
+              "commit_id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/",
+              "commit_id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/sub/",
+              "commit_id": "65bb0d91eb470e3ce0b23d8f86fce3f4ed0c5120",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/",
+              "commit_id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "delete_time": 1700000010,
+              "file_size": 0,
+              "mode": 33188,
+              "obj_id": "0000000000000000000000000000000000000000",
+              "obj_name": "empty.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/sub/",
+              "commit_id": "005233cd3e4632221f99adc56ca7a979ca8ccf8f",
+              "delete_time": 1700000010,
+              "file_size": 33,
+              "mode": 33188,
+              "obj_id": "4b836bdba4dc364b4049e00c4ad67de67e5e4f2d",
+              "obj_name": "early.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "open-historical-file-from-virtual-logical-parent",
+        "raw": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        },
+        "python": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        }
+      },
+      {
+        "name": "origin-parent-not-a-virtual-commit",
+        "raw": {
+          "ret": null,
+          "err_code": 503,
+          "err_msg": "bad commit id"
+        },
+        "python": {
+          "error": "bad commit id"
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "steps": [
+      {
+        "name": "verify-directory-exists",
+        "raw": {
+          "ret": "1d5c6f90e0760a6940de5393742254d8a1a1fd56"
+        },
+        "python": {
+          "ret": "1d5c6f90e0760a6940de5393742254d8a1a1fd56"
+        }
+      },
+      {
+        "name": "initial-reader-can-view-trash",
+        "raw": {
+          "ret": "r"
+        },
+        "python": {
+          "ret": "r"
+        }
+      },
+      {
+        "name": "first-page-held-by-authorized-reader",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"2cea71e0d66b49f6514baf84803d3bff5af6864b\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "revoke-reader",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "shared": []
+        }
+      },
+      {
+        "name": "renew-permission-before-accepting-page-cursor",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      },
+      {
+        "name": "owner-retains-read-permission",
+        "raw": {
+          "ret": "rw"
+        },
+        "python": {
+          "ret": "rw"
+        }
+      },
+      {
+        "name": "owner-may-resume-page",
+        "raw": {
+          "ret": [
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj-name": "old-dir",
+              "basedir": "/work/",
+              "mode": 16384,
+              "delete-time": 1700000030,
+              "file-size": 0,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj-name": "replaced",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 32,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj-name": "same.txt",
+              "basedir": "/work/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 23,
+              "scan-stat": null
+            },
+            {
+              "commit-id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "obj-id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj-name": "late.txt",
+              "basedir": "/work/sub/",
+              "mode": 33188,
+              "delete-time": 1700000030,
+              "file-size": 39,
+              "scan-stat": null
+            },
+            {
+              "commit-id": null,
+              "obj-id": null,
+              "obj-name": null,
+              "basedir": null,
+              "mode": 0,
+              "delete-time": 0,
+              "file-size": 0,
+              "scan-stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 0,
+              "mode": 16384,
+              "obj_id": "3a0dc6092730c653f290553cf6395318b9a1ac2c",
+              "obj_name": "old-dir",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 32,
+              "mode": 33188,
+              "obj_id": "7c015af2556dbba3a75c5d3743d4d7b8792bdde0",
+              "obj_name": "replaced",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 23,
+              "mode": 33188,
+              "obj_id": "5c3966043be159af8bf5ab7ade44130f491d3435",
+              "obj_name": "same.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": "/work/sub/",
+              "commit_id": "c3644566cfd6fcb6f7972b163196a3ea7395fcb4",
+              "delete_time": 1700000030,
+              "file_size": 39,
+              "mode": 33188,
+              "obj_id": "2919869525ffcaf531797530323ccef039eca600",
+              "obj_name": "late.txt",
+              "scan_stat": null
+            },
+            {
+              "basedir": null,
+              "commit_id": null,
+              "delete_time": 0,
+              "file_size": 0,
+              "mode": 0,
+              "obj_id": null,
+              "obj_name": null,
+              "scan_stat": "[\"c3644566cfd6fcb6f7972b163196a3ea7395fcb4\"]"
+            }
+          ]
+        }
+      },
+      {
+        "name": "owner-opens-the-retained-version",
+        "raw": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        },
+        "python": {
+          "ret": "5c3966043be159af8bf5ab7ade44130f491d3435"
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "revocation-survives-restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": null
+        }
+      }
+    ]
+  },
+  "missing_commit": {
+    "steps": [
+      {
+        "name": "missing-parent-means-scan-fails",
+        "raw": {
+          "ret": null,
+          "err_code": 504,
+          "err_msg": "Internal error"
+        },
+        "python": {
+          "error": "Internal error"
+        }
+      }
+    ]
+  },
+  "missing_directory": {
+    "steps": [
+      {
+        "name": "missing-recursed-directory-means-scan-fails",
+        "raw": {
+          "ret": null,
+          "err_code": 504,
+          "err_msg": "Internal error"
+        },
+        "python": {
+          "error": "Internal error"
+        }
+      }
+    ]
+  }
+}
