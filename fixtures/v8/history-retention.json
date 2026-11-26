@@ -1,0 +1,1203 @@
+{
+  "profiles": {
+    "merge-and-limits": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "history-retention-commits.tar.gz",
+        "sha256": "b52993b520c269da1b407cd724a5c758e8998ced3e7fcd6d7523a1595722f0ff"
+      },
+      "management": true,
+      "symbols": {
+        "origin": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7800-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "191a0d07b0ffdc79789cebd7d3d584311644b403"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/virtual', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "unset-global-policy",
+          "request": [
+            "get_repo_history_limit",
+            "$origin"
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "default-full-merge-and-parent-deduplication",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "negative-offset-and-limit",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            -9,
+            -9
+          ]
+        },
+        {
+          "name": "page-of-merge-parents",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            1,
+            2
+          ]
+        },
+        {
+          "name": "page-crosses-merge-to-common-parent",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            2,
+            2
+          ]
+        },
+        {
+          "name": "offset-past-history",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            10,
+            2
+          ]
+        },
+        {
+          "name": "integer-overflow-offset-and-limit",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            3,
+            2147483647
+          ]
+        },
+        {
+          "name": "head-only-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            0
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "head-only-ignores-explicit-offset-zero-limit",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "offset-one-with-head-only",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            1,
+            0
+          ]
+        },
+        {
+          "name": "virtual-inherits-head-only",
+          "request": [
+            "get_repo_history_limit",
+            "$virtual"
+          ]
+        },
+        {
+          "name": "virtual-limit-write-is-a-no-op",
+          "request": [
+            "set_repo_history_limit",
+            "$virtual",
+            4
+          ],
+          "inspect": {
+            "virtual": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$virtual"
+              ]
+            },
+            "origin": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "virtual-head-only",
+          "request": [
+            "seafile_get_commit_list",
+            "$virtual",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "negative-retains-all-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            -9
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "negative-policy-normalized",
+          "request": [
+            "get_repo_history_limit",
+            "$origin"
+          ]
+        },
+        {
+          "name": "unlimited-virtual-history",
+          "request": [
+            "seafile_get_commit_list",
+            "$virtual",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "exact-merge-parent-boundary",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            1700000020
+          ]
+        },
+        {
+          "name": "include-equal-time-recovery-parents",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "boundary-does-not-leak-through-offset",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            3,
+            0
+          ]
+        },
+        {
+          "name": "origin-cutoff-does-not-affect-virtual-history",
+          "request": [
+            "seafile_get_commit_list",
+            "$virtual",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "set-virtual-cutoff-independently",
+          "request": [
+            "set_repo_valid_since",
+            "$virtual",
+            0
+          ],
+          "inspect": {
+            "virtual": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$virtual"
+              ]
+            },
+            "origin": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "zero-valid-since-is-head-only",
+          "request": [
+            "seafile_get_commit_list",
+            "$virtual",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "lower-cutoff-with-direct-setter",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            1700000010
+          ]
+        },
+        {
+          "name": "include-older-common-ancestor-exactly-once",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "finite-policy-with-stronger-explicit-cutoff",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            20000
+          ]
+        },
+        {
+          "name": "newer-explicit-cutoff-wins",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "finite-policy-with-weaker-explicit-cutoff",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            1
+          ]
+        },
+        {
+          "name": "newer-days-cutoff-wins",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "signed-32-bit-day-calculation",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            24856
+          ]
+        },
+        {
+          "name": "signed-32-bit-cutoff-overflow",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "restore-full-policy",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            -1
+          ]
+        },
+        {
+          "name": "clear-direct-cutoff",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            -1
+          ]
+        },
+        {
+          "name": "full-history-after-clearing-cutoff",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "orphan-limit-permitted",
+          "request": [
+            "set_repo_history_limit",
+            "$absent",
+            3
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$absent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "bad-limit-repo-id",
+          "request": [
+            "set_repo_history_limit",
+            "invalid",
+            2
+          ]
+        },
+        {
+          "name": "direct-setter-keeps-legacy-string-id",
+          "request": [
+            "set_repo_valid_since",
+            "legacy-id",
+            2147483648
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "legacy-id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "direct-setter-keeps-null-id",
+          "request": [
+            "set_repo_valid_since",
+            null,
+            5
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id IS NULL",
+              "params": []
+            }
+          }
+        }
+      ]
+    },
+    "cleanup-and-handoff": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "history-retention-commits.tar.gz",
+        "sha256": "b52993b520c269da1b407cd724a5c758e8998ced3e7fcd6d7523a1595722f0ff"
+      },
+      "management": true,
+      "symbols": {
+        "origin": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7800-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "191a0d07b0ffdc79789cebd7d3d584311644b403"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/virtual', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "invalid-cleanup-repo-id",
+          "request": [
+            "clean_up_repo_history",
+            "invalid",
+            0
+          ]
+        },
+        {
+          "name": "unknown-cleanup-repo-id",
+          "request": [
+            "clean_up_repo_history",
+            "$absent",
+            0
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$absent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "nonpositive-cleanup-advances-to-head",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            -1
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "cleanup-preserves-recovery-parents",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "finite-cleanup-advances-to-clock-cutoff",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            1
+          ],
+          "inspect": {
+            "cutoff_approximately_one_day_ago": {
+              "sql": "SELECT timestamp BETWEEN CAST(strftime('%s', 'now') AS INTEGER) - 86405 AND CAST(strftime('%s', 'now') AS INTEGER) - 86400 FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "advance-past-time-cutoff-with-64-bit-timestamp",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            4294967296
+          ]
+        },
+        {
+          "name": "cleaner-keeps-stronger-cutoff",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            0
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "finite-cleaner-keeps-stronger-cutoff",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            1
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "explicit-lookup-of-pre-cutoff-commit",
+          "request": [
+            "seafile_get_commit",
+            "$origin",
+            1,
+            "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278"
+          ],
+          "commits": {
+            "initial": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "parents": []
+            },
+            "left": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "parents": [
+                "3ae275662e31115b192c57c6c46635fe20b82cc2"
+              ]
+            },
+            "right": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "parents": [
+                "3ae275662e31115b192c57c6c46635fe20b82cc2"
+              ]
+            },
+            "merge": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "parents": [
+                "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+                "6c5167f5ff4bb8f569d60f02360661506dc7f986"
+              ]
+            }
+          }
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "persisted-cutoff-after-restart",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C-observes-persisted-cutoff",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          },
+          "commits": {
+            "initial": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "dc6a56d40582f8e3ebf6e5c86ec5fddd0ddd8278",
+              "parents": []
+            },
+            "left": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+              "parents": [
+                "3ae275662e31115b192c57c6c46635fe20b82cc2"
+              ]
+            },
+            "right": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "6c5167f5ff4bb8f569d60f02360661506dc7f986",
+              "parents": [
+                "3ae275662e31115b192c57c6c46635fe20b82cc2"
+              ]
+            },
+            "merge": {
+              "repo": "$origin",
+              "store": "$origin",
+              "oid": "37125ce67f4d47039aea7d26fca2b42153e44060",
+              "parents": [
+                "2c1a815557c2ad10e54ef19d36b5d3d76aa2fa22",
+                "6c5167f5ff4bb8f569d60f02360661506dc7f986"
+              ]
+            }
+          }
+        },
+        {
+          "name": "C-clears-cutoff",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            -1
+          ]
+        },
+        {
+          "name": "C-can-walk-all-retained-objects",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "configured-default": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "history-retention-commits.tar.gz",
+        "sha256": "b52993b520c269da1b407cd724a5c758e8998ced3e7fcd6d7523a1595722f0ff"
+      },
+      "management": true,
+      "symbols": {
+        "origin": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7800-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "191a0d07b0ffdc79789cebd7d3d584311644b403"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/virtual', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        }
+      ],
+      "config_append": "[history]\nkeep_days = 0",
+      "steps": [
+        {
+          "name": "fallback-to-global-head-only",
+          "request": [
+            "get_repo_history_limit",
+            "$origin"
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "global-head-only-applies",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "explicit-origin-limit-overrides-global",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            -1
+          ]
+        },
+        {
+          "name": "explicit-full-history-overrides-global",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "legacy-null-cutoff": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "history-retention-commits.tar.gz",
+        "sha256": "b52993b520c269da1b407cd724a5c758e8998ced3e7fcd6d7523a1595722f0ff"
+      },
+      "management": true,
+      "symbols": {
+        "origin": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7800-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "191a0d07b0ffdc79789cebd7d3d584311644b403"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/virtual', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoValidSince (repo_id, timestamp) VALUES (?, NULL)",
+          "params": [
+            "$origin"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "null-sql-timestamp-is-head-only",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sqlite-write-errors": {
+      "snapshot": "permissions",
+      "archive": {
+        "path": "history-retention-commits.tar.gz",
+        "sha256": "b52993b520c269da1b407cd724a5c758e8998ced3e7fcd6d7523a1595722f0ff"
+      },
+      "management": true,
+      "symbols": {
+        "origin": "08ab7800-bf37-4f6f-8b6f-fbca20800001",
+        "virtual": "08ab7800-bf37-4f6f-8b6f-fbca20800002",
+        "absent": "08ab7800-bf37-4f6f-8b6f-fbca20800003"
+      },
+      "seed": [
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$origin"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Repo (repo_id) VALUES (?)",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO Branch (name, repo_id, commit_id) VALUES ('master', ?, ?)",
+          "params": [
+            "$virtual",
+            "191a0d07b0ffdc79789cebd7d3d584311644b403"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoHead (repo_id, branch_name) VALUES (?, 'master')",
+          "params": [
+            "$virtual"
+          ]
+        },
+        {
+          "sql": "INSERT INTO VirtualRepo (repo_id, origin_repo, path, base_commit) VALUES (?, ?, '/virtual', ?)",
+          "params": [
+            "$virtual",
+            "$origin",
+            "37125ce67f4d47039aea7d26fca2b42153e44060"
+          ]
+        },
+        {
+          "sql": "INSERT INTO RepoValidSince (repo_id, timestamp) VALUES (?, ?)",
+          "params": [
+            "$origin",
+            1700000010
+          ]
+        },
+        {
+          "sql": "CREATE TRIGGER fixture_reject_history_policy BEFORE INSERT ON RepoHistoryLimit BEGIN SELECT RAISE(ABORT, 'fixture policy write failure'); END",
+          "params": []
+        },
+        {
+          "sql": "CREATE TRIGGER fixture_reject_history_cutoff BEFORE INSERT ON RepoValidSince BEGIN SELECT RAISE(ABORT, 'fixture cutoff write failure'); END",
+          "params": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "policy-write-fails",
+          "request": [
+            "set_repo_history_limit",
+            "$origin",
+            1
+          ],
+          "inspect": {
+            "stored": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "direct-cutoff-write-fails",
+          "request": [
+            "set_repo_valid_since",
+            "$origin",
+            1700000020
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "cleanup-cutoff-write-fails",
+          "request": [
+            "clean_up_repo_history",
+            "$origin",
+            0
+          ],
+          "inspect": {
+            "policy": {
+              "sql": "SELECT days FROM RepoHistoryLimit WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "cutoff": {
+              "sql": "SELECT timestamp FROM RepoValidSince WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "branch": {
+              "sql": "SELECT name, commit_id FROM Branch WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            },
+            "repo_head": {
+              "sql": "SELECT branch_name FROM RepoHead WHERE repo_id = ?",
+              "params": [
+                "$origin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "failed-writes-preserve-visible-history",
+          "request": [
+            "seafile_get_commit_list",
+            "$origin",
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}
