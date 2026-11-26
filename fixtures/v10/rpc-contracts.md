@@ -54,7 +54,7 @@
 | `GET /api/v2.1/repos/{id}/dir/`，普通库所有者 | 200 | 500 |
 | `GET /api/v2.1/search-file/`，普通库所有者 | 500 | 500 |
 
-C 的 `search_files` 经私有 socket 可返回上传的文件。HTTP 搜索在这套 SQLite 样本中仍需定位，任务 14 要先恢复 C 的可复现 HTTP 基线，再验收 Go 的真实消费者。`set_base_commit` 和 `seafile_post_multi_files` 已有私有 RPC 的成功样本，尚待对应任务确认锁定消费者的实际用途及输入边界。
+C 的 `search_files` 经私有 socket 可返回上传的文件。真实 HTTP 搜索随后调用 Seahub 的隐藏路径过滤。在缓存为空的 SQLite 实例上，锁定 Seahub 的 `SeafileDB` 初始化抛出 `NoOptionError: No option 'db_name' in section: 'database'`，且后续查询使用跨库表名。任务 14 需先验证 SQLite 下真实过滤路径，再签收 HTTP。`set_base_commit` 和 `seafile_post_multi_files` 已有私有 RPC 的成功样本，尚待对应任务确认锁定消费者的实际用途及输入边界。 [隐藏路径过滤](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/search/utils.py#L315) · [数据库读取](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/utils/db_api.py#L31)
 
 ## 复现
 
