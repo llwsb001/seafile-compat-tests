@@ -4,7 +4,9 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 # shellcheck source=ci/sqlite-fileserver.lock
 source "$repo_root/ci/sqlite-fileserver.lock"
-revision="${SQLITE_CI_GO_REVISION:-}"
+# shellcheck source=ci/sqlite-release-runtime.lock
+source "$repo_root/ci/sqlite-release-runtime.lock"
+revision="${SQLITE_CI_GO_REVISION:-$SQLITE_RELEASE_CANDIDATE}"
 if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
     printf 'SQLITE_CI_GO_REVISION 必须是已推送的完整服务端 SHA-1\n' >&2
     exit 2

@@ -1,12 +1,21 @@
 name: SQLite v9 installed release
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/sqlite-release.yml
+      - ci/SQLiteFileserver.Dockerfile
+      - ci/*sqlite-release*
+      - fixtures/v7/seahub-requirements.lock
+      - fixtures/v8/manifest.json
+      - fixtures/v9/**
+      - Makefile
+      - tests/check_sqlite_release.py
   workflow_dispatch:
     inputs:
       go_revision:
-        description: 已推送的服务端完整提交 SHA
+        description: 已推送的服务端完整提交 SHA，留空使用当前验收候选
         type: string
-        required: true
 
 permissions:
   contents: read
