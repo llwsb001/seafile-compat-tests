@@ -233,6 +233,8 @@ def replay(client, root, steps, symbols, aliases, earliest):
         raise ValueError("场景没有声明 RPC 步骤")
     for item in steps:
         step = substitute({key: value for key, value in item.items() if key not in ("commits", "files")}, symbols)
+        if statements := step.get("seed"):
+            seed_databases(root, statements)
         raw, typed = replay_rpc(client, step)
         if step.get("seahub_trash_order"):
             raw = order_seahub_trash(raw, "-")

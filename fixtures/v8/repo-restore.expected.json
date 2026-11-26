@@ -20,7 +20,7 @@
         }
       },
       {
-        "name": "Capture original head",
+        "name": "Seed statistics and capture original head",
         "raw": {
           "ret": "owner@example.test"
         },
