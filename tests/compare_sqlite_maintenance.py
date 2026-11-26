@@ -196,6 +196,8 @@ def observe(root: Path, profile: dict, binaries: dict, *, go: bool) -> dict:
                              f"stdout:\n{result.stdout[-4000:]}\nstderr:\n{result.stderr[-4000:]}")
         rules = step.get("go_output", step["output"]) if go else step["output"]
         output = read_output(label, result, rules)
+        if go and "go_assert_output" in step:
+            read_output(label, result, step["go_assert_output"])
         after = state(root)
         observed = {"name": label, "exit_code": result.returncode, "output": output,
                     "state": state_changes(before, after)}
