@@ -1,0 +1,203 @@
+{
+  "profiles": {
+    "owner-rollback": {
+      "snapshot": "permissions",
+      "management": true,
+      "symbols": {
+        "repo": "2526f1ca-635b-4eb4-baf3-0db7fc20ff77",
+        "owner": "owner@example.test",
+        "reader": "reader@example.test",
+        "sample": "fixtures/v6/cross-move-content.txt",
+        "missing": "1111111111111111111111111111111111111111"
+      },
+      "c_setup": [
+        {
+          "name": "Seed the immutable rollback commit",
+          "request": [
+            "seafile_get_repo_owner",
+            "$repo"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "base"
+            }
+          }
+        },
+        {
+          "name": "C publishes new document",
+          "request": [
+            "seafile_post_file",
+            "$repo",
+            "$sample",
+            "/",
+            "after-base.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "updated"
+            }
+          }
+        },
+        {
+          "name": "C grants read-only access",
+          "request": [
+            "seafile_add_share",
+            "$repo",
+            "$owner",
+            "$reader",
+            "r"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Reject wrong-length commit",
+          "request": [
+            "seafile_revert_on_server",
+            "$repo",
+            "bad",
+            "$owner"
+          ]
+        },
+        {
+          "name": "Missing history does not advance head",
+          "request": [
+            "seafile_revert_on_server",
+            "$repo",
+            "$missing",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Owner reverts to the original root",
+          "request": [
+            "seafile_revert_on_server",
+            "$repo",
+            "$base",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "reverted"
+            },
+            "repo": {
+              "sql": "SELECT name, version, last_modifier FROM RepoInfo WHERE repo_id = ?",
+              "params": [
+                "$repo"
+              ]
+            }
+          },
+          "commits": {
+            "revert": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$reverted",
+              "parents": [
+                "$updated"
+              ]
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        },
+        {
+          "name": "New document is absent from current head",
+          "request": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$reverted",
+            "/"
+          ]
+        },
+        {
+          "name": "Previous head and objects remain readable",
+          "request": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$updated",
+            "/"
+          ],
+          "time_fields": [
+            "mtime"
+          ]
+        }
+      ],
+      "after_restart": [
+        {
+          "name": "Restored root survives restart",
+          "request": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$reverted",
+            "/"
+          ]
+        }
+      ],
+      "after_c_handoff": [
+        {
+          "name": "C keeps the restored head",
+          "request": [
+            "seafile_list_dir_by_path",
+            "$repo",
+            "$reverted",
+            "/"
+          ]
+        },
+        {
+          "name": "C publishes on the reverted head",
+          "request": [
+            "seafile_post_empty_file",
+            "$repo",
+            "/",
+            "handoff.txt",
+            "$owner"
+          ],
+          "inspect": {
+            "head": {
+              "sql": "SELECT commit_id FROM Branch WHERE repo_id = ? AND name = 'master'",
+              "params": [
+                "$repo"
+              ],
+              "capture": "next"
+            }
+          },
+          "commits": {
+            "next": {
+              "repo": "$repo",
+              "store": "$repo",
+              "oid": "$next",
+              "parents": [
+                "$reverted"
+              ]
+            }
+          },
+          "time_fields": [
+            "ctime"
+          ]
+        }
+      ]
+    }
+  }
+}

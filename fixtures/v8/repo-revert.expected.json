@@ -1,0 +1,203 @@
+{
+  "owner-rollback": {
+    "c_setup": [
+      {
+        "name": "Seed the immutable rollback commit",
+        "raw": {
+          "ret": "owner@example.test"
+        },
+        "python": {
+          "ret": "owner@example.test"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$base"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C publishes new document",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$updated"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "C grants read-only access",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "Reject wrong-length commit",
+        "raw": {
+          "ret": -1,
+          "err_code": 503,
+          "err_msg": "Bad arguments"
+        },
+        "python": {
+          "error": "Bad arguments"
+        }
+      },
+      {
+        "name": "Missing history does not advance head",
+        "raw": {
+          "ret": -1,
+          "err_code": 500,
+          "err_msg": "Commit doesn't exist"
+        },
+        "python": {
+          "error": "Commit doesn't exist"
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$updated"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Owner reverts to the original root",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$reverted"
+            ]
+          ],
+          "repo": [
+            [
+              "private",
+              1,
+              "owner@example.test"
+            ]
+          ]
+        },
+        "commits": {
+          "revert": {
+            "root_entries": [],
+            "description": "Reverted repo to status at 2026-11-25 12:56:38.",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      },
+      {
+        "name": "New document is absent from current head",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "Previous head and objects remain readable",
+        "raw": {
+          "ret": [
+            {
+              "obj-id": "e8db02b0cd398c1048df384d063110f209f7af2a",
+              "obj-name": "after-base.txt",
+              "mode": 33188,
+              "version": 1,
+              "mtime": "<unix-seconds>",
+              "size": 69,
+              "modifier": null,
+              "permission": null,
+              "is-locked": false,
+              "lock-owner": null,
+              "lock-time": 0,
+              "is-shared": false
+            }
+          ]
+        },
+        "python": {
+          "ret": [
+            {
+              "is_locked": false,
+              "is_shared": false,
+              "lock_owner": null,
+              "lock_time": 0,
+              "mode": 33188,
+              "modifier": null,
+              "mtime": "<unix-seconds>",
+              "obj_id": "e8db02b0cd398c1048df384d063110f209f7af2a",
+              "obj_name": "after-base.txt",
+              "permission": null,
+              "size": 69,
+              "version": 1
+            }
+          ]
+        }
+      }
+    ],
+    "after_restart": [
+      {
+        "name": "Restored root survives restart",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      }
+    ],
+    "after_c_handoff": [
+      {
+        "name": "C keeps the restored head",
+        "raw": {
+          "ret": null
+        },
+        "python": {
+          "ret": []
+        }
+      },
+      {
+        "name": "C publishes on the reverted head",
+        "raw": {
+          "ret": 0
+        },
+        "python": {
+          "ret": 0
+        },
+        "sqlite": {
+          "head": [
+            [
+              "$next"
+            ]
+          ]
+        },
+        "commits": {
+          "next": {
+            "root_entries": [
+              "handoff.txt"
+            ],
+            "description": "Added \"handoff.txt\"",
+            "ctime": "<unix-seconds>"
+          }
+        }
+      }
+    ]
+  }
+}
