@@ -25,6 +25,10 @@ C/Go 改用 `SEAFILE_TARGET_IMPL=go`，生命周期追加 `SEAFILE_TARGET_CORE_B
 
 ## 增加场景
 
+`make test-fileserver-controller FIXTURES_DIR=fixtures/v7` 复用现有 SQLite 存量数据。分别给 `SEAFILE_CONTROLLER_BIN` 指定编译好的 C controller 与 Go controller，并设置 `SEAFILE_BASELINE_BIN`、`SEAFILE_TARGET_CORE_BIN`、`SEAFILE_TARGET_FILESERVER_BIN`。验证前后台启停、`-t`、`SEAFILE_PIDFILE`、私有 Unix socket、HTTP 就绪、日志轮转、故障恢复及 C 接管。
+
+设置 `SEAFILE_CONTROLLER_DAV=1` 回放实际 SeafDAV。让 `PYTHONPATH` 包含 `versions.lock` 中的 SeafDAV、seafobj、Seahub 与 libsearpc 的 Python 路径，以及其 Python 运行依赖。该场景设置 `seafdav.conf`，在独立 loopback 端口断言 HTTP 认证响应，验证 Gunicorn 重新启动且核心和 fileserver PID 未变化。
+
 生命周期场景位于本目录，默认复用 [v6 RPC 字段](../v6/README.md)。顶层设为 `"runner": "http"` 可使用 [v7 HTTP 字段](../v7/README.md)。离线场景位于 `maintenance/`。每组以 `profiles` 声明场景，并配对同名的 `.expected.json`。
 
 - `snapshot` 选择 v2 快照。可选 `archive` 包含相对 v8 目录的 `path` 和 `sha256`。运行器校验并解开归档，再覆盖临时副本中的文件。

@@ -135,10 +135,11 @@ test-fileserver-seahub-clients:
 
 .PHONY: test-fileserver-controller
 SEAFILE_CONTROLLER_BIN ?=
+SEAFILE_CONTROLLER_DAV ?=
 test-fileserver-controller:
 	PYTHONPATH="$(SEAFILE_SERVER_DIR)/python$${PYTHONPATH:+:$$PYTHONPATH}" uv run --script tests/check_fileserver_controller.py \
 		--fixtures "$(FIXTURES_DIR)" --c "$(SEAFILE_BASELINE_BIN)" --go-core "$(SEAFILE_TARGET_CORE_BIN)" \
-		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --controller "$(SEAFILE_CONTROLLER_BIN)"
+		--go-fileserver "$(SEAFILE_TARGET_FILESERVER_BIN)" --controller "$(SEAFILE_CONTROLLER_BIN)" $(if $(filter 1,$(SEAFILE_CONTROLLER_DAV)),--with-seafdav)
 
 .PHONY: test-fileserver-objects
 SEAFILE_TARGET_OBJECT_TEST_BIN ?=

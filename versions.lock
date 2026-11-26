@@ -29,3 +29,5 @@
 ## SQLite v8 样本
 
 库生命周期和离线维护继续使用 `fa46d4c43a9a23ff2f70acf92c14e6cb28955664`。v8 清单记录 v2 清单的 SHA-256，回放时继续验证基础快照及增量归档。
+
+Controller 的 SeafDAV 启动检查使用 SeafDAV `1d29df54f8479de960500b1518fafae91c647c4b`、seafobj `65b5bd58b3ba95eb3e11aec8b76b5b3c22fe83f4`、锁定 Seahub、Gunicorn `23.0.0`、SQLAlchemy `2.0.46` 和 pylibmc `1.6.3`。Python 3.10 下 Redis 客户端还需要 async-timeout `5.0.1`。 [SeafDAV](https://github.com/haiwen/seafdav/tree/1d29df54f8479de960500b1518fafae91c647c4b) · [seafobj](https://github.com/haiwen/seafobj/tree/65b5bd58b3ba95eb3e11aec8b76b5b3c22fe83f4)
