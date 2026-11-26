@@ -14,7 +14,7 @@
 | 4 | `seafile_server_repo_size` | 已上传文件的 26 字节 | `seaserv.api` 与旧 `seaserv.service` |
 | 5 | `get_total_file_number` | 样本计数 1 | Seahub `admin/sysinfo.py` |
 | 5 | `get_total_storage` | 样本统计 26 字节 | Seahub `admin/sysinfo.py` |
-| 6 | `seafile_edit_repo` | 改名返回 0，主分支推进 | Seahub 后台库更新和群组拥有库 |
+| 6 | `seafile_edit_repo` | 改名返回 0，主分支推进 | Seahub 后台库更新、普通库所有者改名、群组拥有库和 Wiki |
 | 7 | `seafile_set_repo_owner` | 返回 0，`RepoOwner` 变化 | Seahub 账号和库转让 |
 | 8 | `set_repo_status` | 状态 1 返回 0，主分支未变 | Seahub 后台库更新 |
 | 9 | `seafile_repo_set_access_property` | `own` 返回 0 | Seahub `views.repo_set_access_property` |
@@ -32,13 +32,13 @@
 | 17 | `seafile_get_shared_users_for_subdir` | 无分享的输入返回 `null` | Seahub 分享明细和后台分享 |
 | 17 | `seafile_get_shared_groups_for_subdir` | 无分享的输入返回 `null` | Seahub 分享明细和后台分享 |
 | 18 | `seafile_branch_gets` | 返回当前库一个分支 | 旧 `seaserv.service` 分支封装 |
-| 19 | `set_base_commit` | 视图和现有提交返回 0 | `seaserv.api` 代理。实际维护用途待核对 |
-| 20 | `generate_magic_and_random_key` | 合成口令返回 v2 加密材料 | `seaserv.api` 代理。桌面 daemon 有同名本地 RPC |
+| 19 | `set_base_commit` | 视图和现有提交返回 0 | `seaserv.api` 代理。锁定 Seahub 与桌面源码未发现调用此服务端 RPC 的维护入口 |
+| 20 | `generate_magic_and_random_key` | 合成口令返回 v2 加密材料 | 锁定 Seahub 加密库集成测试经 `seaserv.api` 模拟客户端。桌面 daemon 有同名本地 RPC |
 | 21 | `seafile_create_enc_repo` | 导入样本创建库，分支和所有者出现 | Seahub `api2/views.py` 加密库创建 |
 | 22 | `seafile_change_repo_passwd` | 普通库返回 503 | Seahub `repo_set_password.py` |
 | 23 | `seafile_upgrade_repo_pwd_hash_algorithm` | 不支持的算法名返回 503 | `seaserv.api` 代理 |
 | 24 | `seafile_post_file` | 暂存导入成功，主分支推进 | Seahub 内部 API 和 SeaDoc 暂存文件 |
-| 25 | `seafile_post_multi_files` | 返回文件清单，主分支推进 | 服务端 RPC。锁定消费者用途待核对 |
+| 25 | `seafile_post_multi_files` | 返回文件清单，主分支推进 | 服务端 RPC。C HTTP 上传代码直接调用底层 repo-manager 方法，锁定消费者中未找到该私有 RPC 调用 |
 | 26 | `seafile_list_file_blocks` | 小文件返回一行块 ID | `seaserv.api` 块清单封装 |
 | 26 | `seafile_check_repo_blocks_missing` | 返回提交的缺块 ID | Seahub `api2/views.py` 缺块接口 |
 
@@ -54,7 +54,7 @@
 | `GET /api/v2.1/repos/{id}/dir/`，普通库所有者 | 200 | 500 |
 | `GET /api/v2.1/search-file/`，普通库所有者 | 500 | 500 |
 
-C 的 `search_files` 经私有 socket 可返回上传的文件。真实 HTTP 搜索随后调用 Seahub 的隐藏路径过滤。在缓存为空的 SQLite 实例上，锁定 Seahub 的 `SeafileDB` 初始化抛出 `NoOptionError: No option 'db_name' in section: 'database'`，且后续查询使用跨库表名。任务 14 需先验证 SQLite 下真实过滤路径，再签收 HTTP。`set_base_commit` 和 `seafile_post_multi_files` 已有私有 RPC 的成功样本，尚待对应任务确认锁定消费者的实际用途及输入边界。 [隐藏路径过滤](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/search/utils.py#L315) · [数据库读取](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/utils/db_api.py#L31)
+C 的 `search_files` 经私有 socket 可返回上传的文件。普通用户 HTTP 搜索随后调用 Seahub 的隐藏路径过滤。在缓存为空的 SQLite 实例上，锁定 Seahub 的 `SeafileDB` 初始化抛出 `NoOptionError: No option 'db_name' in section: 'database'`，且后续查询使用跨库表名。任务 14 的另一条真实调用路径是 `GET /api/v2.1/via-repo-token/search-files/`，经库令牌鉴权后调用 `search_files`。`set_base_commit` 与 `seafile_post_multi_files` 的成功样本基于私有 RPC；其维护用途和源文件权限按对应计划单独验收。 [隐藏路径过滤](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/search/utils.py#L315) · [数据库读取](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/utils/db_api.py#L31) · [库令牌搜索](https://github.com/haiwen/seahub/blob/62ab79b210c45c77c32f3fc0d7eeaf68c710f5ab/seahub/api2/endpoints/via_repo_token.py#L522)
 
 ## 复现
 
