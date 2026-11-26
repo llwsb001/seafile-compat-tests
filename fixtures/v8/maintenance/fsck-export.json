@@ -68,6 +68,9 @@
             },
             "virtual_scan": {
               "stdout": "(Scanning\\ available\\ commits\\ for\\ repo\\ daa1e795\\-8e28\\-439a\\-956c\\-ee6eb953ae57\\.\\.\\.)"
+            },
+            "origin_commit": {
+              "stdout": "Find available commit (351ba44e)\\(created at .+\\), will export files from it\\."
             }
           },
           "export_output": "all"
@@ -131,7 +134,7 @@
       ],
       "archive": {
         "path": "maintenance/fsck-export-healthy.tar.gz",
-        "sha256": "807e57a3351e8afcc31cb942c0729c418a8721924bf25fc6cd573ce4237b3acc"
+        "sha256": "dad2a8d208b6b9e3ff9409109e587193290f0ab67ccf5b5066b9c906eca6cd56"
       }
     },
     "missing-block": {

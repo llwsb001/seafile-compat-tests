@@ -16,6 +16,7 @@
         "commits/daa1e795-8e28-439a-956c-ee6eb953ae57/ab/10acbf10d60e33ce64d0ab328975d1a05966ad": "cd9c10567baddd7947df9c5d339c3d0cc9f6a5edea6122da050b6fba2d8bd2f0",
         "commits/e07c30b2-3223-4267-b39c-bdf69e2affe3/de/0854064d908ced56373313423f31d2461b0dcc": "4375af847a7fcb5ec9c3fe90a589190cb13ef394934a6af02f4886f77149b9bc",
         "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/0d/5a4a4ac612380c2cb25b9b3347ee780fc75ab9": "f5b543e6e3934333df9751c9a5131cca1cf1a4a60a2701f5d533269ad4c7e306",
+        "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/35/1ba44e689dc3f275349d9344c2d18eda94d32d": "d10616b844d5914e35f5578f14286ffe1df549f56dd7a6b49abe28296c1a649b",
         "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/76/9c5e44fd9f5b3f6072f8d926a3a74ac4b1cb7e": "be7846e642163698b193bbd0d397b128678a698176b5317a338427020ec5586c",
         "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/8e/675e96ed1aacdd15b900b76324355b0e6f0398": "49360d029c495c678063a8b3bad7481abe183c1061282bfaeadcb0139dec71e5",
         "commits/f2207773-8420-47d0-8f7c-dd8d7aeb1ea9/db/5f4a50fb9ecc7aca32243c59560368d9eb9336": "11960b3680b0863e1dfa15641c9c037b1722bd62a6418031409918653dca1b5b",
@@ -341,6 +342,9 @@
           ],
           "virtual_scan": [
             "Scanning available commits for repo daa1e795-8e28-439a-956c-ee6eb953ae57..."
+          ],
+          "origin_commit": [
+            "351ba44e"
           ]
         },
         "state": {
@@ -395,6 +399,12 @@
             "kind": "directory"
           },
           "f2207773_origin_owner@example.test/docs/near": {
+            "kind": "directory"
+          },
+          "f2207773_origin_owner@example.test/docs/near/deep": {
+            "kind": "directory"
+          },
+          "f2207773_origin_owner@example.test/docset": {
             "kind": "directory"
           },
           "f8201c09_deep_owner@example.test": {
