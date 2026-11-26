@@ -1,6 +1,6 @@
 # SQLite 剩余兼容项回放
 
-本阶段验证服务端任务 29–34。回放从现有 v2 样本复制独立的 SQLite 和对象目录，使用已验证摘要的 Linux 发行包、冻结 C、锁定 Seahub 和桌面客户端。 [服务端计划](https://github.com/llwsb001/seafile-server/blob/756be3b50845d6e02770a122b7dfe8dc9951a72c/doc/go-migration-sqlite-remaining-compat.md) · [v10 运行环境](../v10/README.md)
+本阶段验证服务端任务 29–34。回放从现有 v2 样本复制独立的 SQLite 和对象目录，使用已验证摘要的 Linux 发行包、冻结 C、锁定 Seahub 和桌面客户端。 [本轮验收记录](acceptance.md) · [服务端计划](https://github.com/llwsb001/seafile-server/blob/756be3b50845d6e02770a122b7dfe8dc9951a72c/doc/go-migration-sqlite-remaining-compat.md) · [v10 运行环境](../v10/README.md)
 
 ## 核心服务
 
