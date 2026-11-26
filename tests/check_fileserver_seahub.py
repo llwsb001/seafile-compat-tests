@@ -156,25 +156,31 @@ def stack(inputs, root, workspace, label, *, go):
         else:
             await_http(8082)
             http_pid = int(pidfile.read_text())
-        hub_env = {**os.environ, **env, "REDIS_HOST": HOST, "SEAFILE_CENTRAL_CONF_DIR": str(root),
-                   "SEAFILE_DATA_DIR": str(root / "data"), "SEAFILE_RPC_PIPE_PATH": str(endpoint.parent),
-                   "CCNET_CONF_DIR": str(root / "ccnet"), "SEAHUB_LOG_DIR": str(workspace)}
-        python_roots = (str(inputs.seahub), str(inputs.seahub / "thirdpart"), os.environ.get("PYTHONPATH", ""))
-        hub_env["PYTHONPATH"] = os.pathsep.join(part for part in python_roots if part)
-        logfile = workspace / f"{label}-seahub.log"
-        manage = [inputs.seahub_python, inputs.seahub / "manage.py"]
-        if not (workspace / "seahub.db").exists():
-            migration_log = workspace / "migration.log"
-            with migration_log.open("w") as output:
-                migration = subprocess.run([*manage, "migrate", "--run-syncdb", "--noinput"],
-                                           cwd=inputs.seahub, env=hub_env, stdout=output, stderr=subprocess.STDOUT)
-            if migration.returncode:
-                raise ValueError(f"Seahub SQLite 初始化失败\n{migration_log.read_text()[-3500:]}")
-        command = [*manage, "runserver", "--noreload", f"{HOST}:8000"]
-        hub = children.enter_context(child(command, logfile, hub_env, inputs.seahub))
+        with seahub_server(inputs, root, workspace, label, endpoint.parent, env):
+            yield rpc, http_pid
+
+
+@contextmanager
+def seahub_server(inputs, root, workspace, label, rpc_dir, env):
+    hub_env = {**os.environ, **env, "REDIS_HOST": HOST, "SEAFILE_CENTRAL_CONF_DIR": str(root),
+               "SEAFILE_DATA_DIR": str(root / "data"), "SEAFILE_RPC_PIPE_PATH": str(rpc_dir),
+               "CCNET_CONF_DIR": str(root / "ccnet"), "SEAHUB_LOG_DIR": str(workspace)}
+    python_roots = (str(inputs.seahub), str(inputs.seahub / "thirdpart"), os.environ.get("PYTHONPATH", ""))
+    hub_env["PYTHONPATH"] = os.pathsep.join(part for part in python_roots if part)
+    logfile = workspace / f"{label}-seahub.log"
+    manage = [inputs.seahub_python, inputs.seahub / "manage.py"]
+    if not (workspace / "seahub.db").exists():
+        migration_log = workspace / "migration.log"
+        with migration_log.open("w") as output:
+            migration = subprocess.run([*manage, "migrate", "--run-syncdb", "--noinput"],
+                                       cwd=inputs.seahub, env=hub_env, stdout=output, stderr=subprocess.STDOUT)
+        if migration.returncode:
+            raise ValueError(f"Seahub SQLite 初始化失败\n{migration_log.read_text()[-3500:]}")
+    command = [*manage, "runserver", "--noreload", f"{HOST}:8000"]
+    with child(command, logfile, hub_env, inputs.seahub) as hub:
         try:
             ready(HUB + "/api2/ping/", "pong", hub)
-            yield rpc, http_pid
+            yield
         except (OSError, ValueError):
             for line in logfile.read_text()[-4000:].splitlines():
                 if " HTTP/" not in line:
