@@ -17,10 +17,12 @@ import zlib
 from compare_permissions import call_raw
 from compare_share_writes import server
 from compare_sqlite_maintenance import check, cli_arguments, read_output, setup, state, state_changes
-from sqlite_v8 import load_fixtures, prepare_copy, record_expected
+from sqlite_v8 import load_fixtures, prepare_copy, record_expected, relative_path
 
 
 EMPTY = "0" * 40
+ENCRYPTION_FIELDS = ("encrypted", "enc_version", "magic", "key", "salt",
+                     "pwd_hash", "pwd_hash_algo", "pwd_hash_params")
 
 
 def sqlite(root):
@@ -82,10 +84,16 @@ def describe_repair(root, repo, head, original, earliest):
     if not earliest <= commit["ctime"] <= int(time.time()):
         raise ValueError("修复提交时间不在命令运行范围内")
     files = tree(root, repo, commit["root_id"])
-    return {
+    repaired = {
         "parent": commit["parent_id"], "description": commit["description"],
         "version": commit["version"], "tree": files,
     }
+    if commit.get("encrypted") == "true" or commit.get("encrypted") is True:
+        prior = current_commit(root, repo, original)
+        fields = {name: commit.get(name) for name in ENCRYPTION_FIELDS}
+        check("加密修复提交保留元数据", {name: prior.get(name) for name in ENCRYPTION_FIELDS}, fields)
+        repaired["encryption"] = fields
+    return repaired
 
 
 def changes_for_repair(before, after, repo):
@@ -115,6 +123,16 @@ def observe(root, profile, binary, core, c_core):
     setup(root, profile)
     repo = profile["repo"]
     original, others = branches(root, repo)
+    if oid := profile.get("corrupt_block"):
+        block = relative_path(root, f"data/storage/blocks/{repo}/{oid[:2]}/{oid[2:]}")
+        data = block.read_bytes()
+        check("待损坏密文块", oid, hashlib.sha1(data).hexdigest())
+        block.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    if version := profile.get("enc_version"):
+        original_commit = current_commit(root, repo, original)
+        check("加密样本版本", version, original_commit["enc_version"])
+        if not all(original_commit.get(name) for name in ("key", "salt", "pwd_hash", "pwd_hash_algo", "pwd_hash_params")):
+            raise ValueError("加密样本缺少密钥或口令摘要元数据")
     before = state(root)
     before_head = original
     observed = []
@@ -127,10 +145,13 @@ def observe(root, profile, binary, core, c_core):
         after = state(root)
         head, other_branches = branches(root, repo)
         check("其它分支", others, other_branches)
+        repair = describe_repair(root, repo, head, original, earliest)
+        if profile.get("enc_version") and head != original:
+            check("修复后仍为加密库", profile["enc_version"], repair.get("encryption", {}).get("enc_version"))
         observed.append({
             "name": step["name"], "exit_code": result.returncode, "output": output,
             "head_advanced": before_head != head,
-            "repair": describe_repair(root, repo, head, original, earliest),
+            "repair": repair,
             "state": changes_for_repair(before, after, repo),
         })
         before, before_head = after, head
