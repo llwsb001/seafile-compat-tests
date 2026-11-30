@@ -675,5 +675,219 @@
       "c_handoff": true,
       "file": "/blank.txt"
     }
+  },
+  "encrypted-v3": {
+    "steps": [
+      {
+        "name": "repair-encrypted-tree",
+        "exit_code": 0,
+        "output": {
+          "empty_file": [
+            "Repo[239640d7] file /aes3-source.txt(480f573e) is damaged, recreate an empty file."
+          ],
+          "empty_directory": [
+            "Repo[239640d7] dir /protected/(b6eb7230) is damaged, recreate an empty dir."
+          ],
+          "update": [
+            "Update repo 239640d7 status to commit"
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "7d50476a51766be16400fc39012e3570b17f9c2f",
+          "description": "Repaired by system.\nDamaged files:\n/aes3-source.txt\n\nDamaged folders:\n/protected/\n",
+          "version": 1,
+          "tree": {
+            "/protected": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/aes3-source.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "encryption": {
+            "encrypted": "true",
+            "enc_version": 3,
+            "magic": null,
+            "key": "0a1104539d779a7ecbe27aca735bf225248996eb50b5f8d189226207732b81679571f58712e4b86d1e3064a28ca3ab3f",
+            "salt": "5af6568c945ae2f0f44b45fd574af9a7a936da62ccf6239a8cce7322e5650fa1",
+            "pwd_hash": "db44abea3fcca7e2b23bc10d2c1d55b8df9afe29f14abea19ec02402398540f5",
+            "pwd_hash_algo": "pbkdf2_sha256",
+            "pwd_hash_params": "1000"
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {
+            "commits": 1,
+            "fs": 1
+          }
+        }
+      },
+      {
+        "name": "reopen-repaired-tree",
+        "exit_code": 0,
+        "output": {
+          "no_damage": [],
+          "finish": [
+            "Fsck finished for repo 239640d7."
+          ]
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "7d50476a51766be16400fc39012e3570b17f9c2f",
+          "description": "Repaired by system.\nDamaged files:\n/aes3-source.txt\n\nDamaged folders:\n/protected/\n",
+          "version": 1,
+          "tree": {
+            "/protected": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/aes3-source.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "encryption": {
+            "encrypted": "true",
+            "enc_version": 3,
+            "magic": null,
+            "key": "0a1104539d779a7ecbe27aca735bf225248996eb50b5f8d189226207732b81679571f58712e4b86d1e3064a28ca3ab3f",
+            "salt": "5af6568c945ae2f0f44b45fd574af9a7a936da62ccf6239a8cce7322e5650fa1",
+            "pwd_hash": "db44abea3fcca7e2b23bc10d2c1d55b8df9afe29f14abea19ec02402398540f5",
+            "pwd_hash_algo": "pbkdf2_sha256",
+            "pwd_hash_params": "1000"
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": "/aes3-source.txt"
+    }
+  },
+  "encrypted-v4": {
+    "steps": [
+      {
+        "name": "repair-encrypted-tree",
+        "exit_code": 0,
+        "output": {
+          "empty_file": [
+            "Repo[8d6128dc] file /aes4-source.txt(3df20c95) is damaged, recreate an empty file."
+          ],
+          "empty_directory": [
+            "Repo[8d6128dc] dir /protected/(b6eb7230) is damaged, recreate an empty dir."
+          ],
+          "update": [
+            "Update repo 8d6128dc status to commit"
+          ],
+          "bad_block": [
+            "Repo[8d6128dc] block 249b622f070f6d9d045c127023f0d4286dc171df is damaged, remove it."
+          ]
+        },
+        "head_advanced": true,
+        "repair": {
+          "parent": "a86184f1f066321f602a5f1c5e5c07b7cd057ed9",
+          "description": "Repaired by system.\nDamaged files:\n/aes4-source.txt\n\nDamaged folders:\n/protected/\n",
+          "version": 1,
+          "tree": {
+            "/protected": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/aes4-source.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "encryption": {
+            "encrypted": "true",
+            "enc_version": 4,
+            "magic": null,
+            "key": "9de413ba493686bb127fcec9e517c9fbe3881e03c43610eec1788782a19349a977079a58527e8c84b2c2561bec82d0e8",
+            "salt": "10cae72a6e08a554d86503f348957f45af6df248397ed05e2a8e5750457ed351",
+            "pwd_hash": "9246fa6e67b52b6cac3bcf4503fc2dccfae9461be019a46206926f6ca4518e5f",
+            "pwd_hash_algo": "pbkdf2_sha256",
+            "pwd_hash_params": "1000"
+          }
+        },
+        "state": {
+          "objects": {
+            "blocks/8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d/24/9b622f070f6d9d045c127023f0d4286dc171df": {
+              "before": "e4317ee5593ab20b1c11fd46736fc2ad83c970bd63dce29ef9abbd10cffa1f99",
+              "after": null
+            }
+          },
+          "sqlite": {},
+          "added_objects": {
+            "commits": 1,
+            "fs": 1
+          }
+        }
+      },
+      {
+        "name": "reopen-repaired-tree",
+        "exit_code": 0,
+        "output": {
+          "no_damage": [],
+          "finish": [
+            "Fsck finished for repo 8d6128dc."
+          ]
+        },
+        "head_advanced": false,
+        "repair": {
+          "parent": "a86184f1f066321f602a5f1c5e5c07b7cd057ed9",
+          "description": "Repaired by system.\nDamaged files:\n/aes4-source.txt\n\nDamaged folders:\n/protected/\n",
+          "version": 1,
+          "tree": {
+            "/protected": {
+              "kind": "directory",
+              "empty": true
+            },
+            "/aes4-source.txt": {
+              "kind": "file",
+              "id": "0000000000000000000000000000000000000000",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "encryption": {
+            "encrypted": "true",
+            "enc_version": 4,
+            "magic": null,
+            "key": "9de413ba493686bb127fcec9e517c9fbe3881e03c43610eec1788782a19349a977079a58527e8c84b2c2561bec82d0e8",
+            "salt": "10cae72a6e08a554d86503f348957f45af6df248397ed05e2a8e5750457ed351",
+            "pwd_hash": "9246fa6e67b52b6cac3bcf4503fc2dccfae9461be019a46206926f6ca4518e5f",
+            "pwd_hash_algo": "pbkdf2_sha256",
+            "pwd_hash_params": "1000"
+          }
+        },
+        "state": {
+          "objects": {},
+          "sqlite": {},
+          "added_objects": {}
+        }
+      }
+    ],
+    "takeover": {
+      "core_restart": true,
+      "c_handoff": true,
+      "file": "/aes4-source.txt"
+    }
   }
 }

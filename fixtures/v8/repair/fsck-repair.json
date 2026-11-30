@@ -431,6 +431,115 @@
         "data/storage/fs/2526f1ca-635b-4eb4-baf3-0db7fc20ff77/81/2606b835984cf56f32423e5714744492f2abfc"
       ],
       "takeover_file": "/blank.txt"
+    },
+    "encrypted-v3": {
+      "snapshot": "permissions",
+      "repo": "239640d7-15f0-40ed-91a5-5f01a04a5a4e",
+      "enc_version": 3,
+      "archive": {
+        "path": "repair/encrypted.tar.gz",
+        "sha256": "b0e2ab5bfa4a02fa0efc4a23bb6e6ca14afdfbd8e9f43dd6ba51652c5ee0c7f9"
+      },
+      "remove": [
+        "data/storage/fs/239640d7-15f0-40ed-91a5-5f01a04a5a4e/b6/eb7230fe2f11b8f69352767135b4824cfbcbd0",
+        "data/storage/fs/239640d7-15f0-40ed-91a5-5f01a04a5a4e/48/0f573e025c884261e2c799f362a4df8c2f97e3"
+      ],
+      "steps": [
+        {
+          "name": "repair-encrypted-tree",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "239640d7-15f0-40ed-91a5-5f01a04a5a4e"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_file": {
+              "stdout": "(Repo\\[239640d7\\] file /aes3\\-source\\.txt\\(480f573e\\) is damaged, recreate an empty file\\.)"
+            },
+            "empty_directory": {
+              "stdout": "(Repo\\[239640d7\\] dir /protected/\\(b6eb7230\\) is damaged, recreate an empty dir\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 239640d7 status to commit) [0-9a-f]{8}\\."
+            }
+          }
+        },
+        {
+          "name": "reopen-repaired-tree",
+          "cli": "fsck",
+          "args": [
+            "239640d7-15f0-40ed-91a5-5f01a04a5a4e"
+          ],
+          "exit_code": 0,
+          "output": {
+            "no_damage": {
+              "stdout": " is damaged",
+              "absent": true
+            },
+            "finish": {
+              "stdout": "(Fsck finished for repo 239640d7\\.)"
+            }
+          }
+        }
+      ],
+      "takeover_file": "/aes3-source.txt"
+    },
+    "encrypted-v4": {
+      "snapshot": "permissions",
+      "repo": "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d",
+      "enc_version": 4,
+      "archive": {
+        "path": "repair/encrypted.tar.gz",
+        "sha256": "b0e2ab5bfa4a02fa0efc4a23bb6e6ca14afdfbd8e9f43dd6ba51652c5ee0c7f9"
+      },
+      "remove": [
+        "data/storage/fs/8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d/b6/eb7230fe2f11b8f69352767135b4824cfbcbd0"
+      ],
+      "steps": [
+        {
+          "name": "repair-encrypted-tree",
+          "cli": "fsck",
+          "args": [
+            "--repair",
+            "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d"
+          ],
+          "exit_code": 0,
+          "output": {
+            "empty_file": {
+              "stdout": "(Repo\\[8d6128dc\\] file /aes4\\-source\\.txt\\(3df20c95\\) is damaged, recreate an empty file\\.)"
+            },
+            "empty_directory": {
+              "stdout": "(Repo\\[8d6128dc\\] dir /protected/\\(b6eb7230\\) is damaged, recreate an empty dir\\.)"
+            },
+            "update": {
+              "stdout": "(Update repo 8d6128dc status to commit) [0-9a-f]{8}\\."
+            },
+            "bad_block": {
+              "stdout": "(Repo\\[8d6128dc\\] block 249b622f070f6d9d045c127023f0d4286dc171df is damaged, remove it\\.)"
+            }
+          }
+        },
+        {
+          "name": "reopen-repaired-tree",
+          "cli": "fsck",
+          "args": [
+            "8d6128dc-b6ea-4c77-b3d8-5e8e5e06fb5d"
+          ],
+          "exit_code": 0,
+          "output": {
+            "no_damage": {
+              "stdout": " is damaged",
+              "absent": true
+            },
+            "finish": {
+              "stdout": "(Fsck finished for repo 8d6128dc\\.)"
+            }
+          }
+        }
+      ],
+      "takeover_file": "/aes4-source.txt",
+      "corrupt_block": "249b622f070f6d9d045c127023f0d4286dc171df"
     }
   }
 }
