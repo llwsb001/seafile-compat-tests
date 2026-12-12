@@ -15,6 +15,7 @@ DATA = "/tmp/seaf/seafile-data"
 BINDINGS = "/opt/c-src/python/seafile/rpcclient.py"
 # fixtures/v5/config.json 中 sqlite-config.config_append 的原始 UTF-8 摘要。
 V5_CONFIG = "164a6fd12e41a2ba3d6b24b7e683f12fbd3448555b228b5bdffb0f26978fe478"
+CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
     "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
@@ -46,7 +47,7 @@ class ReadServer:
     """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
 
     def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append=""):
-        if config_append and hashlib.sha256(config_append.encode()).hexdigest() != V5_CONFIG:
+        if config_append not in ("", CLOUD_CONFIG) and hashlib.sha256(config_append.encode()).hexdigest() != V5_CONFIG:
             raise ValueError("追加配置未通过冻结场景校验")
         self.config_append = config_append
         self.root = Path(root)
