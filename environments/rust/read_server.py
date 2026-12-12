@@ -20,6 +20,8 @@ V5_QUOTA = (
     "4eed35d54d7bdc137f7955e0228d7741ae55afa00657be8ad745b35c8dee5e43",
     "56d35f8f7d6ecbc8e06b633677b561c71cf702e2c4b6c3bd6db1d6fed1175a11",
 )
+# v8/history-retention.json 的 configured-default 不含尾换行。
+V8_HISTORY = "ce0ac963d99bbfb736a5323f105744f9b34f54f2f2292736a59e6c6f516e8e82"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
@@ -53,7 +55,7 @@ class ReadServer:
 
     def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append=""):
         if config_append not in ("", CLOUD_CONFIG) and (
-                hashlib.sha256(config_append.encode()).hexdigest() not in (V5_CONFIG, *V5_QUOTA)):
+                hashlib.sha256(config_append.encode()).hexdigest() not in (V5_CONFIG, V8_HISTORY, *V5_QUOTA)):
             raise ValueError("追加配置未通过冻结场景校验")
         self.config_append = config_append
         self.root = Path(root)

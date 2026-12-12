@@ -104,6 +104,17 @@ class ServerTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "追加配置"):
                     adapter.ReadServer(self.root, self.binary, "image", config_append=other)
 
+    def test_history_accepts_only_the_frozen_head_only_config(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures/v8/history-retention.json"
+        text = json.loads(path.read_text(encoding="utf-8"))["profiles"]["configured-default"]["config_append"]
+        server = adapter.ReadServer(self.root, self.binary, "image", config_append=text)
+        with patch.object(adapter, "docker", side_effect=self.docker), \
+                patch.object(server, "run", return_value=self.identity), server:
+            self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
+        for other in (text + "\n", text.replace("0", "1"), text + "\n[database]\ntype=mysql"):
+            with self.assertRaisesRegex(ValueError, "追加配置"):
+                adapter.ReadServer(self.root, self.binary, "image", config_append=other)
+
     def test_only_the_fixed_cloud_switch_is_accepted(self):
         server = adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG)
         with patch.object(adapter, "docker", side_effect=self.docker), \
