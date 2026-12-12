@@ -76,3 +76,9 @@ shasum -a 256 "$REPORT/sqlite.json" "$REPORT/mysql.json"
 | MySQL 8.4.13 | 四轮均通过 | `a68d42238e30d4df1c86694452a6af14ccb3beefdb8f7c0986c591e87891f635` | `fc91eef9600f385e17f1cdfec605d0726d13c6fe81f2da6d93d9ca2e0c3e389a` |
 
 加入 [3 项并发单测](../../tests/test_empty_paths_concurrent.py) 后，`tests` 共 141 项、`environments/rust` 共 7 项通过。并发结果仅证明以上四组原版行为。真实 Rust 候选、更多并发方及失败恢复待确认。
+
+## 审查后的导出复核
+
+首轮独立审查在 SQLite 的停服导出副本中移除合并的第二父提交，原版仍可读取当前目录并续写，旧检查未报错。修订 `c277a7bed5fd467f6a5b461c5ff8b43306c55c98` 在两次导出后均逐字核对原有提交和并发写入的 12 个提交，复算 ID，并从每个根向下核对目录、文件和块。新增反例覆盖缺失第二父、提交 ID 未变但父链被改、只存在于另一侧的目录对象丢失。
+
+142 项单测和 7 项适配器测试通过。两端分别重跑两份 C 副本，四轮并发及原版续写均通过。首次停服均为 16 个提交、31 个 FS 对象、1 个块。含随机库 ID 的 9 次写入摘要在本次 SQLite 为 `de60bf50c445287b8fa2eee2705d363c42beba7618f75d7942920f191056eec4`，MySQL 为 `1508aaa58b50ff61a65920518bf0b0102d0fa4f780073818fc52511918b4aa98`。
