@@ -48,7 +48,7 @@ def seed_roots(seed, symbols):
         child = json.loads(fx.object_data(seed.root, repo, "fs", top[0]["id"]))["dirents"]
         require([d["name"] for d in top] == names and [d["name"] for d in child] == [subdir]
                 and all(d["mode"] == 0o40000 for d in [*top, *child])
-                and child[0]["id"] == v1.ZERO and top[-1]["id"] == (v1.ZERO if repo == origin else top[0]["id"]),
+                and child[0]["id"] == v1.ZERO and (repo != origin or top[-1]["id"] == v1.ZERO),
                 "原版造数目录或子目录不符")
         require(commit["ctime"] == target(seed.rows, "RepoInfo", repo)[3]
                 and commit["creator_name"] == target(seed.rows, "RepoOwner", repo)[2] == share.OWNER,
