@@ -255,15 +255,16 @@ def run_copy(api, root, snapshot, seed, rounds, factory):
         storage = api.storage_manifest(root)
         tables = (hashlib.sha256(db.snapshot()).hexdigest() if db is not None else
                   {str(p.relative_to(root)): api.file_sha256(p) for p in root.rglob("*.db")})
-        candidate = api.CServer if factory is None else factory
         for i, steps in enumerate(rounds):
-            process = candidate if i < 2 else api.CServer
+            # 由步骤决定期望角色。传入 C 工厂本身或包裹它的函数都不能通过候选验收。
+            original = factory is None or i >= 2
+            process = api.CServer if original else factory
             after = work / str(i)
             after.mkdir()
             with process(current, db) as server:
                 ev = server.evidence
                 require(all(ev[k] == seed[k] for k in ("image", "config", "backend")), "运行环境不同")
-                require((ev["sha256"] == seed["sha256"]) == (process == api.CServer), "服务端身份不符")
+                require((ev["sha256"] == seed["sha256"]) == original, "服务端身份不符")
                 reports.append({k: ev[k] for k in ("container", "pid", "sha256", "image")})
                 connect(api, server)
                 cases.extend(execute(api, server, db, steps))

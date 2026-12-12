@@ -39,3 +39,9 @@ PY
 | 完整 98 次 | `36e91d2752ab3bc5915262fb926a98ed8dc2759d41d9080b9ce9729c843d067f` | `a6f89f247d936aa7de429a76ab11ace52f03afd7eb390c2d0d96f0c41c9d423d` |
 
 两种模式双端两份 C 均一致。单测 21 加 4 项通过。上述记录的 `candidate_checked` 均为假。Rust 任务传入候选工厂后，将另核对第三条执行链。
+
+## 首审修复
+
+首审实测将 `replay.CServer` 本身误传给 `candidate` 时，夹具把第三条链的同一 C 产物也当成合格的候选。修复后按执行链与重启步骤判定预期角色。即使传入的是原版构造函数，第三条链的前两次启动也必须运行与 C 摘要不同的产物，随后两次接管则必须运行原版。Rust 仓库的调用入口还独立核对当次构建的确切 SHA-256。
+
+两端实际运行 `cc.run(replay, backend, candidate=replay.CServer)` 都报告服务端身份不符，新增单测覆盖直接传入和包装原版工厂。22 加 4 项单测通过。复跑完整 98 步双 C 自比与重启接管，SQLite 合并摘要为 `b5cf686144c3ffc6275a9ef34d16a85c43683185a65cdbc0840427868b9dbda2`，MySQL 为 `a7d905e85d9f2ce1d9dc15ddd06c1ecf9f6672bf31e7b63930be7ce926e63772`。

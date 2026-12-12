@@ -1,8 +1,11 @@
 """身份与账号回放的边界。只使用合成用户与本地冻结请求。"""
 
 import copy
+from contextlib import nullcontext
 import hashlib
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -82,6 +85,18 @@ class FixtureTest(unittest.TestCase):
             self.assertNotIn("private", str(captured.exception))
         with self.assertRaises(ValueError):
             fixture.check_changes(api, one["cases"], 2)
+
+    def test_candidate_must_not_be_the_original_even_if_its_factory_is_passed_directly(self):
+        seed = {"backend": "sqlite", "config": "cfg", "image": "image", "sha256": "c" * 64}
+
+        def original(root, db):
+            return nullcontext(SimpleNamespace(evidence=seed))
+
+        api = SimpleNamespace(CServer=original, storage_manifest=lambda root: {})
+        with TemporaryDirectory() as tmp:
+            for candidate in (original, lambda root, db: original(root, db)):
+                with self.subTest(candidate=candidate), self.assertRaisesRegex(ValueError, "服务端身份"):
+                    fixture.run_copy(api, Path(tmp), None, seed, [[]], candidate)
 
     def test_dynamic_fields_preserve_creation_time_and_password_changes(self):
         state = {}
