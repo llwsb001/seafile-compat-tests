@@ -1,0 +1,90 @@
+"""仅测启动适配器的隔离、身份检查和回收，真实双库回放另行执行。"""
+
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import read_server as adapter
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "seafile-data/storage").mkdir(parents=True)
+        (self.root / "seafile-data/seafile.db").touch()
+        self.binary = self.root / "candidate"
+        self.binary.write_bytes(b"candidate")
+        self.identity = {
+            "sha256": hashlib.sha256(b"candidate").hexdigest(), "pid": 12,
+            "binary": adapter.BINARY, "client": adapter.BINDINGS,
+        }
+
+    @staticmethod
+    def docker(*args, **kwargs):
+        if args[0] == "image":
+            return "image-1 " + adapter.C_REVISION
+        if args[0] == "create":
+            return "test-id"
+        if args[0] == "inspect":
+            return "143" if "ExitCode" in args[-2] else "none"
+        return ""
+
+    def test_mysql_requires_isolated_namespace(self):
+        mysql_id = "b" * 64
+        env = dict.fromkeys(adapter.MYSQL_KEYS, "fixture")
+        env["EXTRA"] = "excluded"
+        with self.assertRaises(ValueError):
+            adapter.network_options(mysql_id, env)
+        env["SEAFILE_MYSQL_DB_HOST"] = "127.0.0.1"
+        with patch.object(adapter, "docker", return_value="true bridge"):
+            with self.assertRaises(ValueError):
+                adapter.network_options(mysql_id, env)
+        with patch.object(adapter, "docker", return_value="true none"):
+            network, values = adapter.network_options(mysql_id, env)
+        self.assertEqual(network, "container:" + mysql_id)
+        self.assertEqual(set(values), set(adapter.MYSQL_KEYS))
+
+    def test_mismatched_binary_fails_and_only_collects_own_instance(self):
+        server = adapter.ReadServer(self.root, self.binary, "image")
+        with patch.object(adapter, "docker", side_effect=self.docker) as commands:
+            with patch.object(server, "run", return_value={**self.identity, "sha256": "other"}):
+                with self.assertRaisesRegex(ValueError, "产物"):
+                    with server:
+                        self.fail("不应进入已就绪状态")
+            commands.assert_called_with("rm", "--force", "--volumes", "test-id")
+            self.assertFalse(server.container_id)
+
+    def test_stop_before_export_and_reject_nonempty_dest(self):
+        server = adapter.ReadServer(self.root, self.binary, "image")
+        with patch.object(adapter, "docker", side_effect=self.docker) as commands:
+            with patch.object(server, "run", return_value=self.identity), server:
+                with self.assertRaises(ValueError):
+                    server.stop_and_export(self.root)
+                dest = self.root / "export"
+                dest.mkdir()
+                server.stop_and_export(dest)
+                self.assertTrue(server.stopped)
+                with self.assertRaises(ValueError):
+                    server.stop_and_export(dest)
+            args = [call.args for call in commands.call_args_list]
+        create = next(cmd for cmd in args if cmd[0] == "create")
+        self.assertEqual(create[create.index("--network") + 1], "none")
+        self.assertNotIn("-v", create)
+        self.assertNotIn("-p", create)
+        export = next(i for i, cmd in enumerate(args) if cmd[0] == "cp" and str(cmd[1]).startswith("test-id:"))
+        self.assertLess(next(i for i, cmd in enumerate(args) if cmd[0] == "stop"), export)
+
+    def test_missing_snapshot_fails_before_creation(self):
+        missing = adapter.ReadServer(self.root / "missing", self.binary, "image")
+        with patch.object(adapter, "docker") as commands, self.assertRaises(ValueError):
+            with missing:
+                self.fail("没有数据不应启动")
+        commands.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

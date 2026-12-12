@@ -1,0 +1,151 @@
+"""只读 RPC 验收。将测试副本复制到锁定客户端镜像，实际运行 Linux Rust 产物。"""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+from tempfile import TemporaryDirectory
+
+C_REVISION = "6b13248efe65bf743883998050197dd80839843b"
+BINARY = "/tmp/seaf/seaf-server"
+DATA = "/tmp/seaf/seafile-data"
+BINDINGS = "/opt/c-src/python/seafile/rpcclient.py"
+MYSQL_KEYS = (
+    "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
+    "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
+)
+
+
+def docker(*args, data=None, env=None, timeout=90):
+    return subprocess.check_output(
+        ["docker", *args], input=data, env=env, timeout=timeout,
+    ).decode().strip()
+
+
+def network_options(mysql_id, mysql_env):
+    """使用隔离 MySQL 实例的网络命名空间。禁止宿主连接和端口映射。"""
+    if mysql_id is None and mysql_env is None:
+        return "none", {}
+    if not re.fullmatch(r"[0-9a-f]{64}", mysql_id or "") or not mysql_env:
+        raise ValueError("需要独立的 MySQL 容器 ID 和连接设置")
+    if not all(mysql_env.get(key) for key in MYSQL_KEYS) or mysql_env[MYSQL_KEYS[0]] != "127.0.0.1":
+        raise ValueError("需要完整的 MySQL 测试配置及回环地址")
+    mode = docker("inspect", "--type", "container", "--format",
+                  "{{.State.Running}} {{.HostConfig.NetworkMode}}", mysql_id)
+    if mode != "true none":
+        raise ValueError("MySQL 必须运行在无外部网络的临时容器中")
+    return f"container:{mysql_id}", {key: mysql_env[key] for key in MYSQL_KEYS}
+
+
+class ReadServer:
+    """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
+
+    def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None):
+        self.root = Path(root)
+        self.binary = Path(binary)
+        self.image = image
+        self.mysql_id = mysql_id
+        self.mysql_env = mysql_env
+        self.container_id = ""
+        self.evidence = {}
+        self.stopped = False
+
+    def __enter__(self):
+        if self.container_id or self.stopped:
+            raise RuntimeError("实例已经使用过")
+        if not (self.root / "seafile-data/storage").is_dir():
+            raise ValueError("缺少测试对象目录")
+        network, env = network_options(self.mysql_id, self.mysql_env)
+        backend = "sqlite" if network == "none" else "mysql"
+        if backend == "sqlite" and not (self.root / "seafile-data/seafile.db").is_file():
+            raise ValueError("缺少 SQLite 测试库")
+        with self.binary.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        image, revision = docker(
+            "image", "inspect", "--format",
+            '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}', self.image,
+        ).split()
+        if revision != C_REVISION:
+            raise ValueError("客户端镜像版本不符")
+        config = (
+            f"[database]\ntype={backend}\ncreate_tables=false\n"
+            "[fileserver]\nhost=127.0.0.1\nport=8082\nuse_go_fileserver=false\n"
+        )
+        env.update(JWT_PRIVATE_KEY=secrets.token_hex(32), SITE_ROOT="http://127.0.0.1:8082",
+                   SEAFILE_DATA_DIR=DATA, CCNET_CONF_DIR="/tmp/seaf/ccnet",
+                   SEAFILE_CENTRAL_CONF_DIR="/tmp/seaf/conf")
+        self.container_id = docker(
+            "create", "--pull=never", "--init", "--network", network,
+            *[arg for key in env for arg in ("-e", key)], image,
+            BINARY, "-f", "-F", "/tmp/seaf/conf", "-c", "/tmp/seaf/ccnet",
+            "-d", DATA, "-P", "/tmp/seaf/pid", env={**os.environ, **env},
+        )
+        try:
+            with TemporaryDirectory(prefix="rust-conf-") as tmp:
+                stage = Path(tmp)
+                for name in ("ccnet", "conf", "seafile-data"):
+                    (stage / name).mkdir()
+                (stage / "conf/seafile.conf").write_text(config)
+                docker("cp", stage, f"{self.container_id}:/tmp/seaf")
+            docker("cp", self.binary, f"{self.container_id}:{BINARY}")
+            for name in ("ccnet", "seafile-data"):
+                source = self.root / name
+                if source.is_dir():
+                    docker("cp", f"{source}/.", f"{self.container_id}:/tmp/seaf/{name}")
+            actual = docker("inspect", "--format", "{{.HostConfig.NetworkMode}}", self.container_id)
+            if actual != network:
+                raise ValueError("Rust 服务的网络与测试库不符")
+            docker("start", self.container_id)
+            identity = self.run(Path(__file__).with_name("read_identity.py"), {
+                "binary": BINARY, "sha256": digest, "client": BINDINGS,
+            }, timeout=35)
+            if (identity["binary"], identity["sha256"], identity["client"]) != (BINARY, digest, BINDINGS):
+                raise ValueError("进程和预期产物不符")
+            self.evidence = {
+                "container": self.container_id, "backend": backend, "image": image,
+                "client_revision": revision, "config": config, **identity,
+            }
+            return self
+        except BaseException:
+            self._cleanup()
+            raise
+
+    def run(self, script, payload, timeout=90):
+        """仅运行调用者核实过的本地探针。业务输入只经标准输入传入。"""
+        if not self.container_id or self.stopped:
+            raise RuntimeError("测试容器未运行")
+        docker("cp", script, f"{self.container_id}:/tmp/runner.py")
+        result = docker(
+            "exec", "-i", self.container_id, "uv", "run", "--offline", "--no-project",
+            "python", "/tmp/runner.py", data=json.dumps(payload).encode(), timeout=timeout,
+        )
+        return json.loads(result)
+
+    def stop_and_export(self, dest):
+        dest = Path(dest)
+        if not self.container_id or self.stopped or any(dest.iterdir()):
+            raise ValueError("需要运行中的测试实例和空的导出目录")
+        docker("stop", "--time", "10", self.container_id)
+        self.stopped = True
+        code = docker("inspect", "--format", "{{.State.ExitCode}}", self.container_id)
+        if code not in ("0", "143"):
+            raise RuntimeError(f"Rust 进程退出状态异常，{code}")
+        data = dest / "seafile-data"
+        if self.mysql_id is None:
+            docker("cp", f"{self.container_id}:{DATA}", data)
+            docker("cp", f"{self.container_id}:/tmp/seaf/ccnet", dest / "ccnet")
+        else:
+            data.mkdir()
+            docker("cp", f"{self.container_id}:{DATA}/storage", data / "storage")
+
+    def _cleanup(self):
+        if self.container_id:
+            docker("rm", "--force", "--volumes", self.container_id)
+            self.container_id = ""
+        self.stopped = True
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self._cleanup()
