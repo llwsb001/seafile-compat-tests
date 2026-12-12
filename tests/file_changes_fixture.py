@@ -104,7 +104,10 @@ def plan(phase):
         yield Change("batch-" + label, BATCH, (value,))
     yield Change("batch-empty-path", BATCH, ('[""]',))
 
+    yield Change("batch-empty-root", BATCH, ('["/docs"]',), 'Removed directory "docs"', ("/docs",))
     yield original("post-dir", path="/outgoing")
+    yield paths.Step("restore-docs", paths.DIR, "/", "docs", "/docs")
+    yield paths.Step("restore-file", first.POST, "/docs", v1.FILES[0][0], "/docs/z-已有.txt")
     yield original("mkdir-parents", path="/team/incoming")
     yield original("mkdir-existing-is-idempotent")
     yield original("post-empty-file", path="/team/incoming/草稿.txt")

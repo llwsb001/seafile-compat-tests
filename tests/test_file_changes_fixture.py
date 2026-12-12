@@ -99,16 +99,26 @@ class FileChangesTest(unittest.TestCase):
         self.assertEqual(h.tree[()]["team"]["mtime"], old_team)
         self.assertEqual((len(h.entries), h.size), (2, 14))
 
+    def test_empty_root_preserves_original_objects_and_reuses_the_block(self):
+        h = history("batch-empty-root")
+        self.assertEqual(h.commits[-1]["root_id"], v1.ZERO)
+        self.assertEqual(h.tree, {(): {}})
+        self.assertEqual((h.size, len(h.entries)), (0, 0))
+        restored = history("restore-file")
+        self.assertTrue(h.objects.items() <= restored.objects.items())
+        self.assertEqual(Counter(k.split("/")[0] for k in restored.objects), {"commits": 7, "fs": 8, "blocks": 1})
+        self.assertNotEqual(restored.head, h.commits[-2]["commit_id"])
+
     def test_full_history_and_c_handoff(self):
         h = history("batch-delete-from-repo-root-paths")
         self.assertEqual((len(h.entries), h.size), (1, 14))
         self.assertEqual(h.tree[()]["outgoing"]["id"], v1.ZERO)
-        self.assertEqual(h.head, "90e4df62885a1f62bd26835f24d7581ba10d62de")
+        self.assertEqual(h.head, "b83f83839624054dc0387b46ac1c4ea4c97f655d")
         final = history("c-file")
         self.assertTrue(h.objects.items() <= final.objects.items())
-        self.assertEqual(final.head, "bc04e5fea460be6dd033f105542b42bc15272817")
+        self.assertEqual(final.head, "50a88720c4e40e4b8bbe710644f47048c14e9e3e")
         self.assertEqual((len(final.entries), final.size), (3, 31))
-        self.assertEqual(Counter(k.split("/")[0] for k in final.objects), {"commits": 26, "fs": 58, "blocks": 3})
+        self.assertEqual(Counter(k.split("/")[0] for k in final.objects), {"commits": 29, "fs": 61, "blocks": 3})
         self.assertEqual(final.tree[("outgoing",)]["handoff.txt"]["id"], v1.ZERO)
 
     def test_reject_missing_deleted_data_and_rewritten_parent(self):
