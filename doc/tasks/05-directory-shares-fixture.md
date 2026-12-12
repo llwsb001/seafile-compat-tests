@@ -46,12 +46,12 @@ done
 
 ## 双端 C 自比结果
 
-运行代码版本为 `bc7f84423fcee8d2cefbb86e369ae1f2c85cd655`。两端使用同一 C 镜像 `sha256:d0a09ed3854996b258327ad1a6f1a380a4e1a6bc898f4d80f30059637cd06576`。服务 `/opt/c/bin/seaf-server` 的 SHA-256 为 `7e32f0baa30af04c92640f1c0fc56860fcc5c728a81899d378ef91431ef87202`，原客户端 `/opt/c-src/python/seafile/rpcclient.py` 的 SHA-256 为 `a10954c6d83bd21007d35c067544d37f5243dc5a9bc6cef17efc86a1353c1a52`。v2 原存储摘要为 `a8fbc57ee12bf52b0526826407b6f335e3adf3f88916c2074553f9bbefa0ca37`。v6 请求和预期文件分别按 `34305b5432375507a7c70c73808ff2f0476d39f69536ab30f380935070f7bb8c` 和 `ea41d8545873cd826ac3b4485cc769f5dcebac820a900f713620d35e2cd26753` 校验。
+运行代码版本为 `3bc384ff4a21b7fd3e4701f1ec257c43fbc5970a`。两端使用同一 C 镜像 `sha256:d0a09ed3854996b258327ad1a6f1a380a4e1a6bc898f4d80f30059637cd06576`。服务 `/opt/c/bin/seaf-server` 的 SHA-256 为 `7e32f0baa30af04c92640f1c0fc56860fcc5c728a81899d378ef91431ef87202`，原客户端 `/opt/c-src/python/seafile/rpcclient.py` 的 SHA-256 为 `a10954c6d83bd21007d35c067544d37f5243dc5a9bc6cef17efc86a1353c1a52`。v2 原存储摘要为 `a8fbc57ee12bf52b0526826407b6f335e3adf3f88916c2074553f9bbefa0ca37`。v6 请求和预期文件分别按 `34305b5432375507a7c70c73808ff2f0476d39f69536ab30f380935070f7bb8c` 和 `ea41d8545873cd826ac3b4485cc769f5dcebac820a900f713620d35e2cd26753` 校验。
 
 | 后端 | C 自比 | 停服输入摘要 | 步骤摘要 | 单行 JSON 含尾换行的 SHA-256 |
 | --- | --- | --- | --- | --- |
-| SQLite | 两份各 120 次通过 | `5739043941e322a796a1ab196cbe94172655b226cb556d4ebd108833d032b40d` | `c19f6fc176b37ad7298934a2de31ce07dca0fe039632633433cf99eb2dfc01f3` | `7a4efe899c01ff18f2a627fc2d218c8d62b62e1457fa4b988c15957b189a05f5` |
-| MySQL 8.4.13 | 两份各 120 次通过 | `859dd3a9cabbe9945a707117f3153902785d62c1abc6d5ec6ceed02d6df00671` | `8f3331f745f734c36b9a9cbb202ce04deeda48a03e8ec38f1db5534100c0e559` | `b5a8523f16dea4c6dc664c3c2a191e183f51f26f3cab07523c6b1597e027143e` |
+| SQLite | 两份各 120 次通过 | `dca97c0da3cd5a23576dd42fd81b9ac7c1a456babae1ec148f32a49dffa64eeb` | `c19f6fc176b37ad7298934a2de31ce07dca0fe039632633433cf99eb2dfc01f3` | `b20bca6029f75e54f87dce08fc8437c614d82c1d0f0edfdc7001ddea73e7bb3f` |
+| MySQL 8.4.13 | 两份各 120 次通过 | `cc8c16001dd450edadbec702201be45a6a67a4e1c97b6e194572042003c3dc8f` | `8f3331f745f734c36b9a9cbb202ce04deeda48a03e8ec38f1db5534100c0e559` | `ad336ce439fe553d67f0fc9a6af2b6143beface80be6f51bb8f10a3769a8cb6d` |
 
 停服输入取 `report["instances"][0]["input_sha256"]`。步骤摘要取 `replay.digest(report["cases"])`。完整输出及输入包含本次运行的动态信息，仅步骤摘要在验证过 UUID、提交、时间和引用关系后使用占位符。
 
@@ -60,6 +60,8 @@ done
 - 通过虚拟库分享相对路径可复用映射。按该虚拟库和相对路径改权或撤销会返回 0，原授权保持不变。使用原库与完整路径能实际改写授权。
 - 六个临时触发器分别拒绝个人与组的新增、改权、撤销。首次个人分享失败后，映射、提交、分支、所有者和统计已经存在，授权行缺失。重启前撤销触发器并复核模式，重试复用该映射。
 
-Python 3.15.2 下 `tests` 的 219 项和 `environments/rust` 的 9 项测试通过。[专项负对照](../../tests/test_directory_shares_fixture.py)覆盖冻结摘要、拒写条件、大小写、重复组分享的自增值、错误解码、提交时间、错误父链及额外对象。
+初版候选在 SQLite 的 `create-nested-virtual-view` 后曾遇到 30 秒统计未收敛。为避免只读探针在后台统计提交时抢锁，SQLite 新建虚拟库的调用现在等原客户端退出后再取一致快照。每条写入只执行一次，下一条 RPC 前仍检查完整业务行，只允许两张统计表同时保留旧值或同时更新，最长等待 30 秒。调整前后双端的各 120 个原版步骤逐项一致。MySQL 复跑首次在造数前的 `docker start` 超时，独立重跑通过，表中记录完整复跑结果。
+
+Python 3.15.2 下 `tests` 的 220 项和 `environments/rust` 的 9 项测试通过。[专项负对照](../../tests/test_directory_shares_fixture.py)覆盖冻结摘要、拒写条件、大小写、重复组分享的自增值、错误解码、提交时间、错误父链及额外对象。
 
 **待确认**　本记录只计 C 自比。实际 Rust 运行及 Rust 切回 C 后的验证由 Rust 仓库单独记录。此回放未覆盖加密库、并发分享或跨客户端写入。
