@@ -1,6 +1,7 @@
 """仅测启动适配器的隔离、身份检查和回收，真实双库回放另行执行。"""
 
 import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -77,6 +78,17 @@ class ServerTest(unittest.TestCase):
         self.assertNotIn("-p", create)
         export = next(i for i, cmd in enumerate(args) if cmd[0] == "cp" and str(cmd[1]).startswith("test-id:"))
         self.assertLess(next(i for i, cmd in enumerate(args) if cmd[0] == "stop"), export)
+
+    def test_config_only_accepts_frozen_v5_text_and_preserves_whitespace(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures/v5/config.json"
+        text = json.loads(path.read_text(encoding="utf-8"))["profiles"]["sqlite-config"]["config_append"]
+        for other in (text.strip(), text.replace("= 42 ", "= 42"), "[fileserver]\nport=9\n"):
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, "追加配置"):
+                adapter.ReadServer(self.root, self.binary, "image", config_append=other)
+        server = adapter.ReadServer(self.root, self.binary, "image", config_append=text)
+        with patch.object(adapter, "docker", side_effect=self.docker), \
+                patch.object(server, "run", return_value=self.identity), server:
+            self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
 
     def test_missing_snapshot_fails_before_creation(self):
         missing = adapter.ReadServer(self.root / "missing", self.binary, "image")
