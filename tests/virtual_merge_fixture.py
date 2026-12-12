@@ -16,6 +16,7 @@ obj = SimpleNamespace(**runpy.run_path(str(HERE / "virtual_merge_objects.py")))
 create, fx, first, v1, sql = obj.create, obj.fx, obj.first, obj.v1, obj.sql
 share, cc, require, target = create.share, create.cc, create.require, create.target
 PHASES, step = create.PHASES, create.step
+LENGTHS = (30, 62, 66, 30)
 POP = ["pop_event", "seaf_server.event"]
 INVALID_BASE = "a" * 40
 
@@ -78,18 +79,21 @@ WRITES = {
 }
 
 
-def ready(change, state, rows):
-    """只轮询表，不重复写入。等待目标分支、所有受影响基准及两张统计表。"""
+def pending(change, state, rows):
+    """只轮询表，不重复写入。统计按 RepoSize.head_id 判断进度，随后逐行核对两张表。"""
+    waiting = []
     for alias in change.changed:
         v = state.views[alias]
         rid = v["repo"]
         head = target(rows, "Branch", rid)[3]
-        if head == v["head"] or target(rows, "RepoSize", rid)[3] != head:
-            return False
+        if head == v["head"]:
+            waiting.append(alias + ".Branch")
+        if target(rows, "RepoSize", rid)[3] != head:
+            waiting.append(alias + ".RepoSize")
         if alias != "origin" and "origin" in change.changed:
             if target(rows, "VirtualRepo", rid)[4] != target(rows, "Branch", state.origin)[3]:
-                return False
-    return True
+                waiting.append(alias + ".base_commit")
+    return waiting
 
 
 def immediate(before, rows, state, commits):
@@ -100,7 +104,14 @@ def immediate(before, rows, state, commits):
         if not changes:
             continue
         rid = view["repo"]
-        for table in ("Branch", "RepoInfo", "RepoSize", "RepoFileCount", "VirtualRepo"):
+        # 两张统计表由同一事务更新，只接受同一版本的组合。
+        versions = [(target(before, "RepoSize", rid)[2:], target(before, "RepoFileCount", rid)[2])]
+        versions += [([c["size"], c["head"]], c["file_count"]) for c in changes]
+        stats = (target(rows, "RepoSize", rid)[2:], target(rows, "RepoFileCount", rid)[2])
+        require(stats in versions, f"{alias} 即时统计头、大小与文件数不匹配")
+        target(expected, "RepoSize", rid)[2:] = stats[0]
+        target(expected, "RepoFileCount", rid)[2] = stats[1]
+        for table in ("Branch", "RepoInfo", "VirtualRepo"):
             if table == "VirtualRepo" and alias == "origin":
                 continue
             old = target(expected, table, rid)
@@ -108,17 +119,13 @@ def immediate(before, rows, state, commits):
             allowed = [target(state.rows, table, rid)]
             if table not in ("Branch", "RepoInfo") or commits[0]["alias"] != alias:
                 allowed.append(old)
-            if len(changes) > 1:
+            if len(changes) > 1 and table in ("Branch", "RepoInfo"):
                 direct = changes[0]
                 middle = old.copy()
                 if table == "Branch":
                     middle[3] = direct["head"]
                 elif table == "RepoInfo":
                     middle[3], middle[6] = direct["ctime"], direct["creator"]
-                elif table == "RepoSize":
-                    middle[2:] = [direct["size"], direct["head"]]
-                elif table == "RepoFileCount":
-                    middle[2] = direct["file_count"]
                 allowed.append(middle)
             require(actual in allowed, f"{alias} 即时 {table} 不符")
             old[:] = actual
@@ -131,6 +138,9 @@ class Session:
         self.state, self.phase, self.cases = state, phase, cases
         self.frames, self.writes = [], []
         self.before = deepcopy(state.views)
+        identity = {k: server.evidence[k] for k in ("pid", "binary", "sha256", "config")}
+        server.run(HERE / "repo_create_probe.py", {**identity, "client_sha256": fx.CLIENT_SHA256,
+                                                  "requests": [], "queries": {}})
         require(fx.poll(server, db) == state.rows, f"{phase} 启动后业务表不符")
 
     def call(self, items, content=None):
@@ -187,9 +197,10 @@ class Session:
         before = deepcopy(state.rows)
         initial = rows = fx.poll(self.server, self.db)
         deadline = time.monotonic() + 30
-        while not ready(change, state, rows):
-            require(time.monotonic() < deadline, f"{change.name} 分支、统计或基准未收敛")
-            time.sleep(0.12)
+        while waiting := pending(change, state, rows):
+            require(time.monotonic() < deadline, f"{change.name} 等待超时，未收敛 {waiting}")
+            # C 每秒调度合并。保留首次即时采样，后续减少 SQLite 读事务与后台 COMMIT 争锁。
+            time.sleep(1 if self.db is None else 0.12)
             rows = fx.poll(self.server, self.db)
         delta = self.server.run(HERE / "virtual_merge_probe.py", state.files)
         state.receive(delta["added"])
@@ -289,6 +300,8 @@ def prepare(api, backend, tmp, programs, sql_dir):
                 setup.write(change)
             info.update(setup.export(root))
         snapshot = db.snapshot() if db else None
+        info["base_parent"] = info.pop("parent")
+        info["base_roots"] = info.pop("roots")
         info.update(base=state.symbols["origin_head"], head=state.views["origin"]["head"],
                     database_sha256=hashlib.sha256(snapshot).hexdigest() if db else share.database(api, root, db))
         return SimpleNamespace(root=root, snapshot=snapshot, info=info, state=state)
@@ -335,7 +348,10 @@ def run_copy(api, seed, programs, factory):
 
 def compare(api, backend, seed, copies):
     source = seed.info
+    order = [phase for phase, count in zip(PHASES, LENGTHS, strict=True) for _ in range(count)]
+    require(len(source["cases"]) == 21, "造数调用不完整")
     for copy in copies:
+        require([c["phase"] for c in copy["cases"]] == order, "四阶段协议调用不完整")
         phases = copy["phases"]
         require(tuple(phases) == PHASES and len(copy["processes"]) == len(PHASES)
                 and all(p["container"] != source["processes"][-1]["container"] for p in copy["processes"])

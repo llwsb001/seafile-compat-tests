@@ -84,10 +84,17 @@ class State:
         self.unchecked.discard(path)
         return oid
 
+    def commit(self, repo, head):
+        path = key("commits", repo, head)
+        require(path in self.unchecked, f"新增提交缺失、重复或归属不符，{path}")
+        return json.loads(self.objects[path])
+
     def entries(self, oid):
         if oid == v1.ZERO:
             return {}
-        obj = json.loads(self.objects[key("fs", self.origin, oid)])
+        path = key("fs", self.origin, oid)
+        require(path in self.objects, f"来源库缺少目录，{path}")
+        obj = json.loads(self.objects[path])
         return {e["name"]: e for e in obj["dirents"]}
 
     def directory(self, entries):
@@ -110,7 +117,8 @@ class State:
         """只从返回的目录读取本次修改秒值。其它字段、未改条目和各级目录 ID 均自行推导。"""
         name, *tail = parts
         entries = self.entries(old)
-        actual = self.entries(observed)[name]
+        actual = self.entries(observed).get(name)
+        require(actual is not None, f"本次变更未发布目录项 {name}")
         stamp = sql.in_window(actual["mtime"], window)
         if tail:
             subtree = self.replace(entries[name]["id"], actual["id"], tail, [window[0], stamp],
@@ -151,7 +159,7 @@ class State:
     def publish(self, alias, head, user, desc, window, *, direct=None, subtree=None, path=None):
         v = self.views[alias]
         repo = v["repo"]
-        obj = json.loads(self.objects[key("commits", repo, head)])
+        obj = self.commit(repo, head)
         stamp = sql.in_window(obj["ctime"], window)
         if direct or path:
             parts = (direct.path if direct else path).strip("/").split("/")
@@ -180,8 +188,9 @@ class State:
         alias = change.alias
         direct = head(alias)
         if change.both:
-            obj = json.loads(self.objects[key("commits", self.symbols[alias], direct)])
+            obj = self.commit(self.symbols[alias], direct)
             direct = obj["parent_id"]
+            require(isinstance(direct, str), f"{alias} 合并前的直接写入提交缺失")
         leaf = change.path.split("/")[-1]
         title = "Modified" if change.method == PUT else "Added"
         commits = [self.publish(alias, direct, change.user, f'{title} "{leaf}"', window, direct=change)]
