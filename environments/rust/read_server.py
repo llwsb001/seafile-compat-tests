@@ -10,6 +10,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 C_REVISION = "6b13248efe65bf743883998050197dd80839843b"
+# tests/library_template_data.py 中固定的 USTAR 输入。
+TEMPLATE_SHA256 = "77732be1e43722085246abeded4cea804be8db86a59e958507c3d2f4e7cdf594"
 BINARY = "/tmp/seaf/seaf-server"
 DATA = "/tmp/seaf/seafile-data"
 BINDINGS = "/opt/c-src/python/seafile/rpcclient.py"
@@ -53,7 +55,15 @@ def network_options(mysql_id, mysql_env):
 class ReadServer:
     """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
 
-    def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append=""):
+    def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append="",
+                 create_tables=False, template_tar=None):
+        if type(create_tables) is not bool:
+            raise ValueError("create_tables 必须是布尔值")
+        if template_tar is not None and (type(template_tar) is not bytes
+                                         or hashlib.sha256(template_tar).hexdigest() != TEMPLATE_SHA256):
+            raise ValueError("模板归档未通过固定摘要校验")
+        self.create_tables = create_tables
+        self.template_tar = template_tar
         if config_append not in ("", CLOUD_CONFIG) and (
                 hashlib.sha256(config_append.encode()).hexdigest() not in (V5_CONFIG, V8_HISTORY, *V5_QUOTA)):
             raise ValueError("追加配置未通过冻结场景校验")
@@ -85,7 +95,7 @@ class ReadServer:
         if revision != C_REVISION:
             raise ValueError("客户端镜像版本不符")
         config = (
-            f"[database]\ntype={backend}\ncreate_tables=false\n"
+            f"[database]\ntype={backend}\ncreate_tables={str(self.create_tables).lower()}\n"
             "[fileserver]\nhost=127.0.0.1\nport=8082\nuse_go_fileserver=false\n"
         )
         if self.config_append:
@@ -111,6 +121,8 @@ class ReadServer:
                 source = self.root / name
                 if source.is_dir():
                     docker("cp", f"{source}/.", f"{self.container_id}:/tmp/seaf/{name}")
+            if self.template_tar is not None:
+                docker("cp", "-", f"{self.container_id}:{DATA}", data=self.template_tar)
             actual = docker("inspect", "--format", "{{.HostConfig.NetworkMode}}", self.container_id)
             if actual != network:
                 raise ValueError("Rust 服务的网络与测试库不符")
