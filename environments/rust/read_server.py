@@ -13,6 +13,8 @@ C_REVISION = "6b13248efe65bf743883998050197dd80839843b"
 BINARY = "/tmp/seaf/seaf-server"
 DATA = "/tmp/seaf/seafile-data"
 BINDINGS = "/opt/c-src/python/seafile/rpcclient.py"
+# fixtures/v5/config.json 中 sqlite-config.config_append 的原始 UTF-8 摘要。
+V5_CONFIG = "164a6fd12e41a2ba3d6b24b7e683f12fbd3448555b228b5bdffb0f26978fe478"
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
     "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
@@ -43,7 +45,10 @@ def network_options(mysql_id, mysql_env):
 class ReadServer:
     """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
 
-    def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None):
+    def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append=""):
+        if config_append and hashlib.sha256(config_append.encode()).hexdigest() != V5_CONFIG:
+            raise ValueError("追加配置未通过冻结场景校验")
+        self.config_append = config_append
         self.root = Path(root)
         self.binary = Path(binary)
         self.image = image
@@ -74,6 +79,8 @@ class ReadServer:
             f"[database]\ntype={backend}\ncreate_tables=false\n"
             "[fileserver]\nhost=127.0.0.1\nport=8082\nuse_go_fileserver=false\n"
         )
+        if self.config_append:
+            config += "\n" + self.config_append + "\n"
         env.update(JWT_PRIVATE_KEY=secrets.token_hex(32), SITE_ROOT="http://127.0.0.1:8082",
                    SEAFILE_DATA_DIR=DATA, CCNET_CONF_DIR="/tmp/seaf/ccnet",
                    SEAFILE_CENTRAL_CONF_DIR="/tmp/seaf/conf")
