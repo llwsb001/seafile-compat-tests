@@ -24,6 +24,7 @@ V5_QUOTA = (
 )
 # v8/history-retention.json 的 configured-default 不含尾换行。
 V8_HISTORY = "ce0ac963d99bbfb736a5323f105744f9b34f54f2f2292736a59e6c6f516e8e82"
+WEB_COPY = "[web_copy]\nmax_files=3\nmax_size=1\n"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
@@ -64,7 +65,7 @@ class ReadServer:
             raise ValueError("模板归档未通过固定摘要校验")
         self.create_tables = create_tables
         self.template_tar = template_tar
-        if config_append not in ("", CLOUD_CONFIG) and (
+        if config_append not in ("", CLOUD_CONFIG, WEB_COPY) and (
                 hashlib.sha256(config_append.encode()).hexdigest() not in (V5_CONFIG, V8_HISTORY, *V5_QUOTA)):
             raise ValueError("追加配置未通过冻结场景校验")
         self.config_append = config_append
