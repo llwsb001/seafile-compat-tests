@@ -310,9 +310,11 @@ def run_copy(api, seed, plan, source, programs, factory):
 
 
 def compare(api, backend, seed, copies):
+    order = [phase for phase, count in zip(PHASES, (100, 12, 31, 12), strict=True) for _ in range(count)]
     for copy in copies:
         phases = copy["phases"]
-        require(tuple(phases) == PHASES and len(copy["processes"]) == len(PHASES), "缺少阶段或独立进程")
+        require(tuple(phases) == PHASES and len(copy["processes"]) == len(PHASES)
+                and [c["phase"] for c in copy["cases"]] == order, "缺少请求、阶段或独立进程")
         edits = [case for case in copy["cases"] if case["method"] == EDIT and case["error"] is None]
         updates = [update for phase in phases.values() for update in phase["updates"]]
         require(len(updates) == len(edits) == 10 and sum(u["collision"] for u in updates) == 1
