@@ -96,40 +96,50 @@ def pending(change, state, rows):
     return waiting
 
 
+def publication_steps(expected, state, commits):
+    """逐次发布。Branch 先于 RepoInfo，两个库都发布完成后才移动视图基准。"""
+    if not commits:
+        yield
+        return
+    direct = commits[0]["alias"]
+    for index, commit in enumerate(commits):
+        alias = commit["alias"]
+        rid = state.views[alias]["repo"]
+        target(expected, "Branch", rid)[3] = commit["head"]
+        if index:
+            yield
+        info = target(expected, "RepoInfo", rid)
+        info[3], info[6] = commit["ctime"], commit["creator"]
+        yield
+        if alias != direct:
+            view = direct if alias == "origin" else alias
+            repo = state.views[view]["repo"]
+            target(expected, "VirtualRepo", repo)[4] = target(expected, "Branch", state.origin)[3]
+            yield
+
+
 def immediate(before, rows, state, commits):
-    """容许后台任务在首个样本前已发布，仍须验证直接写分支、摘要、统计和基准的每个取值。"""
+    """只接受已完成直接写入的发布序列前缀，统计可滞后于已发布的分支。"""
     expected = deepcopy(before)
     for alias, view in state.views.items():
         changes = [c for c in commits if c["alias"] == alias]
         if not changes:
             continue
         rid = view["repo"]
-        # 两张统计表由同一事务更新，只接受同一版本的组合。
+        # 两张统计表由同一事务更新，不能混用版本或引用尚未发布的提交。
+        head = target(rows, "Branch", rid)[3]
         versions = [(target(before, "RepoSize", rid)[2:], target(before, "RepoFileCount", rid)[2])]
-        versions += [([c["size"], c["head"]], c["file_count"]) for c in changes]
+        if head != target(before, "Branch", rid)[3]:
+            for c in changes:
+                versions.append(([c["size"], c["head"]], c["file_count"]))
+                if c["head"] == head:
+                    break
         stats = (target(rows, "RepoSize", rid)[2:], target(rows, "RepoFileCount", rid)[2])
         require(stats in versions, f"{alias} 即时统计头、大小与文件数不匹配")
         target(expected, "RepoSize", rid)[2:] = stats[0]
         target(expected, "RepoFileCount", rid)[2] = stats[1]
-        for table in ("Branch", "RepoInfo", "VirtualRepo"):
-            if table == "VirtualRepo" and alias == "origin":
-                continue
-            old = target(expected, table, rid)
-            actual = target(rows, table, rid)
-            allowed = [target(state.rows, table, rid)]
-            if table not in ("Branch", "RepoInfo") or commits[0]["alias"] != alias:
-                allowed.append(old)
-            if len(changes) > 1 and table in ("Branch", "RepoInfo"):
-                direct = changes[0]
-                middle = old.copy()
-                if table == "Branch":
-                    middle[3] = direct["head"]
-                elif table == "RepoInfo":
-                    middle[3], middle[6] = direct["ctime"], direct["creator"]
-                allowed.append(middle)
-            require(actual in allowed, f"{alias} 即时 {table} 不符")
-            old[:] = actual
-    require(expected == rows, "出现未预期的即时业务行、主键或表变化")
+    require(any(expected == rows for _ in publication_steps(expected, state, commits)),
+            "即时快照与分支、库信息及合并基准的发布顺序不符")
 
 
 class Session:

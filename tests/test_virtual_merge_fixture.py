@@ -122,6 +122,59 @@ class StorageTest(unittest.TestCase):
 
 
 class ReconciliationTest(unittest.TestCase):
+    def propagation(self):
+        s = state()
+        for table in ("Branch", "RepoInfo", "RepoSize", "RepoFileCount"):
+            row = s.rows[table][0].copy()
+            row[:2] = [2, ORIGIN]
+            s.rows[table].append(row)
+        s.views["origin"] = dict(repo=ORIGIN, head=PARENT)
+        before = deepcopy(s.rows)
+        s.receive(child_changes())
+        view = publish(s)
+        origin = {**view, "alias": "origin", "head": "b" * 40}
+        for table in ("Branch", "RepoInfo", "RepoSize", "RepoFileCount"):
+            s.rows[table][1][2:] = s.rows[table][0][2:]
+        s.rows["Branch"][1][3] = s.rows["RepoSize"][1][3] = s.rows["VirtualRepo"][0][4] = origin["head"]
+        return s, before, origin, view
+
+    def test_delayed_branch_cannot_have_future_base_info_or_stats(self):
+        s, before, origin, view = self.propagation()
+        commits = [origin, view]
+        initial = deepcopy(s.rows)
+        for table in before:
+            initial[table][0] = before[table][0]
+        fx.immediate(before, initial, s, commits)
+        fx.immediate(before, s.rows, s, commits)
+        for tables in (("VirtualRepo",), ("RepoInfo",), ("RepoSize", "RepoFileCount")):
+            bad = {**initial, **{table: s.rows[table] for table in tables}}
+            with self.subTest(tables=tables), self.assertRaises(ValueError):
+                fx.immediate(before, bad, s, commits)
+        branch = {**initial, "Branch": s.rows["Branch"]}
+        fx.immediate(before, branch, s, commits)
+        with self.assertRaises(ValueError):
+            fx.immediate(before, {**branch, "VirtualRepo": s.rows["VirtualRepo"]}, s, commits)
+        fx.immediate(before, {**branch, "RepoInfo": s.rows["RepoInfo"]}, s, commits)
+
+    def test_origin_cannot_precede_virtual_merge_commit(self):
+        s, before, origin, view = self.propagation()
+        direct = {**view, "head": "c" * 40, "creator": v1.OWNER}
+        initial = deepcopy(before)
+        initial["Branch"][0][3] = direct["head"]
+        initial["RepoInfo"][0][3] = direct["ctime"]
+        commits = [direct, view, origin]
+        fx.immediate(before, initial, s, commits)
+        fx.immediate(before, s.rows, s, commits)
+        for table in ("Branch", "RepoInfo"):
+            initial[table][1] = s.rows[table][1]
+        with self.assertRaises(ValueError):
+            fx.immediate(before, initial, s, commits)
+        initial["Branch"][0][3] = view["head"]
+        with self.assertRaises(ValueError):
+            fx.immediate(before, initial, s, commits)
+        initial["RepoInfo"][0] = s.rows["RepoInfo"][0]
+        fx.immediate(before, initial, s, commits)
+
     def test_immediate_branch_required_and_two_stats_cannot_mix_versions(self):
         s = state()
         before = deepcopy(s.rows)
