@@ -15,6 +15,22 @@ plan, fx, sql, require = model.plan, model.fx, model.sql, model.require
 cc, share, PHASES = fx.cc, fx.share, fx.PHASES
 
 
+def probe(api, server, db, item, symbols):
+    # 共享探针已把个人授权的 SQLite 采样放在 RPC 返回后。嵌套建库和组首次分享
+    # 同样调度统计，不能在原版客户端刚收到响应时就持有 SQLite 读锁。
+    if db is not None or not item.get("capture") or item["request"][0] == plan.USER:
+        return fx.probe(api, server, db, item, symbols)
+
+    def sample(script, payload):
+        require(payload["queries"] and not item.get("inspect"), "预期只有新建视图和全表采样")
+        call, = server.run(script, {**payload, "queries": {}})
+        call["rows"] = fx.poll(server, None)
+        return [call]
+
+    # 仍使用相同的原文、解码、请求摘要和 UUID 校验。下次 RPC 前完成整表与统计收敛检查。
+    return fx.probe(api, SimpleNamespace(evidence=server.evidence, run=sample), db, item, symbols)
+
+
 def record(api, phase, item, call, state):
     if permission := item.get("lookup"):
         view = state.views["virtual"]
@@ -73,7 +89,7 @@ def run_copy(api, seed, profile, source, programs, factory):
                 report["processes"].append(fx.identify(api, server, db, programs, original))
                 require(fx.poll(server, db) == state.rows, f"{phase} 启动后业务数据变化")
                 for item in profile[phase]:
-                    request, call = fx.probe(api, server, db, item, state.symbols)
+                    request, call = probe(api, server, db, item, state.symbols)
                     frames.append([call["request"], hashlib.sha256(call["text"].encode()).hexdigest(),
                                    api.digest(call["typed"])])
                     state.apply(server, db, request, item, call)

@@ -137,6 +137,33 @@ class DirectorySharesTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "对象"):
                 self.state.export(API, self.root, None, self.schema, [])
 
+    def test_sqlite_new_view_samples_only_after_the_rpc(self):
+        scripts = []
+        profile = plan.plan_for("sqlite")
+        for step in (s for phase in plan.PHASES for s in profile[phase]
+                     if s.get("capture") and s["request"][0] != plan.USER):
+            symbols = {**profile["symbols"], "virtual": share.DOCS, "origin": share.ORIGIN}
+            request = fx.cc.substitute(step["request"], symbols)
+            scripts.clear()
+
+            def run(script, payload):
+                scripts.append(script.name)
+                if "batch" in payload:
+                    self.assertFalse(payload["queries"])
+                    self.assertEqual([s["request"] for s in payload["batch"]], [request])
+                    return [{"text": json.dumps({"ret": self.rid}), "request": API.digest(request)}]
+                self.assertEqual(payload["requests"], [])
+                self.assertEqual(payload["queries"], fx.first.sqlite_queries())
+                return {"rows": self.state.rows}
+
+            evidence = dict.fromkeys(("pid", "binary", "sha256", "config"))
+            server = SimpleNamespace(run=run, evidence=evidence)
+            actual, call = fixture.probe(API, server, None, step, symbols)
+            self.assertEqual(actual, request)
+            self.assertEqual(symbols[step["capture"]], self.rid)
+            self.assertEqual(call["rows"], self.state.rows)
+            self.assertEqual(scripts, ["repo_trash_probe.py", "first_file_probe.py"])
+
     def test_reject_invalid_raw_or_decoding(self):
         item = plan.step("read", [plan.PERM, "$origin", share.READER], "r")
         call = {"text": '{"ret":"r"}', "typed": {"ret": "r"}, "inspect": {}}
