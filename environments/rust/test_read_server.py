@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -123,6 +124,29 @@ class ServerTest(unittest.TestCase):
             self.assertIn("use_go_fileserver=false", server.evidence["config"])
         with self.assertRaisesRegex(ValueError, "追加配置"):
             adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG + "x=2")
+
+    def test_fixed_template_and_boolean_create_tables_only(self):
+        script = Path(__file__).resolve().parents[2] / "tests/library_template_data.py"
+        template = runpy.run_path(str(script))["archive"]()
+        for value in (1, None, "false"):
+            with self.assertRaisesRegex(ValueError, "布尔值"):
+                adapter.ReadServer(self.root, self.binary, "image", create_tables=value)
+        for value in (bytearray(template), b"", template + b"x"):
+            with self.assertRaisesRegex(ValueError, "模板归档"):
+                adapter.ReadServer(self.root, self.binary, "image", template_tar=value)
+        for options in ({}, {"create_tables": True, "template_tar": template}):
+            server = adapter.ReadServer(self.root, self.binary, "image", **options)
+            with patch.object(adapter, "docker", side_effect=self.docker) as commands, \
+                    patch.object(server, "run", return_value=self.identity), server:
+                setting = "true" if options else "false"
+                self.assertIn(f"create_tables={setting}\n", server.evidence["config"])
+            calls = commands.call_args_list
+            copies = [c for c in calls if c.args[:2] == ("cp", "-")]
+            self.assertEqual(len(copies), int(bool(options)))
+            if options:
+                self.assertEqual(copies[0].args[2], f"test-id:{adapter.DATA}")
+                self.assertEqual(copies[0].kwargs, {"data": template})
+                self.assertLess(calls.index(copies[0]), next(i for i, c in enumerate(calls) if c.args[0] == "start"))
 
     def test_missing_snapshot_fails_before_creation(self):
         missing = adapter.ReadServer(self.root / "missing", self.binary, "image")
