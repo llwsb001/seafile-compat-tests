@@ -17,6 +17,63 @@ SIZES = (1, 2, 3, 4, 5, 8, 15, 16, 17, 31, 32, 33, 64, 256, 512, 1024, 8192, 921
          9217, 16384, 32766, 32767, 65535, 65536)
 OWNER = "owner@example.test"
 MEMBER = "d'angelo@example.test"
+# 每个叶子都保留完整路径。两名用户分别加入全部叶子和除最后一个外的所有叶子。
+TREES = {"sqlite": (64, 3907), "mysql": (16, 4096)}
+
+
+def department_sql(depth, count):
+    """只在原版造出的 1、2、3 号组之后插入固定测试树，根部门为 4。"""
+    rows, paths, members = [], [], []
+    ancestors = list(range(4, 4 + depth - 1))
+    first = 4 + len(ancestors)
+    for node in range(4, first + count):
+        branch = ancestors[:node - 4]
+        path = ", ".join(map(str, [*branch, node]))
+        require(len(path) < 1024, "部门路径超出原表字段宽度")
+        parent = branch[-1] if branch else -1
+        rows.append(f"({node},'node-{node}','system admin',1234567,{parent})")
+        paths.append(f"({node},'{path}')")
+        if node >= first:
+            members.append(f"({node},'many@example.test',0)")
+            if node < first + count - 1:
+                members.append(f"({node},'fewer@example.test',0)")
+    tables = {
+        "`Group` (group_id,group_name,creator_name,timestamp,parent_group_id)": rows,
+        "GroupStructure (group_id,path)": paths, "GroupUser (group_id,user_name,is_staff)": members,
+    }
+    return "BEGIN;\n" + "\n".join(
+        f"INSERT INTO {table} VALUES {','.join(values)};" for table, values in tables.items()
+    ) + "\nCOMMIT;"
+
+
+def inheritance_profile(depth):
+    return {"steps": [
+        {"name": "direct", "request": ["is_group_user", 4 + depth - 1, "many@example.test", 1]},
+        {"name": "without-ancestors", "request": ["is_group_user", 4, "many@example.test", 0]},
+        {"name": "control", "request": ["is_group_user", 4, "fewer@example.test", 1]},
+        {"name": "over-limit", "request": ["is_group_user", 4, "many@example.test", 1]},
+    ]}
+
+
+def prepare_tree(api, original, root, snapshot, backend):
+    depth, count = TREES[backend]
+    sql = department_sql(depth, count)
+    shutil.copytree(original, root)
+    if backend == "sqlite":
+        path = root / groups.cc.PATHS["groupmgr.db"]
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db:
+            db.executescript(sql)
+        return None
+    with groups.cc.sandbox(api, snapshot) as db:
+        db.restore(snapshot)
+        db.query("USE ccnet_db;" + sql)
+        return db.snapshot()
+
+
+def check_inheritance(api, cases):
+    expected = [api.digest({"ret": value}) for value in (1, 0, 1, 1)]
+    require([row["raw"] for row in cases] == [row["decoded"] for row in cases] == expected,
+            "成员或父部门继承结果不符")
 
 
 def batch_steps():
@@ -52,6 +109,7 @@ def member_profile():
             request("prefix-d", "get_members_with_prefix", 3, "d"),
             request("prefix-full-name", "get_members_with_prefix", 3, "d'angelo"),
             request("prefix-pair", "get_members_with_prefix", 3, "d''angelo"),
+            request("prefix-escaped", "get_members_with_prefix", 3, r"d\'angelo"),
             request("prefix-no-match", "get_members_with_prefix", 3, "d'artagnan"),
             request("list-negative-start", "get_all_groups", -1, 1, None),
             request("search-negative-start", "search_groups", "e", -1, 1),
@@ -82,7 +140,7 @@ def analyze(root, extra_index):
     return rows
 
 
-def check_members(api, cases):
+def check_members(api, cases, backend):
     by_name = {s["name"]: s for s in cases}
     for name in ("insert-name", "name-restart", "c-reads-name", "c-removes-name", "absent-after-c"):
         present = name in ("insert-name", "name-restart", "c-reads-name")
@@ -100,6 +158,10 @@ def check_members(api, cases):
     require(by_name["prefix-d"]["raw"] == by_name["prefix-pair"]["raw"]
             and by_name["prefix-d"]["decoded"] == by_name["prefix-pair"]["decoded"] == match,
             "成员姓名未匹配")
+    escaped = by_name["prefix-escaped"]
+    reference = by_name["prefix-d" if backend == "mysql" else "prefix-full-name"]
+    require(all(escaped[key] == reference[key] for key in ("raw", "decoded")),
+            "反斜杠和撇号的匹配结果与该后端不符")
 
 
 def check_batches(api, cases):
@@ -131,12 +193,17 @@ def run(api, backend, candidate=None):
                 shutil.copytree(root, copy)
                 stats[name] = analyze(copy, name == "extra-index")
                 profiles[name] = (copy, batch)
+        tree = base / "departments"
+        tree_snapshot = prepare_tree(api, root, tree, snapshot, backend)
+        depth, count = TREES[backend]
+        profiles["inheritance"] = (tree, inheritance_profile(depth))
         results = {name: [] for name in profiles}
         factories = [None, None] if candidate is None else [None, None, candidate]
         for factory in factories:
             with groups.cc.sandbox(api, snapshot) as db:
                 for name, (path, spec) in profiles.items():
-                    result = groups.run_profile(api, path, db, snapshot, expected, factory, name, spec)
+                    initial = tree_snapshot if name == "inheritance" else snapshot
+                    result = groups.run_profile(api, path, db, initial, expected, factory, name, spec)
                     results[name].append(result)
 
         reports = {}
@@ -148,7 +215,9 @@ def run(api, backend, candidate=None):
                     [(phase, step["name"], api.digest(step["request"]))
                      for phase in groups.PHASES for step in spec.get(phase, [])], "请求内容或重启阶段不符")
             if name == "members":
-                check_members(api, cases)
+                check_members(api, cases, backend)
+            elif name == "inheritance":
+                check_inheritance(api, cases)
             else:
                 check_batches(api, cases)
             reports[name] = {"sha256": digest, "cases": cases,
@@ -157,6 +226,7 @@ def run(api, backend, candidate=None):
             require(len({rows[2]["processes"][0]["sha256"] for rows in results.values()}) == 1,
                     "各场景的候选程序不同")
         return {"backend": backend, "candidate_checked": candidate is not None,
+                "tree": {"depth": depth, "leaves": count, "control": depth * (count - 1), "total": depth * count},
                 "client": expected["client"], "c_revision": api.REVISION, "statistics": stats,
                 "calls": sum(len(p["cases"]) for p in reports.values()), "profiles": reports,
                 **({"mysql_version": source["mysql_version"]} if snapshot is not None else {})}
