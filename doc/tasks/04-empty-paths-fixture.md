@@ -61,3 +61,18 @@ shasum -a 256 "$REPORT/sqlite.json" "$REPORT/mysql.json"
 - 完整报告的 SHA-256 分别为 SQLite `85235380a91069e0dee59f1370218a0c55f251ae569943812913ef4845bb7912` 和 MySQL `9181c7f345f06fe6bf4b2ec94a18bfcbef84ad6c410731a79d323370313b0924`。
 
 **待确认**　上述结果仅含原版自比。真实 Rust 进程交接须用候选产物另验。串行场景未覆盖并发合并、故障注入、虚拟库、加密库或多块写入，不能据此判定阶段 4 通过。
+
+## 并发回放
+
+并发夹具提交 `f8f60ee9aab1ec435257086c612013df6c85d193`。复用上述命令，将 `import empty_paths_fixture` 改为 `import empty_paths_concurrent as empty_paths_fixture`，报告另存到新的临时目录。[并发入口](../../tests/empty_paths_concurrent.py) 的参数与串行入口一致，直接使用普通库快照的原始状态。
+
+[并发探针](../../tests/empty_paths_concurrent_probe.py) 用两条原版客户端连接，在同一个隔离服务内同时请求。SQLite 在该副本的业务库上启动 `BEGIN IMMEDIATE`，MySQL 在临时实例中持有 `Branch` 行锁。观察到两个独立的新提交后放锁，要求它们同出上一轮的分支头。分四轮覆盖不同名的目录和空文件、相同父目录下递归创建 `common/x` 和 `common/y`、同名空文件，以及同名文件和目录冲突。
+
+每轮校验两个普通提交和一个合并提交的 ID、双亲、作者、描述、实际分支、目录排序及两条发布事件。竞争顺序可以不同，按实测合并结果分别检查冲突副本的名称、作者与类型。首次停服后用 C 回读最终目录原文，写入 `handoff.txt`，等待统计到 5 文件、14 字节，再停服核对续写提交的父 ID。每份副本实际调用 26 次，其中前一个进程执行 8 次并发写、12 次取事件和 4 次列目录，接管进程读写各一次。报告的 `cases` 和 `calls` 仅计入跨副本直接比较的 9 次写。其余读回和双亲关系单独按各份的先后顺序核验。
+
+| 后端 | 同快照两份 C 自比及接管 | 9 次写的对照 SHA-256 | 完整报告 SHA-256 |
+| --- | --- | --- | --- |
+| SQLite | 四轮均通过 | `414513e989c80726eadc65f2de44e4fca4b5d8249d52afe8b31b72e3e78fbc7c` | `219af4c06988aa6336e859ae2ff48d4f27661c684bb4e3e03513fb83c9ec4d2a` |
+| MySQL 8.4.13 | 四轮均通过 | `a68d42238e30d4df1c86694452a6af14ccb3beefdb8f7c0986c591e87891f635` | `fc91eef9600f385e17f1cdfec605d0726d13c6fe81f2da6d93d9ca2e0c3e389a` |
+
+加入 [3 项并发单测](../../tests/test_empty_paths_concurrent.py) 后，`tests` 共 141 项、`environments/rust` 共 7 项通过。并发结果仅证明以上四组原版行为。真实 Rust 候选、更多并发方及失败恢复待确认。
