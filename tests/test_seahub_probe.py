@@ -25,6 +25,7 @@ def responses(snapshot):
             replies[case["name"]] = (200, {"token": token(actor)}, None, None)
         elif case["method"] == "account":
             replies[case["name"]] = (200, {"email": actor + "@example.test", "is_staff": actor == "owner",
+                                           "total": -2, "usage": 0, "space_usage": "0%",
                                            "extra": "private-response"}, None, None)
         elif case["status"] == 403:
             replies[case["name"]] = (403, {"error_msg": "Permission denied."}, None, None)
@@ -97,6 +98,9 @@ class SeahubProbeTest(unittest.TestCase):
             ("login-owner", (200, {"token": "private-response"}, None, None)),
             ("login-reader", valid["login-owner"]),
             ("account-owner", valid["account-reader"]),
+            ("account-owner", (200, dict(valid["account-owner"][1], total=0), None, None)),
+            ("account-reader", (200, dict(valid["account-reader"][1], usage=False), None, None)),
+            ("account-guest", (200, dict(valid["account-guest"][1], space_usage="1%"), None, None)),
             ("account-reader", (200, {"email": "reader@example.test", "is_staff": True}, None, None)),
             ("owner-root", (200, entries[::-1], oid, perm)),
             ("owner-root", (200, entries, probe.EMPTY, perm)),

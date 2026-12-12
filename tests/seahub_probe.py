@@ -45,8 +45,6 @@ def expected_cases(snapshot):
     cases = []
     for actor in ACTORS:
         cases.append({"name": "login-" + actor, "method": "login", "actor": actor, "status": 200})
-        cases.append({"name": "account-" + actor, "method": "account", "actor": actor, "status": 200,
-                      "is_staff": actor == "owner"})
 
     def directory(actor, label, repo, permission, path="/", oid=EMPTY, entries=()):
         case = {"name": actor + "-" + label, "method": "directory", "actor": actor, "repo": repo, "path": path}
@@ -75,6 +73,10 @@ def expected_cases(snapshot):
     directory("member", "group", "2dc71703-f10e-4d15-ad38-42b7572d97b4", "rw" if granted else None)
     directory("member", "ancestor", "596d6516-9c92-4106-8ff1-1ef808f62be4", "r" if granted else None)
     directory("reader", "personal", "d0e8d3ca-9855-4f51-a8dc-af711a6638d9", "r" if granted else None)
+    # 账号页还会走服务端的个人配额和用量入口，单独放在浏览之后核对。
+    for actor in ACTORS:
+        cases.append({"name": "account-" + actor, "method": "account", "actor": actor, "status": 200,
+                      "is_staff": actor == "owner", "total": -2, "usage": 0, "space_usage": "0%"})
     return cases
 
 
@@ -90,7 +92,8 @@ def request(path, *, fields=None, token=None):
     with closing(HTTPConnection(HOST, HUB_PORT, timeout=10)) as conn:
         conn.request("POST" if body else "GET", path, body, headers)
         with conn.getresponse() as response:
-            require(response.headers.get_content_type() == "application/json", "响应类型不符")
+            require(response.headers.get_content_type() == "application/json",
+                    f"HTTP {response.status} 响应类型不符")
             return (response.status, json.loads(response.read()), response.getheader("oid"),
                     response.getheader("dir_perm"))
 
@@ -122,6 +125,8 @@ def replay(snapshot, database):
                 status, result, _, _ = request("/api2/account/info/", token=tokens[actor])
                 require(status == 200 and result["email"] == email and result["is_staff"] is case["is_staff"],
                         "当前用户身份不符")
+                require(all(type(result[key]) is int and result[key] == case[key] for key in ("total", "usage"))
+                        and result["space_usage"] == case["space_usage"], "账号配额和用量不符")
             else:
                 path = f"/api2/repos/{case['repo']}/dir/?" + urlencode({"p": case["path"]})
                 status, result, oid, permission = request(path, token=tokens[actor])
