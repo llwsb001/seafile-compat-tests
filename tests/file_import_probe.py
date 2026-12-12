@@ -46,10 +46,15 @@ def run(payload):
     end = int(time.time())
     require(client.calls == 1 and client.peer == payload["pid"] and canonical(client.request) == canonical(request),
             "实际请求、调用次数或 socket 对端不符")
-    rows = rpc.sqlite_rows(payload["queries"]) if payload.get("queries") else None
     after = paths.objects()
     require(before.items() <= after.items(), "旧对象被删除或替换")
     require(staging == sources(root) and temporary == scratch(), "来源文件被更改或服务残留临时文件")
+    # 先校验对象和来源，减少 SQLite 只读事务与原版后台统计 COMMIT 争锁。
+    # 仍在同次探针、下一次 RPC 前读取一致快照，不重发写入。
+    rows = None
+    if payload.get("queries"):
+        time.sleep(0.01)
+        rows = rpc.sqlite_rows(payload["queries"])
     for name in staging:
         (root / name).unlink()
     return {"request": sha(canonical(client.request)), "text": text, "typed": typed, "window": [begin, end],
