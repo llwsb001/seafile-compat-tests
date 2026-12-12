@@ -1,9 +1,12 @@
 """固定一个竞争顺序验证双亲、冲突名、输入和候选执行顺序。"""
 
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zlib
 
 if __package__:
     from . import empty_paths_concurrent as race
@@ -31,6 +34,47 @@ def scenario():
 
 
 class ConcurrentPathsTest(unittest.TestCase):
+    def test_exports_must_preserve_second_parent_bytes_and_its_own_tree(self):
+        _, commits = scenario()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def put(kind, oid, data):
+                path = root / "seafile-data/storage" / kind / REPO / oid[:2] / oid[2:]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                return path
+
+            expected = {}
+            for index, commit in enumerate(commits.values()):
+                fs = race.v1.fs_bytes({"type": 3, "version": 1, "dirents": [
+                    {"name": str(index), "id": race.v1.ZERO}]})
+                commit["root_id"] = race.v1.sha1(fs)
+                tree = put("fs", commit["root_id"], zlib.compress(fs))
+                if index == 2:
+                    commit["parent_id"], commit["second_parent_id"] = expected
+                oid = race.v1.commit_id(json.dumps(commit).encode())
+                commit["commit_id"] = oid
+                expected[oid] = json.dumps(commit)
+                path = put("commits", oid, expected[oid].encode())
+                if index == 1:
+                    second, second_tree = path, tree
+            race.verify_export(root, REPO, expected)
+            original = second.read_bytes()
+            second.unlink()
+            with self.assertRaisesRegex(ValueError, "缺少 commits"):
+                race.verify_export(root, REPO, expected)
+            # 仅改变父 ID 仍能通过提交 ID 复算。
+            altered = original.replace(BASE.encode(), race.v1.ZERO.encode())
+            self.assertEqual(race.v1.commit_id(altered), race.v1.commit_id(original))
+            second.write_bytes(altered)
+            with self.assertRaisesRegex(ValueError, "提交原文"):
+                race.verify_export(root, REPO, expected)
+            second.write_bytes(original)
+            second_tree.unlink()
+            with self.assertRaisesRegex(ValueError, "缺少 fs"):
+                race.verify_export(root, REPO, expected)
+
     def test_reject_wrong_parents_even_when_ids_match(self):
         requests, commits = scenario()
         def raw():

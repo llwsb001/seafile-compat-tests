@@ -13,6 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import time
 from types import SimpleNamespace
+import zlib
 
 HERE = Path(__file__).resolve().parent
 paths = SimpleNamespace(**runpy.run_path(str(HERE / "empty_paths_fixture.py")))
@@ -120,7 +121,42 @@ def check_listing(name, merge, entries):
             "合并描述或目录内容不符")
 
 
-def race(session, number, repo, old, cases):
+def verify_export(root, repo, expected):
+    """停服导出后重新读两条父链的提交及可达对象，包括未成为首父的那一侧。"""
+    storage = root / "seafile-data/storage"
+
+    def read(kind, oid):
+        require(re.fullmatch("[0-9a-f]{40}", oid), f"{kind} ID 无效")
+        path = storage / kind / repo / oid[:2] / oid[2:]
+        require(path.is_file(), f"停服后缺少 {kind} 对象 {oid}")
+        return path.read_bytes()
+
+    roots = set()
+    for oid, text in expected.items():
+        data = read("commits", oid)
+        # 父 ID 不参与提交散列，必须同时比较原文。
+        require(data == text.encode() and v1.commit_id(data) == oid, "停服后提交原文或 ID 改变")
+        roots.add(json.loads(data)["root_id"])
+    seen = {v1.ZERO}
+    while roots:
+        oid = roots.pop()
+        if oid in seen:
+            continue
+        decoder = zlib.decompressobj()
+        data = decoder.decompress(read("fs", oid))
+        require(decoder.eof and not decoder.unused_data and v1.sha1(data) == oid,
+                "停服后 FS 压缩流或 ID 不符")
+        seen.add(oid)
+        obj = json.loads(data)
+        if obj["type"] == 3:
+            roots.update(entry["id"] for entry in obj["dirents"])
+        else:
+            require(obj["type"] == 1, "未知 FS 对象类型")
+            for block in obj["block_ids"]:
+                require(v1.sha1(read("blocks", block)) == block, "停服后块 ID 不符")
+
+
+def race(session, number, repo, old, cases, expected):
     name, *ops = ROUNDS[number]
     requests = [[method, repo, "/docs", leaf, user] for (method, leaf), user in zip(ops, AUTHORS, strict=True)]
     result = send(session.api, session.server, session.db, number, requests)
@@ -129,6 +165,8 @@ def race(session, number, repo, old, cases):
         call["request"] = request
         first.record(session.api, cases, f"{name}-{i}", call, {"ret": 0})
     merge = parents(result["commits"], requests, old, name == "conflict")
+    require(expected.keys().isdisjoint(result["commits"]), "并发提交覆盖已有历史")
+    expected.update(result["commits"])
     head = merge["commit_id"]
     path = "/docs/common" if name == "common" else "/docs"
     calls, rows = session.probe([paths.POP] * 3 + [[first.LIST, repo, head, path]], inspect=True)
@@ -162,15 +200,17 @@ def run_copy(api, backend, seed, factory, programs):
                 and api.storage_manifest(current) == seed.info["storage"], "初始快照不符")
         result["input_sha256"] = api.digest([share.database(api, current, db), seed.info["storage"]])
         repo, head = seed.history.repo, seed.history.head
+        expected = {c["commit_id"]: json.dumps(c, ensure_ascii=False) for c in seed.history.commits}
         with (factory or api.CServer)(current, db) as server:
             result["processes"].append(share.identify(api, server, backend, db, factory is None, programs))
             session = paths.Session(api, server, db, seed.history, seed.rows)
             for number in range(len(ROUNDS)):
-                merge, listing = race(session, number, repo, head, result["cases"])
+                merge, listing = race(session, number, repo, head, result["cases"], expected)
                 result["merges"].append(merge)
                 head = merge["head"]
             result["frames_sha256"] = api.digest(session.frames)
             server.stop_and_export(after)
+        verify_export(after, repo, expected)
         result["storage"] = api.storage_manifest(after)
         with api.CServer(after, db) as server:
             result["processes"].append(share.identify(api, server, backend, db, True, programs))
@@ -189,7 +229,10 @@ def run_copy(api, backend, seed, factory, programs):
                     "接管后文件数量或大小不符")
             server.stop_and_export(final)
         data = (final / "seafile-data/storage/commits" / repo / new[:2] / new[2:]).read_bytes()
-        require(v1.commit_id(data) == new and json.loads(data)["parent_id"] == head, "接管后父链不符")
+        require(new not in expected and v1.commit_id(data) == new and json.loads(data)["parent_id"] == head,
+                "接管后父链不符")
+        expected[new] = data.decode()
+        verify_export(final, repo, expected)
         result["handoff"] = new
         return result
 
