@@ -90,6 +90,20 @@ class ServerTest(unittest.TestCase):
                 patch.object(server, "run", return_value=self.identity), server:
             self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
 
+    def test_only_exact_quota_appendices_are_allowed(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures/v5/quota.json"
+        profiles = json.loads(path.read_text(encoding="utf-8"))["profiles"]
+        allowed = [s["config_append"] for s in profiles.values() if "config_append" in s]
+        self.assertEqual(len(allowed), 2)
+        for text in allowed:
+            server = adapter.ReadServer(self.root, self.binary, "image", config_append=text)
+            with patch.object(adapter, "docker", side_effect=self.docker), \
+                    patch.object(server, "run", return_value=self.identity), server:
+                self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
+            for other in (text.rstrip(), text + "default = 3m\n", text.replace("false", "true")):
+                with self.assertRaisesRegex(ValueError, "追加配置"):
+                    adapter.ReadServer(self.root, self.binary, "image", config_append=other)
+
     def test_only_the_fixed_cloud_switch_is_accepted(self):
         server = adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG)
         with patch.object(adapter, "docker", side_effect=self.docker), \
