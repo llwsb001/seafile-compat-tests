@@ -192,6 +192,24 @@ class ProtocolTests(unittest.TestCase):
             probe.run(payload)
         self.assertEqual(ordered, [{**payload, "queries": {}}, 0.01, payload["queries"]])
 
+    def test_initial_sqlite_seed_also_defers_only_the_post_file_sample(self):
+        class FakeServer:
+            container_id = "id"
+
+            def run(self, script, payload, timeout):
+                return script.name, payload, timeout
+
+        api = SimpleNamespace(CServer=FakeServer, docker=Mock())
+        server = fx.seed_api(api).CServer()
+        self.assertIs(api.CServer, FakeServer)
+        first = Path("first_file_probe.py")
+        post = {"input": "00", "requests": [[fx.first.POST]], "queries": {"rows": "SELECT 1"}}
+        self.assertEqual(server.run(first, post), ("history_restore_probe.py", post, 90))
+        self.assertEqual(api.docker.call_count, 3)
+        for payload in ({"input": None, "queries": post["queries"]}, {**post, "queries": {}}):
+            self.assertEqual(server.run(first, payload), (first.name, payload, 90))
+        self.assertEqual(api.docker.call_count, 3)
+
     def test_no_candidate_after_baseline_diverges(self):
         seed = SimpleNamespace(info={"process": {"container": "seed"}})
         copies = [{"input_sha256": "same", "processes": [{"container": str(i)}],

@@ -486,8 +486,23 @@ def restore_db(api, seed, db):
     return {"mysql_uuid": uuid}
 
 
+def seed_api(api):
+    # 共享的首次写入夹具在发出 post_file 后立刻持有 SQLite 读锁。
+    # 只替换本场景的这一次取样，仍用原版启动、相同的客户端、SQL 和 30 秒收敛检查。
+    class SeedServer(api.CServer):
+        def run(self, script, payload, timeout=90):
+            if script.name == "first_file_probe.py" and payload.get("input") and payload.get("queries"):
+                require(payload["requests"][0][0] == first.POST, "首次文件造数请求不符")
+                for name in ("first_file_probe.py", "repo_create_probe.py", "empty_paths_probe.py"):
+                    api.docker("cp", HERE / name, f"{self.container_id}:/tmp/{name}")
+                script = HERE / "history_restore_probe.py"
+            return super().run(script, payload, timeout=timeout)
+
+    return SimpleNamespace(**{**vars(api), "CServer": SeedServer})
+
+
 def prepare(api, backend, tmp, programs, sql_dir):
-    initial = first.prepare(api, backend, tmp, programs, sql_dir)
+    initial = first.prepare(seed_api(api) if backend == "sqlite" else api, backend, tmp, programs, sql_dir)
     root = tmp / "history"
     root.mkdir()
     with cc.sandbox(api, initial.snapshot) as db:
