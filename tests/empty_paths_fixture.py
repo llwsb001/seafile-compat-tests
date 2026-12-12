@@ -35,6 +35,14 @@ class Step:
     user: str | None = v1.OWNER
     repo: str | None = None
 
+    @property
+    def publishes(self):
+        return self.path is not None
+
+    @property
+    def scheduled(self):
+        return self.publishes and self.method in (first.POST, EMPTY)
+
     def request(self, repo):
         args = [self.method, self.repo if self.repo is not None else repo]
         if self.method == first.POST:
@@ -118,6 +126,12 @@ class History(v1.History):
         require(len(choices) == 1, "缺少或重复写入递归建目录的中间根")
         self.store("fs", choices[0])
 
+    def plan_tree(self, step):
+        parts = tuple(step.path[1:].split("/"))
+        timed = [parts[:i] for i in range(1, len(parts) + 1)]
+        directories = timed if step.method in (DIR, PARENTS) else timed[:-1]
+        return set(self.tree).union(directories), timed
+
     def append_path(self, step, window, ctime, stamps, added):
         parts = tuple(step.path[1:].split("/"))
         # 新项先创建，然后逐层返回更新祖先的 mtime，最后才建提交。
@@ -125,7 +139,7 @@ class History(v1.History):
         require(len(stamps) == len(parts) and all(type(t) is int for t in [*window, *times])
                 and 0 < window[0] <= times[0] and times == sorted(times) and ctime <= window[1],
                 f"{step.name} 提交或目录项时间不在写入窗口内")
-        if step.name == "parents":
+        if step.method == PARENTS and len(parts) == 2 and parts[:1] not in self.tree:
             self.intermediate(parts[0], [window[0], times[0]], added)
         oid = v1.ZERO
         directory = step.method in (DIR, PARENTS)
@@ -146,6 +160,9 @@ class History(v1.History):
             oid = self.directory(ordered(children))
         title = step.leaf.rstrip("/") if step.method == PARENTS else parts[-1]
         desc = f'Added directory "{title}"' if directory else f'Added "{title}"'
+        self.append_commit(step, oid, desc, ctime)
+
+    def append_commit(self, step, oid, desc, ctime):
         commit = self.commits[-1].copy()
         commit.update(commit_id="", root_id=oid, creator_name=step.user,
                       description=desc, ctime=ctime, parent_id=self.head)
@@ -199,8 +216,12 @@ class Session(first.Session):
         call["request"] = request
         first.record(self.api, self.cases, step.name, call, step.expected())
         before = set(h.objects)
-        if step.path is None:
-            require(rows == self.rows, f"{step.name} 不应改变业务表")
+        if not step.publishes:
+            if step.scheduled:
+                # 幂等删除也可能把统计推进到最近一次改名的提交。
+                self.settle(step, rows)
+            else:
+                require(rows == self.rows, f"{step.name} 不应改变业务表")
             if step.name == "parents-interior-slash":
                 # C 先建 two，再因内部的空路径分量失败。留下一个未被分支引用的 FS 对象。
                 h.intermediate("two", call["window"], response["added"])
@@ -219,12 +240,7 @@ class Session(first.Session):
     def read_tree(self, label, rows, step=None, window=None, added=None):
         h = self.history
         head = first.target(rows, "Branch", h.repo)[3]
-        paths = set(h.tree)
-        if step:
-            parts = tuple(step.path[1:].split("/"))
-            paths.update(parts[:i] for i in range(1, len(parts)))
-            if step.method in (DIR, PARENTS):
-                paths.add(parts)
+        paths, timed = h.plan_tree(step) if step else (set(h.tree), [])
         paths = sorted(paths)
         requests = [[first.COMMIT, h.repo, 1, head]]
         requests.extend([first.LIST, h.repo, head, listing(p)] for p in paths)
@@ -235,9 +251,9 @@ class Session(first.Session):
         listings = dict(zip(paths, calls[1:], strict=True))
         if step:
             stamps = []
-            for i, name in enumerate(parts):
-                entries = json.loads(listings[parts[:i]]["text"])["ret"] or []
-                matches = [e["mtime"] for e in entries if e["obj-name"] == name]
+            for path in timed:
+                entries = json.loads(listings[path[:-1]]["text"])["ret"] or []
+                matches = [e["mtime"] for e in entries if e["obj-name"] == path[-1]]
                 require(len(matches) == 1, f"{label} 目录项缺失或重名")
                 stamps.append(matches[0])
             h.append_path(step, window, first.target(rows, "RepoInfo", h.repo)[3], stamps, added)
@@ -265,7 +281,7 @@ class Session(first.Session):
 
     def settle(self, step, rows):
         h = self.history
-        scheduled = step.method in (first.POST, EMPTY)
+        scheduled = step.scheduled
         pending, expected = publication(self.rows, h, scheduled)
         immediate = scheduled and rows == expected
         deadline = time.monotonic() + 30
@@ -301,7 +317,11 @@ class Session(first.Session):
                 # 空名的列表项可见，但不能通过尾斜线与父路径区分。
                 if name:
                     reads.append(([first.LOOKUP, h.repo, listing((*parent, name))], oid))
-                blocks = "" if oid == v1.ZERO else v1.sha1(dict(v1.FILES)[name]) + "\n"
+                blocks = ""
+                if oid != v1.ZERO:
+                    # 改名保留文件对象和块，按对象 ID 查预期内容。
+                    obj = json.loads(h.objects[f"fs/{h.repo}/{oid[:2]}/{oid[2:]}"])
+                    blocks = "".join(block + "\n" for block in obj["block_ids"])
                 reads += [
                     (["seafile_get_file_size", h.repo, 1, oid], entry["size"]),
                     (["seafile_list_file_blocks", h.repo, oid, 0, -1], blocks),
@@ -311,7 +331,7 @@ class Session(first.Session):
             first.record(self.api, self.cases, f"{label}-file-{i}", call, {"ret": expected})
 
 
-def run_copy(api, backend, seed, factory, programs):
+def run_copy(api, backend, seed, factory, programs, *, history=History, session_type=Session, steps=plan):
     with TemporaryDirectory(prefix="empty-paths-copy-") as tmp, cc.sandbox(api, seed.snapshot) as db:
         current = Path(tmp) / "input"
         shutil.copytree(seed.root, current)
@@ -322,7 +342,7 @@ def run_copy(api, backend, seed, factory, programs):
                     "MySQL 镜像与造数实例不同")
             result["mysql_uuid"] = db.query("SELECT @@server_uuid")
             require(result["mysql_uuid"] != seed.info["mysql_uuid"], "复用了造数实例")
-        h, rows = History(seed.history), deepcopy(seed.rows)
+        h, rows = history(seed.history), deepcopy(seed.rows)
         require(first.stopped(api, current, db) == (rows, seed.info["other_sha256"])
                 and api.storage_manifest(current) == seed.info["storage"], "未还原同一初始快照")
         # 原版服务尚未启动。在每份隔离副本上设置同一只读状态，并核实仅改变这一列。
@@ -340,9 +360,9 @@ def run_copy(api, backend, seed, factory, programs):
                 result["processes"].append(share.identify(api, server, backend, db, original, programs))
                 require(api.docker("inspect", "--format", "{{.Image}}", server.container_id) == programs["image"],
                         "实际服务镜像不符")
-                session = Session(api, server, db, h, rows)
+                session = session_type(api, server, db, h, rows)
                 session.read(phase + "-before")
-                for step in plan(phase):
+                for step in steps(phase):
                     session.write(step)
                 server.stop_and_export(after)
             # 每次先停服，再查全部历史、原文及业务表，用刚导出的副本启动下一阶段。
@@ -360,15 +380,19 @@ def run_copy(api, backend, seed, factory, programs):
 
 
 def run(replay, backend, candidate=None, *, sql_dir=None):
+    return run_scenario(replay, backend, candidate, sql_dir, run_copy)
+
+
+def run_scenario(replay, backend, candidate, sql_dir, copy):
     require(replay.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "原版或数据库后端不符")
     programs = {}
     with TemporaryDirectory(prefix="empty-paths-") as tmp:
         seed = first.prepare(replay, backend, Path(tmp), programs, sql_dir)
-        copies = [run_copy(replay, backend, seed, None, programs) for _ in range(2)]
+        copies = [copy(replay, backend, seed, None, programs) for _ in range(2)]
         identity = {"backend": backend, "container": seed.info["process"]["container"]}
         digest = cc.compare(replay, copies, identity)
         if candidate is not None:
-            copies.append(run_copy(replay, backend, seed, candidate, programs))
+            copies.append(copy(replay, backend, seed, candidate, programs))
             cc.compare(replay, copies, identity)
         return {"backend": backend, "candidate_checked": candidate is not None, "c_revision": replay.REVISION,
                 "client": share.CLIENT, "client_sha256": create.CLIENT_SHA256,
