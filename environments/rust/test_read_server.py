@@ -90,6 +90,15 @@ class ServerTest(unittest.TestCase):
                 patch.object(server, "run", return_value=self.identity), server:
             self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
 
+    def test_only_the_fixed_cloud_switch_is_accepted(self):
+        server = adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG)
+        with patch.object(adapter, "docker", side_effect=self.docker), \
+                patch.object(server, "run", return_value=self.identity), server:
+            self.assertIn("[general]\ncloud_mode=true\n", server.evidence["config"])
+            self.assertIn("use_go_fileserver=false", server.evidence["config"])
+        with self.assertRaisesRegex(ValueError, "追加配置"):
+            adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG + "x=2")
+
     def test_missing_snapshot_fails_before_creation(self):
         missing = adapter.ReadServer(self.root / "missing", self.binary, "image")
         with patch.object(adapter, "docker") as commands, self.assertRaises(ValueError):
