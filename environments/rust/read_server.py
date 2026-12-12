@@ -15,6 +15,11 @@ DATA = "/tmp/seaf/seafile-data"
 BINDINGS = "/opt/c-src/python/seafile/rpcclient.py"
 # fixtures/v5/config.json 中 sqlite-config.config_append 的原始 UTF-8 摘要。
 V5_CONFIG = "164a6fd12e41a2ba3d6b24b7e683f12fbd3448555b228b5bdffb0f26978fe478"
+# fixtures/v5/quota.json 的两段追加配置，保留空行和末尾换行。
+V5_QUOTA = (
+    "4eed35d54d7bdc137f7955e0228d7741ae55afa00657be8ad745b35c8dee5e43",
+    "56d35f8f7d6ecbc8e06b633677b561c71cf702e2c4b6c3bd6db1d6fed1175a11",
+)
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
@@ -47,7 +52,8 @@ class ReadServer:
     """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
 
     def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append=""):
-        if config_append not in ("", CLOUD_CONFIG) and hashlib.sha256(config_append.encode()).hexdigest() != V5_CONFIG:
+        if config_append not in ("", CLOUD_CONFIG) and (
+                hashlib.sha256(config_append.encode()).hexdigest() not in (V5_CONFIG, *V5_QUOTA)):
             raise ValueError("追加配置未通过冻结场景校验")
         self.config_append = config_append
         self.root = Path(root)
