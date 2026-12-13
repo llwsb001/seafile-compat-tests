@@ -28,6 +28,7 @@ WEB_COPY = "[web_copy]\nmax_files=3\nmax_size=1\n"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 WEB_SETTINGS = {
     "sync-quota": "[quota]\ndefault=1K\n",
+    "sync-write": "verify_client_blocks_after_sync=true\n",
     "download-single": "worker_threads=1\n",
     "zip-expiry": "web_token_expire_time=1\n",
     "zip-size-limit": "max_download_dir_size=1\n",
