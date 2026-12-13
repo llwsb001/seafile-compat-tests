@@ -32,7 +32,8 @@ WEB_SETTINGS = {
     "zip-size-limit": "max_download_dir_size=1\n",
     "zip-windows-encoding": "[zip]\nwindows_encoding=GBK\n",
 }
-WEB_PROFILES = ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix", *WEB_SETTINGS)
+SITE_ROOTS = {"hub-root": "/", "hub-nested": "/seafile/"}
+WEB_PROFILES = ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix", *WEB_SETTINGS, *SITE_ROOTS)
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
     "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
@@ -72,7 +73,7 @@ def web_config(profile):
     if profile == "leading-zero-ttl":
         config += "web_token_expire_time=03\n"
     config += WEB_SETTINGS.get(profile, "")
-    env = {}
+    env = {"SITE_ROOT": SITE_ROOTS[profile]} if profile in SITE_ROOTS else {}
     if external or profile == "env-enabled":
         env["ENABLE_GO_FILESERVER"] = "true" if profile == "env-enabled" else "false"
     return config, env
@@ -124,12 +125,12 @@ class ReadServer:
         if revision != C_REVISION:
             raise ValueError("客户端镜像版本不符")
         config = f"[database]\ntype={backend}\ncreate_tables={str(self.create_tables).lower()}\n" + self.web_config
-        env.update(self.web_env)
         if self.config_append:
             config += "\n" + self.config_append + "\n"
         env.update(JWT_PRIVATE_KEY=secrets.token_hex(32), SITE_ROOT="http://127.0.0.1:8082",
                    SEAFILE_DATA_DIR=DATA, CCNET_CONF_DIR="/tmp/seaf/ccnet",
                    SEAFILE_CENTRAL_CONF_DIR="/tmp/seaf/conf")
+        env.update(self.web_env)
         self.container_id = docker(
             "create", "--pull=never", "--init", "--network", network,
             *[arg for key in env for arg in ("-e", key)], image,
