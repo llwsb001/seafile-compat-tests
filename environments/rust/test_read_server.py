@@ -116,6 +116,16 @@ class ServerTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "追加配置"):
                 adapter.ReadServer(self.root, self.binary, "image", config_append=other)
 
+    def test_only_fixed_cross_library_limits_are_accepted(self):
+        text = "[web_copy]\nmax_files=3\nmax_size=1\n"
+        server = adapter.ReadServer(self.root, self.binary, "image", config_append=text)
+        with patch.object(adapter, "docker", side_effect=self.docker), \
+                patch.object(server, "run", return_value=self.identity), server:
+            self.assertTrue(server.evidence["config"].endswith("\n" + text + "\n"))
+        for other in (text.strip(), text.replace("=3", "=4"), text + "[database]\ntype=mysql"):
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, "追加配置"):
+                adapter.ReadServer(self.root, self.binary, "image", config_append=other)
+
     def test_only_the_fixed_cloud_switch_is_accepted(self):
         server = adapter.ReadServer(self.root, self.binary, "image", config_append=adapter.CLOUD_CONFIG)
         with patch.object(adapter, "docker", side_effect=self.docker), \
