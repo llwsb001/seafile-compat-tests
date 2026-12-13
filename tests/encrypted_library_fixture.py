@@ -94,7 +94,8 @@ def record(api, phase, item, request, call, expected, stable):
 def batches(items):
     waiting = []
     for item in items:
-        if "write" in item:
+        # 拒绝和空操作也按单次写入观察，尤其是无法在同一探针内读取业务行的 MySQL。
+        if item["request"][0] in p.WRITES:
             if waiting:
                 yield waiting
                 waiting = []
