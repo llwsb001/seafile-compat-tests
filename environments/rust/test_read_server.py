@@ -88,6 +88,7 @@ class ServerTest(unittest.TestCase):
             ("lifecycle", "127.0.0.1", 8082, "true", "", "false"),
             ("leading-zero-ttl", "127.0.0.1", 8082, "true", "web_token_expire_time=03\n", "false"),
             ("env-enabled", "127.0.0.1", 8082, "false", "", "true"),
+            ("download-single", "127.0.0.1", 8082, "false", "worker_threads=1\n", None),
             ("zip-expiry", "127.0.0.1", 8082, "false", "web_token_expire_time=1\n", None),
             ("zip-size-limit", "127.0.0.1", 8082, "false", "max_download_dir_size=1\n", None),
             ("zip-windows-encoding", "127.0.0.1", 8082, "false", "[zip]\nwindows_encoding=GBK\n", None),
@@ -110,7 +111,7 @@ class ServerTest(unittest.TestCase):
                         "unix:/tmp/seaf/http.sock", "http-unix\nhost=unix:/tmp/other.sock"):
             with self.subTest(profile=invalid), self.assertRaisesRegex(ValueError, "Web"):
                 adapter.ReadServer(self.root, self.binary, "image", web_profile=invalid)
-        for profile in ("env-enabled", "http-unix", *adapter.ZIP_PROFILES):
+        for profile in ("env-enabled", "http-unix", *adapter.WEB_SETTINGS):
             for kwargs in ({"config_append": adapter.WEB_COPY}, {"create_tables": True}, {"template_tar": b""}):
                 with self.subTest(profile=profile, options=kwargs), self.assertRaisesRegex(ValueError, "叠加"):
                     adapter.ReadServer(self.root, self.binary, "image", web_profile=profile, **kwargs)
