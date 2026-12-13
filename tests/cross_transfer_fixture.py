@@ -334,11 +334,22 @@ def immediate(before, rows, state, commits, sync):
 
 
 class Session(merge.Session):
+    def guard(self, tx):
+        return obj.key("fs", self.state.symbols["source"], obj.file_id(GUARD))
+
+    def delta(self):
+        return self.server.run(HERE / "virtual_merge_probe.py", self.state.files)
+
+    def links(self, tx, added):
+        symbols = self.state.symbols
+        return [[name.replace(symbols[tx.dst], symbols[tx.src]), name]
+                for name in sorted(added) if name.startswith("blocks/")]
+
     def cancel(self, tx, item):
         symbols = self.state.symbols
         result = self.server.run(PROBE, {
             "pid": self.server.evidence["pid"], "request": cc.substitute(item["request"], symbols),
-            "guard": obj.key("fs", symbols["source"], obj.file_id(GUARD)),
+            "guard": self.guard(tx),
         }, timeout=35)
         require(result["lease_break"] is True, "未收到第二个源文件的打开信号")
         first_call, *calls = result["calls"]
@@ -418,15 +429,14 @@ class Session(merge.Session):
             require(time.monotonic() < deadline, f"{tx.name} 分支或统计未收敛")
             time.sleep(.1)
             rows = fx.poll(self.server, self.db)
-        delta = self.server.run(HERE / "virtual_merge_probe.py", state.files)
+        delta = self.delta()
         state.receive(delta["added"])
         window = call["window"] if tx.mode == "sync" else [call["window"][0], delta["time"]]
         commits = state.apply(tx, rows, window)
         require(not state.unchecked, f"{tx.name} 额外对象 {sorted(state.unchecked)}")
         immediate(before, initial, state, commits, tx.mode == "sync")
         require(rows == state.rows, f"{tx.name} 统计、分支、摘要或其它表不符")
-        links = [[name.replace(state.symbols[tx.dst], state.symbols[tx.src]), name]
-                 for name in sorted(delta["added"]) if name.startswith("blocks/")]
+        links = self.links(tx, delta["added"])
         if links:
             require(self.server.run(PROBE, {"links": links}) == [True] * len(links), "跨库同卷块不是硬链接")
         events = self.events(tx, commits, delta["time"])
