@@ -81,20 +81,23 @@ class ServerTest(unittest.TestCase):
         self.assertLess(next(i for i, cmd in enumerate(args) if cmd[0] == "stop"), export)
 
     def test_web_profiles_use_exact_config_and_environment(self):
-        for profile, host, port, enabled, ttl, override in (
+        for profile, host, port, enabled, suffix, override in (
             (None, "127.0.0.1", 8082, "false", "", None),
             ("http-alt", "127.0.0.1", 18082, "false", "", None),
             ("http-unix", "unix:/tmp/seaf/http.sock", 8082, "false", "", None),
             ("lifecycle", "127.0.0.1", 8082, "true", "", "false"),
             ("leading-zero-ttl", "127.0.0.1", 8082, "true", "web_token_expire_time=03\n", "false"),
             ("env-enabled", "127.0.0.1", 8082, "false", "", "true"),
+            ("zip-expiry", "127.0.0.1", 8082, "false", "web_token_expire_time=1\n", None),
+            ("zip-size-limit", "127.0.0.1", 8082, "false", "max_download_dir_size=1\n", None),
+            ("zip-windows-encoding", "127.0.0.1", 8082, "false", "[zip]\nwindows_encoding=GBK\n", None),
         ):
             server = adapter.ReadServer(self.root, self.binary, "image", web_profile=profile)
             with self.subTest(profile=profile), patch.object(adapter, "docker", side_effect=self.docker) as calls:
                 with patch.object(server, "run", return_value=self.identity), server:
                     self.assertEqual(server.evidence["config"], (
                         f"[database]\ntype=sqlite\ncreate_tables=false\n[fileserver]\nhost={host}\n"
-                        f"port={port}\nuse_go_fileserver={enabled}\n{ttl}"))
+                        f"port={port}\nuse_go_fileserver={enabled}\n{suffix}"))
                 create = next(c for c in calls.call_args_list if c.args[0] == "create")
                 key = "ENABLE_GO_FILESERVER"
                 self.assertEqual(server.web_env, {} if override is None else {key: override})
@@ -107,7 +110,7 @@ class ServerTest(unittest.TestCase):
                         "unix:/tmp/seaf/http.sock", "http-unix\nhost=unix:/tmp/other.sock"):
             with self.subTest(profile=invalid), self.assertRaisesRegex(ValueError, "Web"):
                 adapter.ReadServer(self.root, self.binary, "image", web_profile=invalid)
-        for profile in ("env-enabled", "http-unix"):
+        for profile in ("env-enabled", "http-unix", *adapter.ZIP_PROFILES):
             for kwargs in ({"config_append": adapter.WEB_COPY}, {"create_tables": True}, {"template_tar": b""}):
                 with self.subTest(profile=profile, options=kwargs), self.assertRaisesRegex(ValueError, "叠加"):
                     adapter.ReadServer(self.root, self.binary, "image", web_profile=profile, **kwargs)
