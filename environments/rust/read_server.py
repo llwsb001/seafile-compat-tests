@@ -27,6 +27,7 @@ V8_HISTORY = "ce0ac963d99bbfb736a5323f105744f9b34f54f2f2292736a59e6c6f516e8e82"
 WEB_COPY = "[web_copy]\nmax_files=3\nmax_size=1\n"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
 WEB_SETTINGS = {
+    "sync-quota": "[quota]\ndefault=1K\n",
     "download-single": "worker_threads=1\n",
     "zip-expiry": "web_token_expire_time=1\n",
     "zip-size-limit": "max_download_dir_size=1\n",
