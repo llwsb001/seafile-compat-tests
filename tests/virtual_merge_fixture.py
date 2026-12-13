@@ -331,7 +331,7 @@ def exercise(session):
     readback(session, phase, team=phase != "steps", takeover=phase in PHASES[2:])
 
 
-def run_copy(api, seed, programs, factory):
+def run_copy(api, seed, programs, factory, observe=None):
     with TemporaryDirectory(prefix="merge-copy-") as tmp, cc.sandbox(api, seed.snapshot) as db:
         current = Path(tmp) / "input"
         shutil.copytree(seed.root, current)
@@ -347,10 +347,16 @@ def run_copy(api, seed, programs, factory):
             make = api.CServer if original else factory
             after = Path(tmp) / phase
             after.mkdir()
-            with make(current, db) as server:
+            instance = make(current, db)
+            capture = observe(api, instance, "virtual", phase) if observe else None
+            with instance as server:
                 report["processes"].append(fx.identify(api, server, db, programs, original))
                 session = Session(api, server, db, state, phase, report["cases"])
+                if capture:
+                    capture.start()
                 exercise(session)
+                if capture:
+                    report.setdefault("notifications", {})[phase] = capture.virtual(session.writes)
                 report["phases"][phase] = session.export(after)
             current = after
         return report
@@ -379,16 +385,16 @@ def compare(api, backend, seed, copies):
     return cc.compare(api, copies, {"backend": backend, "container": source["process"]["container"]})
 
 
-def run(replay, backend, candidate=None, *, sql_dir=None):
+def run(replay, backend, candidate=None, *, sql_dir=None, observe=None):
     require(replay.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "C 基线或后端不符")
     require(replay.file_sha256(fx.SAMPLE) == fx.PAYLOAD, "v6 文件摘要不符")
     programs = {}
     with TemporaryDirectory(prefix="virtual-merge-") as tmp:
         seed = prepare(replay, backend, Path(tmp), programs, sql_dir)
-        copies = [run_copy(replay, seed, programs, None) for _ in range(2)]
+        copies = [run_copy(replay, seed, programs, None, observe) for _ in range(2)]
         digest = compare(replay, backend, seed, copies)
         if candidate is not None:
-            copies.append(run_copy(replay, seed, programs, candidate))
+            copies.append(run_copy(replay, seed, programs, candidate, observe))
             compare(replay, backend, seed, copies)
         cases = copies[0]["cases"]
         return {"backend": backend, "candidate_checked": candidate is not None, "c_revision": replay.REVISION,
