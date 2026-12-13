@@ -1,9 +1,12 @@
 """基于 v2 停写副本，用锁定原版重新裁决 v4 Web 访问请求。"""
 
+import argparse
 import hashlib
 from pathlib import Path
 import runpy
 import shutil
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from uuid import UUID
@@ -74,7 +77,7 @@ def identify(api, server, backend, db, original, programs, expected):
     return {k: ev[k] for k in ("container", "pid", "sha256")}
 
 
-def run_profile(api, backend, root, db, name, spec, factory, programs):
+def run_profile(api, backend, root, db, name, spec, factory, programs, context):
     with TemporaryDirectory(prefix="web-access-") as tmp:
         current = Path(tmp) / "input"
         shutil.copytree(root, current)
@@ -105,10 +108,14 @@ def run_profile(api, backend, root, db, name, spec, factory, programs):
                     require(api.file_sha256(relay) == previous, "重启前的签发摘要不符")
                     api.docker("cp", relay, remote)
                 save = phase == "steps" and "after_restart" in spec
-                report = server.run(HERE / "web_access_probe.py", {
-                    "pid": process["pid"], "config": expected, "override": OVERRIDES[name],
-                    "steps": spec[phase], "save_repeat": save, "previous": previous,
-                })
+                try:
+                    report = server.run(HERE / "web_access_probe.py", {
+                        "pid": process["pid"], "config": expected, "override": OVERRIDES[name],
+                        "steps": spec[phase], "save_repeat": save, "previous": previous,
+                    })
+                except subprocess.SubprocessError:
+                    # 容器探针另报失败步骤，不转述命令行、载荷或客户端异常。
+                    raise ValueError(f"{context} {phase} 探针运行失败") from None
                 require(report["client_sha256"] == CLIENT_SHA, "原版客户端文件不符")
                 require(report.get("previous_sha256") == previous, "未使用原实例签发的令牌")
                 result["cases"].extend({**case, "phase": phase} for case in report["cases"])
@@ -151,7 +158,7 @@ def check_trace(api, spec, run):
     require(actual == expected and run["issued"].keys() == aliases, "回放请求、阶段或签发别名不符")
 
 
-def check_observations(name, run):
+def check_observations(name, run, context=""):
     cases = {case["name"]: case for case in run["cases"]}
     if name == "lifecycle":
         require(run["previous_sha256"] == run["issued"]["repeat"]
@@ -167,8 +174,10 @@ def check_observations(name, run):
         outcomes = sorted(concurrent["outcomes"])
         require((concurrent["connections"], concurrent["successes"], concurrent["empty"]) == (8, 1, 7)
                 and outcomes == ["access"] + ["null"] * 7
-                and outcomes == sorted(cases[f"consume-{i}"]["result"] for i in range(1, 9))
-                and cases["after-concurrent"]["result"] == "null", "8 连接并发消费不符")
+                and outcomes == sorted(cases[f"consume-{i}"]["result"] for i in range(1, 9)),
+                f"{context} steps consume 8 连接并发消费不符，成功 {outcomes.count('access')}，空 {outcomes.count('null')}")
+        require(cases["after-concurrent"]["result"] == "null",
+                f"{context} steps after-concurrent 并发消费后再次查询非空")
         for alias in run["issued"].keys() - {"concurrent"}:
             expected = "access" if alias == "download" else "null"
             require(cases["first-" + alias]["result"] == "access"
@@ -184,7 +193,8 @@ def run(api, backend, candidate=None, *, sql_dir=None):
         root = Path(tmp)
         snapshot, source = data.prepare(api, backend, root, "granted", sql_dir)
         factories = [None, None] if candidate is None else [None, None, candidate]
-        for factory in factories:
+        for index, factory in enumerate(factories, 1):
+            role = f"C{index}" if factory is None else "candidate"
             with cc.sandbox(api, snapshot) as db:
                 if db is not None:
                     require(api.docker("inspect", "--format", "{{.Image}}", db.container_id) ==
@@ -192,9 +202,10 @@ def run(api, backend, candidate=None, *, sql_dir=None):
                 for name, spec in selected.items():
                     if db is not None:
                         db.restore(snapshot)
-                    observed = run_profile(api, backend, root, db, name, spec, factory, programs)
+                    context = f"{backend} {role} {name}"
+                    observed = run_profile(api, backend, root, db, name, spec, factory, programs, context)
                     check_trace(api, spec, observed)
-                    check_observations(name, observed)
+                    check_observations(name, observed, context)
                     for digest in observed["issued"].values():
                         require(digest not in seen, "跨场景或副本签发了重复的令牌")
                         seen.add(digest)
@@ -214,3 +225,25 @@ def run(api, backend, candidate=None, *, sql_dir=None):
                 "c_revision": share.REVISION, "client": share.CLIENT, "client_sha256": CLIENT_SHA,
                 "source": source, "programs": programs, "profiles": reports, "storage": data.storage(api, root),
                 "calls": sum(report["calls"] for report in reports.values())}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rust-root", type=Path, required=True)
+    parser.add_argument("--backend", choices=("sqlite", "mysql", "both"), default="both")
+    options = parser.parse_args()
+    sys.path.insert(0, str(options.rust_root.resolve() / "ci/baseline"))
+    import replay
+    from repo_trash_fixture import mysql_scripts
+
+    backends = ("sqlite", "mysql") if options.backend == "both" else (options.backend,)
+    with TemporaryDirectory(prefix="web-sql-") as tmp:
+        sql = mysql_scripts(replay, Path(tmp)) if "mysql" in backends else None
+        print(replay.canonical({key: run(replay, key, sql_dir=sql) for key in backends}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        sys.exit(f"Web 访问双 C 自比未通过，{exc}")

@@ -27,6 +27,7 @@ ISSUE, QUERY = web.ISSUE, web.QUERY
 STATS = ["pop_event", "seaf_server.stats"]
 BLOCK = "/blks/{block_token}/{block}"
 FILE = "/files/{download}/{name}"
+KELVIN = "/files/{view}/a.m%E2%84%AAv"  # mKv 中的 U+212A 转小写后为 k。
 SAVE = {("internal", "steps"): "restart", ("internal", "after_restart"): "handoff",
         (LIFE, "steps"): "download_token"}
 
@@ -62,6 +63,8 @@ def supplement(profiles):
         get("quoted-name", "/files/{download}/a%22b%5Cc.txt"),
         get("empty-filename", "/files/{download}/"),
         get("non-ascii-extension", "/files/{download}/report.%E6%96%87"),
+        get("kelvin-full", KELVIN),
+        get("kelvin-range", KELVIN, {"Range": "bytes=0-3"}),
         get("svg-range", "/files/{view}/sample.SVG", {"Range": "bytes=0-3"}),
         get("keep-alive-file", connection="open"), get("reuse-for-block", BLOCK, connection="reuse"),
         get("abort-large", "/files/{large_token}/large.bin", connection="abort"),
