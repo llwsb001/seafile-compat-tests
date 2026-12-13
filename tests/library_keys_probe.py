@@ -106,6 +106,11 @@ def execute(client, item, saved, seen, password):
     require(text == json.dumps(raw, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
             "响应原文格式不符")
     require(list(raw) == (["ret", "err_code", "err_msg"] if "err_code" in raw else ["ret"]), "顶层字段顺序不符")
+    if item.get("generate") or item.get("decrypt") or item.get("derived"):
+        # 这些步骤均期待成功。先核对实际原文及客户端，再脱敏，避免覆盖错误响应。
+        require(list(raw) == ["ret"] and isinstance(raw["ret"], dict)
+                and canonical(typed) == canonical(expected_decoded(method, raw)),
+                "动态对象响应或原版客户端解码不符")
     if item.get("generate"):
         material = generated(item, raw["ret"], password, seen)
         if material:

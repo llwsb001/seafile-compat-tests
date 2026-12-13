@@ -112,6 +112,20 @@ class LibraryKeysTest(unittest.TestCase):
             with self.assertRaisesRegex(rpc.MatrixError, "解密"):
                 probe.keys(item, value, {}, None)
 
+    def test_dynamic_success_cannot_hide_an_error_during_redaction(self):
+        steps = fixture.plan(API).steps["steps"]
+        for field in ("generate", "decrypt", "derived"):
+            item = next(i for i in steps if i.get(field))
+            value = specimen(4)[1] if field == "generate" else {"key": secrets.token_hex(32),
+                                                                "iv": secrets.token_hex(16)}
+            error = {"error": "unexpected"}
+            for raw, typed in (({"ret": value, "err_code": 500, "err_msg": error["error"]}, error),
+                               ({"ret": value}, error), ({"ret": None}, {"ret": None})):
+                result = (json.dumps(raw, separators=(",", ":")), raw, typed)
+                with self.subTest(field=field), patch.dict(probe.execute.__globals__, call=lambda *_: result), \
+                        self.assertRaisesRegex(rpc.MatrixError, "动态对象"):
+                    probe.execute(None, item, {}, set(), None)
+
     def test_raw_frame_and_client_decoding_are_separately_checked(self):
         item = fixture.plan(API).steps["steps"][0]
         raw, typed = item["expected"]["raw"], item["expected"]["python"]
