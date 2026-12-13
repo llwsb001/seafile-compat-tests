@@ -36,11 +36,11 @@ def connect(api, server):
         api.docker("cp", source, f"{server.container_id}:/tmp/{source.name}")
 
 
-def probe(server, process, batch, symbols, files, relay, *, setup=False):
+def probe(server, process, batch, symbols, files, relay, *, setup=False, script=HERE / "multipart_probe.py"):
     masks = {s["capture"]: secrets.token_hex(40 if s["rpc"][0] == plans.SYNC else 36)
              for s in batch if s.get("rpc", [None])[0] in (plans.SYNC, plans.ISSUE)}
     evidence = server.evidence
-    report = server.run(HERE / "multipart_probe.py", {
+    report = server.run(script, {
         "pid": process["pid"], "config": evidence["config"], "steps": batch, "symbols": symbols,
         "previous": relay, "masks": masks, "head": symbols.get("head"), "files": files,
         "queries": {} if setup or evidence["backend"] == "mysql" else rows.sync.sqlite_queries(),
@@ -57,7 +57,7 @@ def probe(server, process, batch, symbols, files, relay, *, setup=False):
     return report
 
 
-def prepare(api, backend, tmp, programs, sql_dir, spec):
+def prepare(api, backend, tmp, programs, sql_dir, spec, *, scenario=None):
     initial, root = tmp / "v2", tmp / "source"
     initial.mkdir()
     root.mkdir()
@@ -79,9 +79,10 @@ def prepare(api, backend, tmp, programs, sql_dir, spec):
         require(case["name"] == spec["c_setup"][0]["name"] and case["method"] == "seafile_create_repo"
                 and case["historical_match"] and case["raw"] and case["decoded"], "原版造数回执异常")
         source.update(process=process, storage=data.storage(api, root), database_sha256=share.database(api, root, db),
-                      v2_manifest=data.MANIFEST, v7_manifest=plans.MANIFEST, v7_upload=plans.UPLOAD,
-                      v7_history=plans.HISTORY, case=case, repo=history.repo, head=history.head,
+                      v2_manifest=data.MANIFEST, v7_manifest=plans.MANIFEST,
+                      case=case, repo=history.repo, head=history.head,
                       window=report["setup_window"], ctime=history.commits[0]["ctime"])
+        source.update(scenario or {"v7_upload": plans.UPLOAD, "v7_history": plans.HISTORY})
         snapshot = db.snapshot() if db is not None else None
     return SimpleNamespace(root=root, source=source, snapshot=snapshot, template=template, history=history,
                            symbols={**spec["symbols"], "repo": history.repo, "head": history.head})
@@ -120,7 +121,7 @@ def run_copy(api, backend, seed, factory, programs, spec):
         return result
 
 
-def check_trace(api, spec, result):
+def check_calls(api, spec, result, count):
     order = [(phase, step) for phase in PHASES for step in spec[phase]]
     http, writes, issued = set(), set(), set()
     for (phase, step), case in zip(order, result["cases"], strict=True):
@@ -140,25 +141,35 @@ def check_trace(api, spec, result):
                     and case["decoded"] and case["error"] is None, f"{name} 原文或原版解码不符")
             if method in (plans.SYNC, plans.ISSUE):
                 issued.add(step["capture"])
-    require(len(order) == 46 and http == result["http"].keys() == result["events"].keys()
+    require(len(order) == count and http == result["http"].keys() == result["events"].keys()
             and issued == result["issued"].keys() and writes == result["writes"].keys(),
             "HTTP、事件、签发或写入记录多余或缺失")
+
+
+def check_trace(api, spec, result):
+    check_calls(api, spec, result, 46)
     first, restart, handoff = (result["stopped"][phase] for phase in PHASES)
     require(first == restart and handoff["head"] != first["head"] and handoff["commits"] == first["commits"] + 1,
             "重启改变了停写快照或接管没有续写")
 
 
 def run(api, backend, candidate=None, *, sql_dir=None):
+    return compare_uploads(api, backend, candidate, sql_dir, plans.plan(), run_copy, check_trace)
+
+
+def compare_uploads(api, backend, candidate, sql_dir, spec, execute, validate, *, scenario=None):
     require(api.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "原版或后端不符")
-    spec, programs, copies, seen = plans.plan(), {}, [], set()
+    programs, copies, seen = {}, [], set()
     with TemporaryDirectory(prefix="multipart-source-") as tmp:
-        seed = prepare(api, backend, Path(tmp), programs, sql_dir, spec)
+        seed = prepare(api, backend, Path(tmp), programs, sql_dir, spec, scenario=scenario)
         for factory in [None, None] + ([candidate] if candidate is not None else []):
             try:
-                result = run_copy(api, backend, seed, factory, programs, spec)
+                result = execute(api, backend, seed, factory, programs, spec)
+                validate(api, spec, result)
             except subprocess.CalledProcessError:
                 raise ValueError(f"{backend} 第 {len(copies) + 1} 份上传回放失败") from None
-            check_trace(api, spec, result)
+            except (ValueError, TimeoutError) as exc:
+                raise type(exc)(f"{backend} 第 {len(copies) + 1} 份上传回放失败，{exc}") from exc
             for digest in result["issued"].values():
                 require(digest not in seen, "不同签发结果相同")
                 seen.add(digest)

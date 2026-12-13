@@ -110,11 +110,19 @@ class State:
                 and target(self.rows, "Branch", self.history.repo)[2:] == ["master", self.history.head],
                 "还原后分支或同步记录异常")
 
-    def apply(self, api, server, db, batch, report, result):
+    def init_stats(self):
+        h = self.history
+        sql.insert(self.rows, self.keys, "RepoSize", h.repo, h.size, h.head)
+        sql.insert(self.rows, self.keys, "RepoFileCount", h.repo, len(h.entries))
+
+    def apply(self, api, server, db, batch, report, result, *, initial_blocks=False):
         h = self.history
         observed = sync.fingerprint_rows(first.mysql_rows(db)) if db else report["rows"]
         sync.normalize(observed, result["issued"])
         previous = deepcopy(self.rows)
+        if initial_blocks:
+            # repo-op.c:1482–1483。首次成功写原始块就为当前空库建统计行，尚未发布新提交。
+            self.init_stats()
         for step, case in zip(batch, report["cases"], strict=True):
             name = step["name"]
             if step.get("rpc", [None])[0] == "seafile_generate_repo_token":
@@ -122,9 +130,8 @@ class State:
             if step.get("writes"):
                 record = report["http"][name]
                 h.publish(step, record, target(observed, "RepoInfo", h.repo)[3])
-                if len(h.commits) == 2:
-                    sql.insert(self.rows, self.keys, "RepoSize", h.repo, h.size, h.head)
-                    sql.insert(self.rows, self.keys, "RepoFileCount", h.repo, len(h.entries))
+                if len(h.commits) == 2 and not any(r[1] == h.repo for r in self.rows["RepoSize"]):
+                    self.init_stats()
                 self.rows = first.published(self.rows, h)
                 result["writes"][name] = {"head": h.head, "parent": h.commits[-1]["parent_id"],
                                           "root": h.commits[-1]["root_id"], "ctime": h.commits[-1]["ctime"],
