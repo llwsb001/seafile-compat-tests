@@ -50,21 +50,27 @@ def batches(steps):
         yield batch
 
 
-def execute(api, server, db, process, expected, phase, steps, state, result, relay, owners):
+def execute(api, server, db, process, expected, phase, steps, state, result, relay, owners, *, read=None):
     cc.connect(api, server)
-    for script in ("ccnet_probe", "web_access_probe", "zip_tasks_archive", "zip_tasks_probe", "c_identity"):
+    scripts = ("ccnet_probe", "web_access_probe", "zip_tasks_archive", "zip_tasks_probe", "c_identity")
+    if read:
+        scripts += ("sync_access_probe", "sync_read_http")
+    for script in scripts:
         source = (Path(api.__file__).parent if script == "c_identity" else HERE) / f"{script}.py"
         api.docker("cp", source, f"{server.container_id}:/tmp/{source.name}")
     for batch in batches(steps):
         masks = {s["capture"]: secrets.token_hex(40) for s in batch if "rpc" in s and "capture" in s}
         registration = result["http"].get("new-device")
-        report = server.run(HERE / "sync_access_probe.py", {
+        probe = "sync_read_probe.py" if read else "sync_access_probe.py"
+        report = server.run(HERE / probe, {
             "registered_until": registration["window"][1] if registration else None,
             "pid": process["pid"], "config": expected, "steps": batch, "symbols": state.symbols,
             "views": state.views, "heads": state.heads, "owners": owners, "masks": masks, "previous": relay,
             "queries": {} if db else rows.sqlite_queries(),
+            **(read or {}),
         })
-        require(report["client_sha256"] == web.CLIENT_SHA and report["repo_count"] == len(state.rows["Repo"]) == 12,
+        count = read["repo_count"] if read else 12
+        require(report["client_sha256"] == web.CLIENT_SHA and report["repo_count"] == len(state.rows["Repo"]) == count,
                 "客户端文件或实际业务库数量不符")
         process.update(binary=server.evidence["binary"], socket=server.evidence["socket"], port=8082,
                        repo_count=report["repo_count"])
@@ -74,21 +80,26 @@ def execute(api, server, db, process, expected, phase, steps, state, result, rel
             # 签发值只在容器内解码。宿主内存中的一次性掩码与中继值都不进入报告。
             relay[k] = {"mask": key, "encoded": report["relay"][k], "sha256": report["issued"][k]}
         result["issued"].update(report["issued"])
+        require(not result["http"].keys() & report["http"].keys(), "HTTP 记录重复")
         result["http"].update(report["http"])
+        if read:
+            require(not result["polls"].keys() & report["polls"].keys(), "事件轮询记录重复")
+            result["polls"].update(report["polls"])
         observed = rows.fingerprint_rows(rows.sql.first.mysql_rows(db)) if db else report["rows"]
         rows.normalize(observed, result["issued"])
         state.check(api, batch, report["cases"], observed, report["http"])
         result["cases"].extend({**case, "phase": phase} for case in report["cases"])
 
 
-def run_profile(api, backend, root, db, uuid, source, factory, programs, name, spec):
+def run_profile(api, backend, root, db, uuid, source, factory, programs, name, spec, *, read=None):
     with TemporaryDirectory(prefix="sync-access-copy-") as tmp:
         current = Path(tmp) / "input"
         shutil.copytree(root, current)
         storage = data.storage(api, current)
         initial = api.digest([share.database(api, current, db), storage])
-        require(source.setdefault("v2_sha256", initial) == initial and storage == source["storage"],
-                "未恢复相同 v2 停写输入")
+        key = "input_sha256" if read else "v2_sha256"
+        require(source.setdefault(key, initial) == initial and storage == source["storage"],
+                "未恢复相同停写输入")
         seed = cc.substitute(spec.get("seed", []), spec["symbols"])
         if db:
             for stmt in seed:
@@ -106,17 +117,22 @@ def run_profile(api, backend, root, db, uuid, source, factory, programs, name, s
             make = None if phase == "after_c_handoff" else factory
             after = Path(tmp) / phase
             after.mkdir()
-            with (make or api.CServer)(current, db, **options(name)) as server:
+            instance = (make or api.CServer)(current, db, **options(name))
+            if read and read["notification"]:
+                # 固定为隔离网络内无监听的回环地址。此场景只核对通知签发。
+                instance.web_env.update(ENABLE_NOTIFICATION_SERVER="true",
+                                        INNER_NOTIFICATION_SERVER_URL="http://127.0.0.1:1")
+            with instance as server:
                 process = web.identify(api, server, backend, db, make is None, programs, expected)
                 result["processes"].append(process)
-                execute(api, server, db, process, expected, phase, spec[phase], state, result, relay, owners)
+                execute(api, server, db, process, expected, phase, spec[phase], state, result, relay, owners, read=read)
                 server.stop_and_export(after)
             result["stopped"][phase] = state.export(api, after, db, result["issued"], storage)
             current = after
         return result
 
 
-def check_trace(api, spec, run):
+def check_trace(api, spec, run, *, normalized=False):
     order = [(phase, step) for phase in PHASES for step in spec[phase]]
     require(len(order) == len(run["cases"]) and tuple(run["stopped"]) == PHASES
             and len(run["processes"]) == len(PHASES), "步骤、阶段或进程不完整")
@@ -128,8 +144,9 @@ def check_trace(api, spec, run):
         if "http" in step:
             http.add(name)
             record = run["http"][name]
+            wire = record["normalized_sha256"] if normalized else record["wire_sha256"]
             require(case["method"] == step["http"]["method"] and case["request"] == api.digest(step["http"])
-                    and case["raw"] == record["wire_sha256"] and record["request_sha256"]
+                    and case["raw"] == wire and record["wire_sha256"] and record["request_sha256"]
                     and case["size"] >= 0 and case["body_sha256"], f"{name} HTTP 记录缺失")
         else:
             request = step["rpc"]
@@ -178,20 +195,24 @@ def run(api, backend, candidate=None, *, sql_dir=None):
                     cc.compare(api, copies, {"backend": backend, "container": None})
                 stopped = {name: copies[-1]["stopped"] for name, copies in runs.items()}
                 require(api.digest(stopped) == STOPPED[backend], "停服后的行、模式、主键或对象与同端原版不符")
-        results = {}
-        for name, copies in runs.items():
-            cases, text = copies[0]["cases"], config(backend, name)
-            results[name] = {
-                "sha256": api.digest(cases), "cases": cases, "calls": len(cases), "config": text,
-                "config_sha256": hashlib.sha256(text.encode()).hexdigest(),
-                "historical_differences": [c["name"] for c in cases if c.get("historical_match") is False],
-                "instances": [{k: v for k, v in copy.items() if k != "cases"} for copy in copies],
-            }
-        return {"backend": backend, "candidate_checked": candidate is not None, "c_revision": share.REVISION,
-                "client": share.CLIENT, "client_sha256": web.CLIENT_SHA, "programs": programs,
-                "source": source, "profiles": results,
-                "sha256": api.digest({k: v["sha256"] for k, v in results.items()}),
-                "calls": sum(v["calls"] for v in results.values())}
+        return summary(api, backend, candidate, programs, source, runs)
+
+
+def summary(api, backend, candidate, programs, source, runs):
+    results = {}
+    for name, copies in runs.items():
+        cases, text = copies[0]["cases"], config(backend, name)
+        results[name] = {
+            "sha256": api.digest(cases), "cases": cases, "calls": len(cases), "config": text,
+            "config_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "historical_differences": [c["name"] for c in cases if c.get("historical_match") is False],
+            "instances": [{k: v for k, v in copy.items() if k != "cases"} for copy in copies],
+        }
+    return {"backend": backend, "candidate_checked": candidate is not None, "c_revision": share.REVISION,
+            "client": share.CLIENT, "client_sha256": web.CLIENT_SHA, "programs": programs,
+            "source": source, "profiles": results,
+            "sha256": api.digest({k: v["sha256"] for k, v in results.items()}),
+            "calls": sum(v["calls"] for v in results.values())}
 
 
 def main():
