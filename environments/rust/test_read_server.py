@@ -89,6 +89,7 @@ class ServerTest(unittest.TestCase):
             ("leading-zero-ttl", "127.0.0.1", 8082, "true", "web_token_expire_time=03\n", "false"),
             ("env-enabled", "127.0.0.1", 8082, "false", "", "true"),
             ("download-single", "127.0.0.1", 8082, "false", "worker_threads=1\n", None),
+            ("sync-quota", "127.0.0.1", 8082, "false", "[quota]\ndefault=1K\n", None),
             ("zip-expiry", "127.0.0.1", 8082, "false", "web_token_expire_time=1\n", None),
             ("zip-size-limit", "127.0.0.1", 8082, "false", "max_download_dir_size=1\n", None),
             ("zip-windows-encoding", "127.0.0.1", 8082, "false", "[zip]\nwindows_encoding=GBK\n", None),
