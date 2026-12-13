@@ -24,6 +24,7 @@ RANGES = {
     "large-file-ends-at-exact-byte": (LARGE - 1, LARGE - 1), "link-last-byte": (24, 24),
     "head-range": (0, 3), "mixed-case-range": (2, 4), "first-range-wins": (0, 1),
     "range-over-buffer": (LARGE - 65537, LARGE - 1), "svg-range": (0, 3), "after-abort": (0, 3),
+    "kelvin-range": (0, 3),
 }
 INVALID = {"unsatisfiable-position", "multiple-ranges-rejected", "reversed-range", "oversized-suffix",
            "range-trailing-space"}
@@ -140,7 +141,8 @@ def check_disposition(path, spec, headers, op, status):
     fallback = fallback.replace('"', "_").replace("\\", "_")
     kind = "attachment" if op == "download" or op == "download-link" and status == 200 else "inline"
     expected = f"{kind};filename*=utf-8''{quote(name, safe='')};filename=\"{fallback}\""
-    mime = {".txt": "text/plain; charset=gbk", ".svg": "image/svg+xml"}.get(ext.lower(), "application/octet-stream")
+    mime = {".txt": "text/plain; charset=gbk", ".svg": "image/svg+xml",
+            ".mkv": "video/x-matroska"}.get(ext.lower(), "application/octet-stream")
     require(headers.get("Content-Disposition") == expected and headers.get("Content-Type") == mime
             and headers.get("X-Content-Type-Options") == "nosniff"
             and headers.get("Content-Security-Policy") == ("sandbox" if ext.lower() == ".svg" else None),

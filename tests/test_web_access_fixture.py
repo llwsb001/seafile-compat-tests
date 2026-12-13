@@ -107,9 +107,47 @@ class WebAccessTests(unittest.TestCase):
         cases.append({"name": "after-concurrent", "result": "null"})
         result = {"cases": cases, "concurrent": concurrent, "issued": {"concurrent": "digest"}}
         fixture.check_observations("internal", result)
+        cases[-1]["result"] = "access"
+        with self.assertRaisesRegex(ValueError, "mysql C2 internal steps after-concurrent"):
+            fixture.check_observations("internal", result, "mysql C2 internal")
+        cases[-1]["result"] = "null"
         cases[-2]["result"] = "access"
         with self.assertRaisesRegex(ValueError, "并发消费"):
             fixture.check_observations("internal", result)
+
+    def test_concurrent_failure_identifies_the_first_bad_copy_without_leaking_replies(self):
+        api = SimpleNamespace(digest=API.digest, REVISION=fixture.share.REVISION)
+        spec = {"steps": fixture.profiles()["internal"]["steps"][-2:]}
+        labels = [f"consume-{i}" for i in range(1, 9)] + ["after-concurrent"]
+        request = api.digest(spec["steps"][0]["request"])
+
+        def copy(index, successes):
+            outcomes = ["access"] * successes + ["null"] * (8 - successes)
+            cases = [{"name": name, "phase": "steps", "method": fixture.QUERY, "alias": None,
+                      "request": request, "result": value, "raw": "sensitive-response"}
+                     for name, value in zip(labels, [*outcomes, "null"])]
+            return {"cases": cases, "issued": {}, "input_sha256": "same", "processes": [{"container": index}],
+                    "concurrent": {"outcomes": outcomes, "connections": 8, "successes": successes,
+                                   "empty": 8 - successes}}
+
+        for i, role in enumerate(("C1", "C2", "candidate")):
+            copies = [copy(j, 1) for j in range(i)] + [copy(i, 3)]
+            with self.subTest(role=role), patch.object(fixture, "profiles", return_value={"internal": spec}), \
+                    patch.object(fixture.data, "prepare", return_value=(None, {})), \
+                    patch.object(fixture, "run_profile", side_effect=copies) as replay, \
+                    self.assertRaises(ValueError) as exc:
+                fixture.run(api, "sqlite", candidate=object())
+            self.assertEqual(replay.call_count, i + 1)
+            self.assertEqual(str(exc.exception), f"sqlite {role} internal steps consume 8 连接并发消费不符，成功 3，空 5")
+
+    def test_probe_never_echoes_concurrent_client_exceptions(self):
+        payload = {"pid": 5, "config": "", "override": None, "steps": [{"concurrent": True}]}
+        with patch.object(probe.rpc, "client_for", return_value=None), patch.object(probe, "identity"), \
+                patch.object(probe, "consume", side_effect=ValueError("sensitive-request")) as consume, \
+                self.assertRaises(rpc.MatrixError) as exc:
+            probe.run(payload)
+        consume.assert_called_once()
+        self.assertEqual(str(exc.exception), "consume 并发消费未完成")
 
     def test_historical_result_cannot_replace_new_c_observations(self):
         name = "env-enabled"

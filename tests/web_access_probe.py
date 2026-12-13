@@ -97,7 +97,10 @@ def run(payload):
     start = None
     for step in payload["steps"]:
         if step.get("concurrent"):
-            replies, output["concurrent"] = consume(pid, step, tokens)
+            try:
+                replies, output["concurrent"] = consume(pid, step, tokens)
+            except Exception:
+                raise rpc.MatrixError("consume 并发消费未完成") from None
             output["cases"].extend(replies)
             continue
         if step.get("wait_seconds"):

@@ -52,7 +52,7 @@ class PlanTests(unittest.TestCase):
                         self.assertEqual(actual[i + 1]["rpc"], fixture.STATS)
                 self.assertEqual(actual[-2]["rpc"], fixture.STATS)
                 self.assertEqual(actual[-1]["rpc"], ["pop_event", "seaf_server.event"])
-        self.assertEqual(counts, {"internal": [149, 9, 15], fixture.LIFE: [23, 5],
+        self.assertEqual(counts, {"internal": [153, 9, 15], fixture.LIFE: [23, 5],
                                   fixture.ACCOUNT: [16, 8], fixture.EXPIRY: [13]})
 
     def test_configuration_and_input_sizes(self):
@@ -67,6 +67,16 @@ class PlanTests(unittest.TestCase):
         self.assertEqual({k: len(v) for k, v in inputs.items()},
                          {"small_source": 25, "large_source": 9437189, "empty_source": 0})
         self.assertEqual(http.digest(http.SEALED), "49a79673ffa3a230ad490d605e2558e0c0647034c3f3fefdaf9680d88de4edb9")
+
+    def test_kelvin_view_uses_the_same_encoded_name_and_checks_each_event(self):
+        steps = fixture.plan()["internal"]["steps"]
+        path = "/files/{view}/a.m%E2%84%AAv"
+        self.assertEqual([s for s in steps if s["name"].startswith("kelvin-")], [
+            fixture.get("kelvin-full", path),
+            {"name": "kelvin-full-stats", "rpc": fixture.STATS},
+            fixture.get("kelvin-range", path, {"Range": "bytes=0-3"}),
+            {"name": "kelvin-range-stats", "rpc": fixture.STATS},
+        ])
 
     def test_trace_requires_order_actual_http_and_stop(self):
         step = fixture.get("block-wrong-op", fixture.BLOCK, connection="silent")
@@ -137,6 +147,29 @@ class WireTests(unittest.TestCase):
             http.check_disposition(path, {}, header, "downloadblks", 200)
         with self.assertRaises(ValueError):
             http.check_disposition(path, spec, {**header, "Content-Type": "text/plain"}, "downloadblks", 200)
+
+    def test_kelvin_mime_keeps_the_encoded_filename_and_ascii_fallback(self):
+        payload = probe.bodies(fixture.plan()["internal"]["inputs"])["small_source"]
+        disposition = "inline;filename*=utf-8''a.m%E2%84%AAv;filename=\"download\""
+        for name, status, body, event in (("kelvin-full", 200, payload, 25), ("kelvin-range", 206, payload[:4], 0)):
+            headers = {"Content-Length": str(len(body)), "Content-Type": "video/x-matroska",
+                       "Content-Disposition": disposition, "X-Content-Type-Options": "nosniff"}
+            if status == 200:
+                headers["Access-Control-Allow-Origin"] = "*"
+            else:
+                headers.update({"Accept-Ranges": "bytes", "Content-Range": "bytes 0-3/25"})
+
+            def check(h, data):
+                return http.check_body(name, status, h, data, fixture.KELVIN, {}, "view", payload)
+
+            self.assertEqual(check(headers, body), event)
+            for wrong in ({"Content-Type": "application/octet-stream"},
+                          {"Content-Disposition": disposition.replace("download", "download.mkv")},
+                          {"Content-Disposition": disposition.replace("a.m%E2%84%AAv", "a.mkv")}):
+                with self.subTest(name=name, wrong=wrong), self.assertRaises(ValueError):
+                    check({**headers, **wrong}, body)
+            with self.assertRaises(ValueError):
+                check(headers, b"\0" + body[1:])
 
     def test_range_payload_boundary_and_statistic(self):
         payload = probe.bodies(fixture.plan()["internal"]["inputs"])["large_source"]
