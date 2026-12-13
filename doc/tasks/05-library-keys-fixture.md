@@ -28,7 +28,7 @@ SQLite 和 MySQL 分别在本端用相同输入还原两份独立原版自比，
 
 ## 回放内容
 
-[同端回放](../../tests/library_keys_fixture.py)与[镜像内探针](../../tests/library_keys_probe.py)固定在 `437bbfb7eb7f107b56d84f68d909b9c9f6a342ae`。
+[同端回放](../../tests/library_keys_fixture.py)与[镜像内探针](../../tests/library_keys_probe.py)固定在 `a78479901b3bb6698e7b75d4e6f949e3450da6ae`。
 
 - 冻结 v5 的请求、预期响应、密文归档和 v2 的 ccnet 副本均校验摘要。SQLite 直接使用隔离副本，MySQL 先执行锁定提交的建库脚本，再导入合成业务行。每端用 18 次原版调用生成、创建和解锁 v2、v3、v4 三个新库，停服后分别还原两份相同输入。
 - 每份副本按顺序运行下表四个进程，停服导出后再交接。进程核对镜像、网络、配置、可执行文件路径与摘要、服务名、socket 对端 PID 及客户端摘要。原版 Python 客户端每步发起一次真实调用，检查实际参数、原始响应的紧凑 JSON、字段顺序、返回类型与 Python 解码。
@@ -51,11 +51,11 @@ SQLite 和 MySQL 分别在本端用相同输入还原两份独立原版自比，
 
 | 后端 | 两份独立原版自比 | 本次输入 SHA-256 | 完整报告 SHA-256（含末尾换行） |
 | --- | --- | --- | --- |
-| SQLite | 每份 131 步通过，含原版接管及重启 | `6a358ef2aca67d326bfa28cbcd2df8587f3901167b5ca1b2517e4fd2dc57b7a9` | `64c40ea074ffb4b2be49fa9b1af64a95a258d25d95eb602b55c74b67c40c46a2` |
-| MySQL 8.4.13 | 每份 131 步通过，含原版接管及重启 | `513b345e28b7579e36b90e74a909476943bf63b2c09fff4f7c245bca1fb47887` | `3ce48e3355969fa4be9cc90b7ddde96491d550e6d02448f893f7e1bb0ea65eee` |
+| SQLite | 每份 131 步通过，含原版接管及重启 | `94012bb6d0652a01a80a22c0c674204543f797ee91389151e74450fa740110e2` | `a279d5c2c3821c6ba1323e6f903d6086e898eb786569d8548a2ab54a575b4f99` |
+| MySQL 8.4.13 | 每份 131 步通过，含原版接管及重启 | `08d43729b93abdedd67cecb7042aa8561036471d81566447dc609621588865f3` | `a32de1c4537db9662e6befea2fd6e742dce389ab85accdcf986256b1d3a1a747` |
 
 两端独立核对后，每份均有 85 次成功和 46 次预期错误，其中 36 次返回 500，10 次返回 503。造数 18 步的摘要均为 `e38733930821bbdb24abc7440b816cfc01b634d8dbe347de5d29667a8b7c7311`，每份 131 步的 `replay.digest(report["cases"])` 均为 `89173f8c4b7932be919c3bb9363a570fe2d2986d23201dae8263dfff1acda45a`。输入和整份报告包含本轮新建库的对象摘要和实例信息，再次运行时会变化。
 
-Python 3.15.2 下 `tests` 的 284 项和 `environments/rust` 的 10 项测试通过。[7 项专项单测](../../tests/test_library_keys_fixture.py)覆盖冻结输入、v1 有效前缀、动态字段顺序和重复值、密文解密核对、原文与解码、接管副作用以及原版自比失败时禁止启动候选。
+Python 3.15.2 下 `tests` 的 285 项和 `environments/rust` 的 10 项测试通过。[8 项专项单测](../../tests/test_library_keys_fixture.py)覆盖冻结输入、v1 有效前缀、动态字段顺序和重复值、密文解密核对、原文与解码、动态对象携带错误或解码失败、接管副作用以及原版自比失败时禁止启动候选。
 
 **本页未验收**　SQLite 和 MySQL 的 Rust 候选、C 接管 Rust 生成结果、真实时钟下的缓存到期均由 Rust 仓库独立运行和记录。本页只计原版自比，重启清空不计为自然到期。
