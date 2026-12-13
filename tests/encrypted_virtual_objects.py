@@ -55,12 +55,28 @@ def summary(commit, size, count):
             "params": commit.get("pwd_hash_params"), "size": size, "file_count": count}
 
 
+def frozen_keys(profile):
+    """每个来源的 v5 固定预期独立于待验进程，重复样本的两项摘要必须一致。"""
+    expected = {}
+    for alias in plan.ORIGINS:
+        if alias == "plain":
+            continue
+        rid = profile.symbols[alias]
+        checks = [i["expected"]["decryption"] for i in profile.steps["steps"]
+                  if i.get("decrypt") and i["request"][:2] == [keys.GET, rid]]
+        pairs = {(c["key_sha256"], c["iv_sha256"]) for c in checks}
+        require(len(pairs) == 1, f"{alias} 冻结数据密钥预期缺失或冲突")
+        expected[alias] = pairs.pop()
+    return expected
+
+
 class State:
     def __init__(self, api, root, db):
         self.rows, self.other, self.counters = sql.stopped(api, root, db)
         self.files = base.files(api, root)
-        frozen = keys.plan(api).symbols
-        self.symbols = {k: frozen[k] for k in (*plan.ORIGINS, "v1", "password", "wrong")}
+        frozen = keys.plan(api)
+        self.expected_keys = frozen_keys(frozen)
+        self.symbols = {k: frozen.symbols[k] for k in (*plan.ORIGINS, "v1", "password", "wrong")}
         self.keys, self.commits, self.entries = {}, {}, {}
         self.views, self.origins, self.payload, self.block = {}, {}, {}, None
         for alias in plan.ORIGINS:

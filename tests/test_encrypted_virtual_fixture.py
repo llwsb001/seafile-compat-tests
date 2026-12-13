@@ -52,6 +52,7 @@ class ProtocolTest(unittest.TestCase):
         item = item_named("argon-key")
         req = f.cc.substitute(item["request"], state.symbols)
         key = {"iv": secrets.token_hex(16), "key": secrets.token_hex(32)}
+        state.expected_keys = {"v4-argon2id": (rpc.sha(key["key"]), rpc.sha(key["iv"]))}
         call = {"request": API.digest(req), "text": f.first.compact({"ret": dict(key=key["key"], iv=key["iv"])}),
                 "typed": {"ret": key}}
         raw, stable = f.response(item, call, state, [], None)
@@ -66,6 +67,29 @@ class ProtocolTest(unittest.TestCase):
             wrong = dict(key, **{name: secrets.token_hex(len(key[name]) // 2)})
             with self.assertRaisesRegex(ValueError, "数据密钥"):
                 f.response(item, {"text": json.dumps({"ret": wrong})}, state, [], None)
+
+    def test_matching_wrong_keys_for_origin_and_view_are_rejected_before_redaction(self):
+        good = {"key": secrets.token_hex(32), "iv": secrets.token_hex(16)}
+        expected = {"v3": (rpc.sha(good["key"]), rpc.sha(good["iv"]))}
+        for fields in (("key",), ("iv",), ("key", "iv")):
+            wrong = dict(good, **{field: secrets.token_hex(len(good[field]) // 2) for field in fields})
+            call = {"text": f.first.compact({"ret": wrong}), "typed": {"ret": wrong}}
+            state = SimpleNamespace(symbols={}, keys={}, expected_keys=expected)
+            for name in ("magic3-key", "v3-key"):
+                with self.subTest(name=name, fields=fields), self.assertRaisesRegex(ValueError, "数据密钥"):
+                    f.response(item_named(name), call, state, [], None)
+            self.assertFalse(state.keys)
+
+    def test_frozen_decryption_expectations_are_complete_and_consistent(self):
+        profile = f.keys.plan(API)
+        self.assertEqual(set(m.frozen_keys(profile)), set(s.ORIGINS) - {"plain"})
+        steps = profile.steps["steps"]
+        sample = next(i for i in steps if i.get("decrypt") and i["request"][1] == profile.symbols["v4"])
+        with patch.dict(sample["expected"]["decryption"], iv_sha256="0" * 64), self.assertRaises(ValueError):
+            m.frozen_keys(profile)
+        profile.steps["steps"] = [i for i in steps if not i.get("decrypt")]
+        with self.assertRaises(ValueError):
+            m.frozen_keys(profile)
 
     def test_bad_reference_or_input_digest_stops_before_start(self):
         with patch.object(f, "prepare") as prepare:

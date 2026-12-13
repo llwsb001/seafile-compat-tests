@@ -64,6 +64,11 @@ def response(item, call, state, commits, end):
         # 一个来源及其不同视图必须解出同一数据密钥，不能共用缓存条目。
         alias = item["alias"]
         source = spec.VIEWS.get(alias, alias)
+        # 在首次观测进入缓存和脱敏之前校验冻结值，避免来源、视图一起返回相同的错误值。
+        value = json.loads(call["text"]).get("ret")
+        require(isinstance(value, dict) and all(isinstance(value.get(k), str) for k in ("key", "iv"))
+                and tuple(hashlib.sha256(value[k].encode()).hexdigest() for k in ("key", "iv"))
+                == state.expected_keys[source], f"{alias} 数据密钥与冻结样本不符")
         return lib.response(dict(item, alias=source), call, state, [], [])
     if item["name"] == "origin-event":
         origin = commits[-1]
