@@ -134,6 +134,25 @@ class FormatTest(unittest.TestCase):
                 with self.assertRaisesRegex(rpc.MatrixError, "旧对象"):
                     changes(root, previous, [IDS[A]])
 
+    def test_reject_equivalent_json_in_different_physical_streams(self):
+        with patch.object(sys, "path", [str(f.HERE), *sys.path]):
+            changes = runpy.run_path(str(f.HERE / "v0_transfer_probe.py"))["changes"]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # no-folder 预检后留下的是有块的文件对象，尽管从未发布目录，也必须逐字核对。
+            item = m.m.plain_file(32)
+            data = m.m.model.file_data(32, item["blocks"])
+            path = root / v0.path("fs", IDS[P], item["id"])
+            path.parent.mkdir(parents=True)
+            standard = zlib.compress(data)
+            path.write_bytes(standard)
+            self.assertTrue(changes(root, {}, [])["added"])
+            for bad in (zlib.compress(data, 0), standard + b"extra"):
+                self.assertEqual(zlib.decompress(bad), data)
+                path.write_bytes(bad)
+                with self.subTest(size=len(bad)), self.assertRaisesRegex(rpc.MatrixError, "压缩字节"):
+                    changes(root, {}, [])
+
 
 class PlanTest(unittest.TestCase):
     def test_three_directions_copy_and_move_and_same_repo(self):
@@ -179,10 +198,17 @@ class PlanTest(unittest.TestCase):
                            lease_break=t.reason == "canceled", commits=[dict(alias=a) for a in t.changed])
                       for t in f.WRITES[phase]]
             phases[phase] = dict(before={}, views={}, files={}, writes=writes, storage={}, rows_sha256="db",
-                                 other_sha256="other", counters_sha256="counters")
+                                 other_sha256="other", counters_sha256="counters", fs_blocks_sha256="a" * 64)
         report = dict(phases=phases, cases=cases, input_sha256=API.digest(["db", {}]),
                       processes=[{"container": phase} for phase in f.PHASES])
         self.assertEqual(f.compare(API, "sqlite", seed, [report]), API.digest(cases))
+        different = deepcopy(report)
+        for process in different["processes"]:
+            process["container"] += "-other"
+        for row in different["phases"].values():
+            row["fs_blocks_sha256"] = "b" * 64
+        with self.assertRaisesRegex(ValueError, "物理摘要"):
+            f.compare(API, "sqlite", seed, [report, different])
         for change in ("cancel", "reverse", "restart", "shared"):
             bad = deepcopy(report)
             writes = {w["name"]: w for w in bad["phases"]["steps"]["writes"]}

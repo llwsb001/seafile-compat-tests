@@ -23,7 +23,12 @@ def changes(root, previous, legacy):
         item = added[key] = {"sha256": seen[key]}
         kind, rid, _, _ = key.split("/")
         if kind == "fs" and rid not in legacy:
-            item["fs"] = zlib.decompress(file.read_bytes()).decode()
+            # 锁定 C 的 lib/utils.c:2348–2382 使用默认压缩和 Z_FINISH。
+            # 在同一镜像里复算，连失败传输留下的孤立文件和流后多余字节一并检查。
+            encoded = file.read_bytes()
+            raw = zlib.decompress(encoded)
+            require(zlib.compress(raw) == encoded, "v1 FS 压缩字节不符")
+            item["fs"] = raw.decode()
         if kind == "commits":
             item["root"] = json.loads(file.read_bytes())["root_id"]
     require(previous.items() <= seen.items(), "旧对象被覆盖或删除")

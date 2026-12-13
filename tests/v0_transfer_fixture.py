@@ -227,10 +227,13 @@ def compare(api, backend, seed, copies):
                         and tuple(c["alias"] for c in write["commits"]) == change.changed,
                         f"{change.name} 进度、取消时序或提交顺序不符")
             require(row["files"] == copies[0]["phases"][phase]["files"], "副本间文件或块的摘要及顺序不符")
+            require(row["fs_blocks_sha256"] == copies[0]["phases"][phase]["fs_blocks_sha256"],
+                    "副本间 FS 或块的物理摘要不符")
             before = row["views"]
         for first, second in (PHASES[:2], PHASES[2:]):
             require(all(phases[first][k] == phases[second][k] for k in
-                        ("storage", "views", "files", "rows_sha256", "other_sha256", "counters_sha256")),
+                        ("storage", "views", "files", "rows_sha256", "other_sha256", "counters_sha256",
+                         "fs_blocks_sha256")),
                     "重启后对象、业务行或主键改变")
     return cc.compare(api, copies, {"backend": backend, "container": source["process"]["container"]})
 

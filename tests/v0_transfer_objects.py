@@ -49,6 +49,15 @@ class State(m.State):
         for alias in self.commits:
             self.refresh(alias)
 
+    def export(self, api, root, db):
+        report = super().export(api, root, db)
+        # 父类已把停服后逐文件的实际摘要与 self.objects 整体核对。
+        # 同一快照内传输保留来源 mtime，只排除含独立创建时间的提交。
+        report["fs_blocks_sha256"] = api.digest(sorted(
+            (path, digest) for path, digest in self.objects.items() if path.startswith(("fs/", "blocks/"))
+        ))
+        return report
+
     def refresh(self, alias):
         super().refresh(alias)
         view = self.views[alias]
