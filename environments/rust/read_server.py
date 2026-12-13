@@ -26,12 +26,13 @@ V5_QUOTA = (
 V8_HISTORY = "ce0ac963d99bbfb736a5323f105744f9b34f54f2f2292736a59e6c6f516e8e82"
 WEB_COPY = "[web_copy]\nmax_files=3\nmax_size=1\n"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
-ZIP_PROFILES = {
+WEB_SETTINGS = {
+    "download-single": "worker_threads=1\n",
     "zip-expiry": "web_token_expire_time=1\n",
     "zip-size-limit": "max_download_dir_size=1\n",
     "zip-windows-encoding": "[zip]\nwindows_encoding=GBK\n",
 }
-WEB_PROFILES = ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix", *ZIP_PROFILES)
+WEB_PROFILES = ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix", *WEB_SETTINGS)
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
     "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
@@ -70,7 +71,7 @@ def web_config(profile):
               f"use_go_fileserver={str(external).lower()}\n")
     if profile == "leading-zero-ttl":
         config += "web_token_expire_time=03\n"
-    config += ZIP_PROFILES.get(profile, "")
+    config += WEB_SETTINGS.get(profile, "")
     env = {}
     if external or profile == "env-enabled":
         env["ENABLE_GO_FILESERVER"] = "true" if profile == "env-enabled" else "false"
