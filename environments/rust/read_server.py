@@ -55,11 +55,12 @@ def network_options(mysql_id, mysql_env):
 
 def web_config(profile):
     """与原版适配器共用固定场景名称，禁止传任意配置片段或环境变量。"""
-    if profile is not None and profile not in ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt"):
+    if profile is not None and profile not in ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix"):
         raise ValueError("未知的 Web 回放配置")
+    host = "unix:/tmp/seaf/http.sock" if profile == "http-unix" else "127.0.0.1"
     port = 18082 if profile == "http-alt" else 8082
     external = profile in ("lifecycle", "leading-zero-ttl")
-    config = (f"[fileserver]\nhost=127.0.0.1\nport={port}\n"
+    config = (f"[fileserver]\nhost={host}\nport={port}\n"
               f"use_go_fileserver={str(external).lower()}\n")
     if profile == "leading-zero-ttl":
         config += "web_token_expire_time=03\n"
