@@ -141,6 +141,15 @@ def observe(client, step, symbols, output, masks, pending):
     return case
 
 
+def wait_past_registration(latest):
+    # 两个时间源都必须超过首次请求的最后一秒，不能只等固定毫秒数。
+    def advanced():
+        sec, ns = clocks()
+        return min(sec, ns // 1_000_000_000) > latest
+
+    wait_for(advanced, "设备登记后时钟没有前进")
+
+
 def run(payload):
     from c_identity import listeners
 
@@ -164,6 +173,8 @@ def run(payload):
         try:
             if "http" in step:
                 require(pending is None, "未先核对上一次事件")
+                if name == "update-device":
+                    wait_past_registration(payload["registered_until"])
                 case, record, event = exchange(step, symbols, payload["heads"], payload["views"], payload["owners"])
                 result["http"][name] = record
                 if event:

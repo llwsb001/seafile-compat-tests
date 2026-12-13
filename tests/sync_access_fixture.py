@@ -57,7 +57,9 @@ def execute(api, server, db, process, expected, phase, steps, state, result, rel
         api.docker("cp", source, f"{server.container_id}:/tmp/{source.name}")
     for batch in batches(steps):
         masks = {s["capture"]: secrets.token_hex(40) for s in batch if "rpc" in s and "capture" in s}
+        registration = result["http"].get("new-device")
         report = server.run(HERE / "sync_access_probe.py", {
+            "registered_until": registration["window"][1] if registration else None,
             "pid": process["pid"], "config": expected, "steps": batch, "symbols": state.symbols,
             "views": state.views, "heads": state.heads, "owners": owners, "masks": masks, "previous": relay,
             "queries": {} if db else rows.sqlite_queries(),
@@ -137,6 +139,10 @@ def check_trace(api, spec, run):
                 issued.add(step["capture"])
                 require(case["alias"] == step["capture"] and case["result"] == "issued", "签发记录不完整")
     require(http == run["http"].keys() and issued == run["issued"].keys(), "HTTP 或签发记录多余或缺失")
+    if "update-device" in http:
+        first, second = (run["http"][name] for name in ("new-device", "update-device"))
+        require(first["window"][1] < second["window"][0] and first["sync_time"] < second["sync_time"],
+                "设备两次登记的窗口重叠或同步时间未递增")
 
 
 def run(api, backend, candidate=None, *, sql_dir=None):

@@ -155,6 +155,13 @@ class WireTests(unittest.TestCase):
         self.assertNotEqual(seen[0]["raw"], seen[1]["raw"])
         self.assertEqual(seen[0]["decoded"], seen[1]["decoded"])
 
+    def test_update_waits_for_both_clocks_to_pass_registration(self):
+        samples = [[120, 120_000_000_000], [120, 121_000_000_000],
+                   [121, 120_999_999_999], [121, 121_000_000_000]]
+        with patch.object(probe, "clocks", side_effect=samples) as clocks:
+            probe.wait_past_registration(120)
+        self.assertEqual(clocks.call_count, len(samples))
+
     def test_event_uses_origin_and_actual_terminal_name(self):
         step = step_named(p.LIVE, "virtual-readonly-allows-download")
         symbols = dict(PLANS[p.LIVE]["symbols"], virtual_token=secrets.token_hex(20))
@@ -201,6 +208,22 @@ class StateTests(unittest.TestCase):
         self.assertEqual(record[step["name"]]["sync_time"], 120)
         self.assertEqual(rows.stable(observed)[rows.PEERS][0][5], 0)
         self.assertEqual(observed[rows.PEERS][0][5], 120)
+
+    def test_update_cannot_reuse_initial_sync_time_even_within_the_window(self):
+        step = step_named(p.BASE, "update-device")
+        peer = [1, "sync_token", "c" * 40, "127.0.0.1", "桌面+端", 120, "9.0.1"]
+        self.state.rows[rows.PEERS] = [peer]
+        updated = [*peer[:3], "192.0.2.19", peer[4], 120, "9.0.2"]
+        record = {"update-device": {"window": [120, 121]}}
+        observed = dict(self.state.rows, **{rows.PEERS: [updated]})
+        with self.assertRaisesRegex(ValueError, "时间未更新"):
+            self.state.check(API, [step], [{}], observed, record)
+        record["update-device"]["window"] = [121, 121]
+        with self.assertRaises(ValueError):
+            self.state.check(API, [step], [{}], observed, record)
+        updated[5] = 121
+        self.state.check(API, [step], [{}], observed, record)
+        self.assertEqual(peer[5], 121)
 
     def test_stopped_export_rejects_changed_storage_and_unrelated_database(self):
         storage = fixture.data.storage(API, self.root)

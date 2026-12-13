@@ -90,6 +90,7 @@ class State:
         if step["name"] == "update-device":
             # 原版仅刷新 IP、时间与版本，不改首次登记的设备标识和名称。
             peer, = self.rows[PEERS]
+            require(stamp > peer[5], "设备同步时间未更新")
             peer[3], peer[5], peer[6] = "192.0.2.19", stamp, http["client_ver"]
         else:
             sql.insert(self.rows, self.counters, PEERS, alias, http["client_id"], "127.0.0.1",
