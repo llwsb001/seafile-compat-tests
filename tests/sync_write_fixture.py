@@ -1,6 +1,7 @@
 """在两份同端锁定原版和可选候选上回放同步上传、快进、合并及原版接管。"""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 from pathlib import Path
 import runpy
@@ -53,7 +54,7 @@ def replay_batch(api, server, db, proc, batch, view, relay, result):
     return report["cases"]
 
 
-def run_copy(api, backend, seed, factory, programs, name, spec, observe=None):
+def run_copy(api, backend, seed, factory, programs, name, spec, observe=None, hub=None):
     with TemporaryDirectory(prefix="sync-write-copy-") as tmp, cc.sandbox(api, seed.snapshot) as db:
         current = Path(tmp) / "input"
         shutil.copytree(seed.root, current)
@@ -71,7 +72,10 @@ def run_copy(api, backend, seed, factory, programs, name, spec, observe=None):
             make = None if phase == "after_c_handoff" else factory
             after = Path(tmp) / phase
             after.mkdir()
-            instance = (make or api.CServer)(current, db, **options)
+            # 只有合并所在的首启需要 Seahub。重启和原版接管不应再次生成冲突名。
+            live = hub is not None and phase == "steps"
+            settings = {"web_profile": "hub-root"} if live else options
+            instance = (make or api.CServer)(current, db, **settings)
             capture = observe(api, instance, name, phase) if observe else None
             with instance as server:
                 proc = web.identify(api, server, backend, db, make is None, programs, config(backend, name))
@@ -79,14 +83,17 @@ def run_copy(api, backend, seed, factory, programs, name, spec, observe=None):
                 connect(api, server)
                 if capture:
                     capture.start()
-                for batch in plans.batches(spec[phase]):
-                    try:
-                        cases = replay_batch(api, server, db, proc, batch, view, relay, result)
-                    except subprocess.CalledProcessError:
-                        raise ValueError(f"{batch[-1]['name']} 所在批次容器回放失败") from None
-                    except (ValueError, TimeoutError) as exc:
-                        raise type(exc)(f"{batch[-1]['name']} 所在批次未通过，{exc}") from exc
-                    result["cases"].extend({**case, "phase": phase} for case in cases)
+                with hub.Capture(api, server, backend) if live else nullcontext() as session:
+                    for batch in plans.batches(spec[phase]):
+                        try:
+                            cases = replay_batch(api, server, db, proc, batch, view, relay, result)
+                        except subprocess.CalledProcessError:
+                            raise ValueError(f"{batch[-1]['name']} 所在批次容器回放失败") from None
+                        except (ValueError, TimeoutError) as exc:
+                            raise type(exc)(f"{batch[-1]['name']} 所在批次未通过，{exc}") from exc
+                        result["cases"].extend({**case, "phase": phase} for case in cases)
+                if live:
+                    proc["seahub"] = session.result
                 if capture:
                     result.setdefault("notifications", {})[phase] = capture.sync(view.repo, result)
                 server.stop_and_export(after)
@@ -115,9 +122,10 @@ def check_trace(api, spec, run):
             "原版接管读回改变业务行或对象")
 
 
-def run(api, backend, candidate=None, *, sql_dir=None, observe=None):
+def run(api, backend, candidate=None, *, sql_dir=None, observe=None, hub=None):
     require(api.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "原版或数据库后端不符")
-    profiles, programs, containers, databases, issued = plans.plan(), {}, set(), set(), set()
+    profiles = plans.plan() if hub is None else {plans.CONFLICT: plans.plan(nickname=hub.NICKNAME)[plans.CONFLICT]}
+    programs, containers, databases, issued = {}, set(), set(), set()
     runs = {name: [] for name in profiles}
     with TemporaryDirectory(prefix="sync-write-") as tmp:
         root = Path(tmp)
@@ -138,7 +146,7 @@ def run(api, backend, candidate=None, *, sql_dir=None, observe=None):
                 copies = runs[name]
                 index = len(copies) + 1
                 try:
-                    result = run_copy(api, backend, seed, factory, programs, name, spec, observe)
+                    result = run_copy(api, backend, seed, factory, programs, name, spec, observe, hub)
                     check_trace(api, spec, result)
                     copies.append(result)
                     cc.compare(api, copies, {"backend": backend, "container": None})

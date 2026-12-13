@@ -155,7 +155,7 @@ def replay(snapshot, database):
     return {"cases": cases, "counts": dict(counts), "effects": {"accounts": len(set(users)), "credentials": len(users)}}
 
 
-def serve(pid):
+def serve(pid, *, setup=None):
     """在实际提供 HTTP 的 Django 进程中检查客户端和 socket，使用独立 SQLite。"""
     import django
     from django.conf import settings
@@ -173,6 +173,8 @@ def serve(pid):
     client = client_for(pid)
     require(client.check_permission(ORIGIN, "owner@example.test") == "rw" and client.peer == pid, "RPC 未连接到指定进程")
     call_command("migrate", run_syncdb=True, interactive=False, verbosity=0)
+    if setup is not None:
+        setup(settings)
     Path("identity.json").write_text(json.dumps({
         "hub_pid": os.getpid(), "peer_pid": client.peer, "client": rpcclient.__file__,
         "python": ".".join(map(str, sys.version_info[:3])),
@@ -215,12 +217,12 @@ def await_listener(process, port, name):
     raise ProbeError(name + " 未就绪")
 
 
-def run(payload, *, live_download=False):
+@contextmanager
+def session(pid, backend, *, observer="", script=__file__):
+    """一次回放独占的 Django、Redis 和工作目录，退出时一同回收。"""
     import redis
 
-    pid, backend, snapshot = payload["pid"], payload["backend"], payload["snapshot"]
-    require(type(pid) is int and pid > 0 and backend in ("sqlite", "mysql")
-            and snapshot in ("granted", "revoked"), "服务实例参数不符")
+    require(type(pid) is int and pid > 0 and backend in ("sqlite", "mysql"), "服务实例参数不符")
     require(sys.version_info[:3] == (3, 12, 12) and sys.executable == PYTHON, "解释器不符")
     require(os.environ["SEAFILE_CENTRAL_CONF_DIR"] == CONF and os.environ["SEAFILE_DATA_DIR"] == DATA
             and os.environ["CCNET_CONF_DIR"] == "/tmp/seaf/ccnet", "实例路径不符")
@@ -228,11 +230,6 @@ def run(payload, *, live_download=False):
     config.read(Path(CONF) / "seafile.conf")
     require(config["database"]["type"] == backend and not (Path(CONF) / "seahub_settings.py").exists(),
             "业务后端或 Seahub 配置不符")
-    scenario = replay
-    observer = ""
-    if live_download:
-        from seahub_live_download_probe import replay as scenario
-        observer = "from seahub_live_download_probe import observe_callbacks\nobserve_callbacks()\n"
     with TemporaryDirectory(prefix="hub-", dir="/tmp") as tmp:
         workspace = Path(tmp)
         database = workspace / "seahub.db"
@@ -248,15 +245,25 @@ def run(payload, *, live_download=False):
         with child(redis_args, workspace, env) as cache, redis.Redis(host=HOST, port=REDIS_PORT, socket_timeout=3) as r:
             await_listener(cache, REDIS_PORT, "Redis")
             require(r.ping() and r.dbsize() == 0, "Redis 初始状态不符")
-            with child([PYTHON, __file__, "--serve", str(pid)], workspace, env) as hub:
+            with child([PYTHON, script, "--serve", str(pid)], workspace, env) as hub:
                 await_listener(hub, HUB_PORT, "Seahub")
                 identity = json.loads((workspace / "identity.json").read_text())
                 require(identity["hub_pid"] == hub.pid and identity["peer_pid"] == pid, "进程不符")
                 require(request("/api2/ping/")[:2] == (200, "pong"), "Seahub 未就绪")
-                result = scenario(snapshot, database)
+                yield {"backend": backend, "pid": pid, "redis_pid": cache.pid, **identity}, database
                 require(hub.poll() is None and cache.poll() is None and r.dbsize() > 0, "Seahub 或独立缓存异常")
-                return {"snapshot": snapshot, "backend": backend, "pid": pid, "redis_pid": cache.pid,
-                        **identity, **result}
+
+
+def run(payload, *, live_download=False):
+    snapshot = payload["snapshot"]
+    require(snapshot in ("granted", "revoked"), "服务实例参数不符")
+    scenario = replay
+    observer = ""
+    if live_download:
+        from seahub_live_download_probe import replay as scenario
+        observer = "from seahub_live_download_probe import observe_callbacks\nobserve_callbacks()\n"
+    with session(payload["pid"], payload["backend"], observer=observer) as (identity, database):
+        return {"snapshot": snapshot, **identity, **scenario(snapshot, database)}
 
 
 if __name__ == "__main__":

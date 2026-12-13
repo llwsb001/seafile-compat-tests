@@ -37,7 +37,8 @@ def verify_merge(symbols, oid, period):
     require(period and type(stamp) is int and period[0] <= stamp <= period[1], "合并时间不在发布窗口内")
     obj = expected_merge(symbols, stamp)
     # 两个父引用都不参与 commit_id 的哈希。必须比较整个提交原文。
-    require(obj["commit_id"] == oid and data == json.dumps(obj).encode(), "合并提交 ID、父引用、元数据或原文不符")
+    require(obj["commit_id"] == oid and data == json.dumps(obj, ensure_ascii=False).encode(),
+            "合并提交 ID、父引用、元数据或原文不符")
     require(read.fs(repo, obj["root_id"]) == merged_root(symbols), "合并目录内容、顺序或冲突副本不符")
     return obj
 
