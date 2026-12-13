@@ -91,3 +91,19 @@ Python 3.15.2 运行 `tests` 的 257 项与 `environments/rust` 的 9 项测试�
 常规复验四份原版副本的 8 次来源移入视图均为先删除后回写的线性结果，造数、协议摘要和对象数与初版线性结果一致。单测共通过 262 项及 Rust 启停环境 9 项，包含 13 项复制移动专项测试。两个移动场景分别构造两种发布顺序下的线性及双亲对象，反例覆盖同基点不符、分支树或合并树错误、第二亲本对象缺失、缺少合并标记、错误基准、未发布的统计及发布超时。
 
 **常规复验局限**　这四份常规副本未再次自然触发双亲，不能从这些结果推断其出现频率。SQLite 不启用 MySQL 行锁控制。两个互不重叠路径之外的并发冲突、更多写入方或多次冲突重试仍待确认。
+
+### MySQL 双亲定向复验
+
+`0ba2760b1b4743a7ad142dbd6fbc8e188504a366` 增加隔离副本专用的行锁控制。只在两次来源移入视图时，独立事务用 `SELECT … FOR UPDATE` 锁定来源库的 master 并核实旧头。只发一次移动，观察到专用实例中有两个不同事务在 Branch 或 GCID 上等待后回滚放行。未观察到等待、未出现双亲、提交或映射与复算不一致均判失败。启动命令如下。
+
+```sh
+PYTHONPATH="$PWD/tests:$RUST" uv run --offline --no-cache python -B - <<'PY'
+from ci.baseline import replay
+import local_transfer_fixture
+print(replay.canonical(local_transfer_fixture.run(replay, "mysql", force_race=True)))
+PY
+```
+
+MySQL 8.4.13 的两份隔离 C 副本各通过 294 步。两份的两次移动均先发布删除，再由回写线程合并。重启写入后分别有 45 个提交、59 个 FS、1 个块，接管续写后为 50 个提交、67 个 FS、1 个块。4 个未直接发布的第二亲本分别从旧头复算，来源事件每份仍为 17 条。停服输入 SHA-256 为 `10f30fc4dc8f4a35887c0f31e5006475f05d95afcbfaae8672715647515bed97`，完整 JSON 报告含末尾换行的 SHA-256 为 `e13e8c18d5f5be2e2a47b267200fd263fe528ab73c616570ecaf5009b1592dbb`。协议摘要与常规复验一致。
+
+兼容单测 267 项、Rust 启停环境 9 项通过。仅定向覆盖专用 MySQL 实例，先回写再删除的顺序在本次定向复验中仍仅有构造测试。
