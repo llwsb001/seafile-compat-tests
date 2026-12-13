@@ -59,3 +59,43 @@ SQLite 和 MySQL 的两份 C 自比均通过，每份 278 步含 51 个预期错
 2. 首轮 SQLite 误将撤销个人权限后的读者视为无权限。核对冻结组 2 的成员及 C 回包后，确认该用户仍继承组读权限。修正预期，并增加无组权限、未获分享的用户对照，重新执行双端全流程。
 3. C 接管后通过虚拟库新增 `next.txt`，同内容重用原密文块及文件对象。虚拟库和来源各增加一个单亲提交及目录对象。保留直接写入后的即时采样，只读轮询至两边统计和 `base_commit` 收敛，最长 30 秒。核对来源更新事件、目录内容以及虚拟库 138 字节和来源库 194 字节的统计。
 4. 本表只记录两份原版自比及另起原版续写。Rust 候选和交还 C 的结果由 Rust 端独立记录。未在此场景验证并发创建、外层虚拟库单独改密、不同内容写入时的重新分块或存储故障。
+
+## 候选回写后交接
+
+提交 `f042dc8cd88cc9ad4840833c5d239d753a91daac` 增加同一场景的第二种交接顺序。两种模式都先检查两份独立 C 副本，传入候选时才另起第三份相同输入。每次交接都等待上个服务停服并导出，再从导出的业务行和对象启动后续进程。
+
+| 模式 | 第三份副本的前两阶段 | 第三阶段 81 步 | 末段 `verify` 46 步 |
+| --- | --- | --- | --- |
+| 默认 `write_before_handoff=False` | 候选创建和重启，151 步 | `after_c_handoff` 由原版续写并回写来源 | 原版重启、回读与解密 |
+| `write_before_handoff=True` | 候选创建和重启，151 步 | `before_c_handoff` 由候选续写并回写来源 | 原版接管、回读与解密 |
+
+两种模式都逐阶段核对二进制路径、进程、客户端、镜像与配置。独立检查报告中的各段程序 SHA-256，拒绝冒用原版、提前或延后交接、不同阶段更换候选产物。提交、分支、来源目录、基准、共享权限和缓存的预期共用同一份请求计划。末段分别从虚拟库和来源库读取新文件 ID，并用本次进程解锁后核对过的密钥解出同一密文块，校验明文摘要。
+
+以下命令只做原版自比。上文的 `RUST` 仍指向 Rust 主工作树。同一后端两种模式各自用原版造数。恢复第三阶段名称和用例名前缀后，要求所有请求、原文及客户端解码的规范化用例完全相同。
+
+```sh
+for backend in sqlite mysql
+do
+    PYTHONPATH="$PWD/tests:$RUST" uv run --offline --no-cache python -B - "$backend" <<'PY' || exit 1
+import sys
+from ci.baseline import replay
+import encrypted_virtual_fixture as fixture
+early = fixture.run(replay, sys.argv[1], write_before_handoff=True)
+normal = fixture.run(replay, sys.argv[1])
+restored = [dict(c, phase="after_c_handoff", name=c["name"].replace("before_c_handoff-", "after_c_handoff-", 1))
+            if c["phase"] == "before_c_handoff" else c for c in early["cases"]]
+assert normal["cases"] == restored
+for r in (early, normal):
+    print(sys.argv[1], r["calls"], r["sha256"], r["instances"][0]["input_sha256"], replay.digest(r))
+PY
+done
+```
+
+本次两个后端各自运行两种模式，每种各两份 C，每份 278 步，含 51 个预期错误。每种模式的 8 个服务进程均核实为原版且容器各不相同。默认模式仍为 `16f60651bf25437b39eabaf54a012df3dca8b1c02917428f8655b51e560d5d53`，新增模式为 `36cf0e86d81caf130c1116ac30e9aee5b6abf09cfac6ea7a0265408a7237c288`，恢复名称后逐条一致。原版造数及基础环境与上表相同，独立记录新输入和报告摘要。含新增模式切换与进程错位负对照的单测 304 项、Rust 启停适配 10 项均通过。候选实际执行和原版接管另由 Rust 端验收。
+
+| 后端 | 第三阶段 | 输入 SHA-256 | 完整报告 SHA-256 |
+| --- | --- | --- | --- |
+| SQLite | `before_c_handoff` | `218772325e8a4e3904dfceb3d650d078beff7beaa63eb602cf26c4f2c35b4832` | `c04fdb8a51709ca0ef524c4b1ba9287b1c76f9895829aa68f80a9129e948dedc` |
+| SQLite | `after_c_handoff` | `019c05ec7673a6218b37c6358d8f8e24842fed9e0cb7f3fadaa1743306ec13c2` | `071e48d941cb78bbb63ad58e8eae31b50053c99fd0c605ea868300edce194b31` |
+| MySQL | `before_c_handoff` | `9fa669476b8392c472ff88ca7cf59499ac9974e10dd060d9f0a23df50ca781ec` | `a3000187882fffffecfb07a8acb73e580253d0e7fbc39d25d83369b664176807` |
+| MySQL | `after_c_handoff` | `d20d8f6c2753cd788e921074b3c13da39ac3f1791937a7182cad0e6879e68804` | `4768385b654a464465a3b09fccea800f2949840681515d6c1e9a3058db5d40ab` |
