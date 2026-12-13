@@ -122,6 +122,35 @@ def baseline(server_repo, root, image, *, live_download=False):
                 del sys.modules[key]
 
 
+def run_live_suite(argv, description, kind, run, launcher):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--backend", choices=("sqlite", "mysql", "both"), default="both")
+    parser.add_argument("--server-repo", type=Path, help="Rust 主工作树")
+    parser.add_argument("--candidate", type=Path, help="已构建的 Linux seaf-server，省略时仅作 C 自比")
+    args = parser.parse_args(argv)
+    server_repo = args.server_repo or build.checkout_root().parent / "seafile-server-rs"
+    image = build.checked_image()
+    backends = ("sqlite", "mysql") if args.backend == "both" else (args.backend,)
+    with TemporaryDirectory(prefix="hub-launcher-") as tmp, \
+            launcher(server_repo, Path(tmp), image, live_download=True) as (api, sql_dir):
+        candidate = None
+        if args.candidate is not None:
+            server_class = runpy.run_path(str(RUNTIME / "read_server.py"))["ReadServer"]
+
+            def candidate(path, db, *, web_profile=None):
+                mysql = {"mysql_id": db.container_id, "mysql_env": db.env} if db is not None else {}
+                return server_class(path, args.candidate, image, web_profile=web_profile, **mysql)
+
+        results = {b: run(api, b, image, candidate, sql_dir=sql_dir) for b in backends}
+        if args.candidate is not None:
+            require(all(r["programs"]["candidate"] == api.file_sha256(args.candidate) for r in results.values()),
+                    "候选产物摘要不符")
+        print(api.canonical({
+            "kind": kind, "both_backends": args.backend == "both", "results": results,
+            "baseline": LIVE_BASELINE, "seahub": build.HUB, "requirements": build.LOCK, "image": image,
+        }))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", choices=("sqlite", "mysql", "both"), default="both")

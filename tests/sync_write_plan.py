@@ -42,7 +42,7 @@ def frames(raw, interrupted=False):
     return items
 
 
-def derive(spec):
+def derive(spec, nickname=None):
     symbols = spec["symbols"]
     bodies = {step["name"]: b64decode(step["http"]["body_base64"], validate=True)
               for phase in PHASES for step in spec[phase] if "body_base64" in step.get("http", {})}
@@ -73,7 +73,8 @@ def derive(spec):
     if symbols["left_filename"] == symbols["right_filename"]:
         stem, ext = symbols["right_filename"].rsplit(".", 1)
         stamp = datetime.fromtimestamp(symbols["right_mtime"], timezone.utc).strftime("%Y-%m-%d-%H-%M-%S")
-        symbols["conflict_name"] = f'{stem} (SFConflict {symbols["owner"]} {stamp}).{ext}'
+        author = symbols["owner"] if nickname is None else nickname
+        symbols["conflict_name"] = f"{stem} (SFConflict {author} {stamp}).{ext}"
     data = json.dumps(merged_root(symbols), sort_keys=True, ensure_ascii=False).encode()
     symbols["merge_root_id"] = hashlib.sha1(data).hexdigest()
 
@@ -115,7 +116,7 @@ def supplement(profiles):
     conflict["after_c_handoff"] += [get("handoff-head", "commit/HEAD"), get("handoff-merge", "commit/{merge}")]
 
 
-def plan():
+def plan(*, nickname=None):
     manifest = cc.frozen("v7/manifest.json", base.MANIFEST)
     profiles = cc.frozen("v7/sync-write.json", REQUESTS)["profiles"]
     history = cc.frozen("v7/sync-write.expected.json", HISTORY)
@@ -130,7 +131,7 @@ def plan():
             for step, answer in zip(spec[phase], history[name].get(phase, []), strict=True):
                 require(step["name"] == answer["name"] and ("http" in step) == ("http" in answer), "冻结步骤错位")
                 step["history"] = answer
-        derive(spec)
+        derive(spec, nickname if name == CONFLICT else None)
     supplement(profiles)
     for spec in profiles.values():
         for phase in PHASES:
