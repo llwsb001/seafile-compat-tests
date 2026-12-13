@@ -147,23 +147,53 @@ class ObjectTest(unittest.TestCase):
 
 def report(index, profile):
     phases = {}
-    for phase in f.PHASES:
-        handoff = phase in f.PHASES[2:]
+    sequence = f.sequence(profile)
+    for phase in sequence:
+        handoff = phase in sequence[2:]
         phases[phase] = {
             "views": {k: {"repo": f"{index}-{k}"} for k in s.VIEWS},
-            "origins": dict.fromkeys(s.ORIGINS, "source"), "commits": [1, 2] if phase == "after_c_handoff" else [],
+            "origins": dict.fromkeys(s.ORIGINS, "source"), "commits": [1, 2] if phase == sequence[2] else [],
             "storage": {"commits": 46 if handoff else 44}, "rows_sha256": "rows",
             "other_sha256": "unchanged", "counters_sha256": "counters"}
-    return {"processes": [{"container": f"{index}-{p}"} for p in f.PHASES], "phases": phases,
+    count = 3 if sequence == f.BEFORE else 2
+    return {"processes": [{"container": f"{index}-{p}", "sha256": "rust" if index == 2 and i < count else "c"}
+                          for i, p in enumerate(sequence)], "phases": phases,
             "cases": [{"phase": p, "name": p + "-" + i["name"], "method": i["request"][0]}
-                      for p in f.PHASES for i in profile[p]],
+                      for p in sequence for i in profile[p]],
             "mysql_uuid": f"sql-{index}", "input_sha256": "snapshot"}
 
 
 class CopiesTest(unittest.TestCase):
+    def test_both_modes_have_identical_calls_and_different_cutover(self):
+        default, alternate = f.plan(), f.plan(write_before_handoff=True)
+        self.assertEqual(default, f.plan(write_before_handoff=False))
+        self.assertEqual(list(default.values()), list(alternate.values()))
+        self.assertEqual(f.sequence(default), ("steps", "after_restart", "after_c_handoff", "verify"))
+        self.assertEqual(f.sequence(alternate), ("steps", "after_restart", "before_c_handoff", "verify"))
+        with self.assertRaises(ValueError):
+            f.plan(write_before_handoff="false")
+        with self.assertRaises(ValueError):
+            f.sequence({**alternate, "after_c_handoff": []})
+        seed = SimpleNamespace(info={"process": {"container": "setup", "sha256": "c"}})
+        for profile, third in ((default, "c"), (alternate, "rust")):
+            copies = [report(n, profile) for n in range(3)]
+            self.assertEqual([p["sha256"] for p in copies[2]["processes"]], ["rust", "rust", third, "c"])
+            self.assertEqual(f.compare(API, "sqlite", seed, profile, copies), API.digest(copies[0]["cases"]))
+            for index, stage, wrong in ((0, 2, "rust"), (1, 3, "rust"), (2, 0, "c"), (2, 1, "another"),
+                                        (2, 2, "c" if third == "rust" else "rust"), (2, 3, "rust")):
+                bad = deepcopy(copies)
+                bad[index]["processes"][stage]["sha256"] = wrong
+                with self.assertRaisesRegex(ValueError, "进程"):
+                    f.compare(API, "sqlite", seed, profile, bad)
+            bad = deepcopy(copies)
+            phase = f.sequence(profile)[2]
+            bad[-1]["phases"][phase]["commits"] = []
+            with self.assertRaisesRegex(ValueError, "续写"):
+                f.compare(API, "sqlite", seed, profile, bad)
+
     def test_missing_method_reused_process_or_restart_drift_rejected(self):
         profile = f.plan()
-        seed = SimpleNamespace(info={"process": {"container": "setup"}})
+        seed = SimpleNamespace(info={"process": {"container": "setup", "sha256": "c"}})
         copies = [report(n, profile) for n in range(3)]
         self.assertEqual(f.compare(API, "mysql", seed, profile, copies), API.digest(copies[0]["cases"]))
         for key, value in (("processes", copies[0]["processes"]), ("mysql_uuid", "sql-1"),
@@ -179,13 +209,15 @@ class CopiesTest(unittest.TestCase):
                 f.compare(API, "mysql", seed, profile, altered)
 
     def test_candidates_start_only_after_originals_agree(self):
-        with patch.object(f, "prepare", return_value=SimpleNamespace(info={})), \
-                patch.object(f, "run_copy", return_value={}) as run, \
-                patch.object(f, "compare", side_effect=ValueError("不同")):
-            with self.assertRaisesRegex(ValueError, "不同"):
-                f.run(API, "sqlite", object())
-            self.assertEqual(run.call_count, 2)
-            self.assertTrue(all(c.args[-1] is None for c in run.call_args_list))
+        for mode in (False, True):
+            with patch.object(f, "prepare", return_value=SimpleNamespace(info={})), \
+                    patch.object(f, "run_copy", return_value={}) as run, \
+                    patch.object(f, "compare", side_effect=ValueError("不同")):
+                with self.assertRaisesRegex(ValueError, "不同"):
+                    f.run(API, "sqlite", object(), write_before_handoff=mode)
+                self.assertEqual(run.call_count, 2)
+                self.assertTrue(all(c.args[-1] is None for c in run.call_args_list))
+                self.assertTrue(all(c.args[2] == f.plan(write_before_handoff=mode) for c in run.call_args_list))
 
 
 if __name__ == "__main__":

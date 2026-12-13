@@ -1,4 +1,4 @@
-"""冻结 v5 加密库造数，先复现两份原版，再向独立副本交付候选并让 C 续写。"""
+"""冻结 v5 加密库造数，先复现两份原版，再让候选与 C 分阶段交接。"""
 
 from copy import deepcopy
 import hashlib
@@ -15,7 +15,22 @@ model = SimpleNamespace(**runpy.run_path(str(HERE / "encrypted_virtual_objects.p
 merge = SimpleNamespace(**runpy.run_path(str(HERE / "virtual_merge_fixture.py")))
 base, lib, p, spec, keys = model.base, model.lib, model.p, model.plan, model.keys
 cc, fx, share, first, target, sql = base.cc, base.fx, base.share, base.first, base.target, base.sql
-PHASES, require, plan = base.PHASES, base.require, spec.plan
+PHASES, require = base.PHASES, base.require
+BEFORE = (*PHASES[:2], "before_c_handoff", "verify")
+
+
+def plan(*, write_before_handoff=False):
+    require(type(write_before_handoff) is bool, "交接模式必须为布尔值")
+    # 两种模式共用同一份请求及预期。仅第三阶段的名称和执行程序不同。
+    phases = BEFORE if write_before_handoff else PHASES
+    source = spec.plan()
+    return {"c_setup": source["c_setup"], **{new: source[old] for old, new in zip(PHASES, phases, strict=True)}}
+
+
+def sequence(profile):
+    phases = tuple(profile)[1:]
+    require(tuple(profile) == ("c_setup", *phases) and phases in (PHASES, BEFORE), "交接阶段或顺序不符")
+    return phases
 
 
 def batches(items):
@@ -67,15 +82,15 @@ def continue_writing(server, db, state, call, initial):
     before, rows = deepcopy(state.rows), initial
     deadline = time.monotonic() + 30
     while waiting := merge.pending(change, focused, rows):
-        require(time.monotonic() < deadline, f"等待接管回写超时 {waiting}")
+        require(time.monotonic() < deadline, f"等待虚拟库回写超时 {waiting}")
         time.sleep(1 if db is None else 0.15)
         rows = fx.poll(server, db)
     delta = server.run(HERE / "virtual_merge_probe.py", state.files)
     added = state.receive(delta["added"])
     commits = state.handoff(rows, added, call["window"], delta["time"])
-    require(not added, "接管后存在多余对象")
+    require(not added, "续写后存在多余对象")
     merge.immediate(before, initial, focused, [commits[0], dict(commits[1], alias="origin")])
-    require(rows == state.rows, "接管后发布、回写、统计或映射不符")
+    require(rows == state.rows, "续写后发布、回写、统计或映射不符")
     return commits, delta["time"]
 
 
@@ -98,7 +113,7 @@ def execute(api, server, db, phase, state, items, cases):
         if write:
             item, call = batch[0], result["calls"][0]
             rows = fx.poll(server, db)
-            if phase == "after_c_handoff" and method == p.POST:
+            if phase in (PHASES[2], BEFORE[2]) and method == p.POST:
                 commits, end = continue_writing(server, db, state, call, rows)
             else:
                 previous = deepcopy(state.rows)
@@ -156,8 +171,8 @@ def run_copy(api, seed, profile, programs, factory):
         report["input_sha256"] = api.digest([share.database(api, current, db), seed.info["storage"]])
         require(report["input_sha256"] == api.digest([seed.info["database_sha256"], seed.info["storage"]]),
                 "副本初始数据与停服快照不一致")
-        for phase in PHASES:
-            original = factory is None or phase in PHASES[2:]
+        for phase in sequence(profile):
+            original = factory is None or phase in ("after_c_handoff", "verify")
             make = api.CServer if original else factory
             after = Path(tmp) / phase
             after.mkdir()
@@ -171,17 +186,25 @@ def run_copy(api, seed, profile, programs, factory):
 
 
 def compare(api, backend, seed, profile, copies):
-    order = [(phase, phase + "-" + i["name"], i["request"][0]) for phase in PHASES for i in profile[phase]]
+    names = sequence(profile)
+    order = [(phase, phase + "-" + i["name"], i["request"][0]) for phase in names for i in profile[phase]]
+    require(len(copies) in (2, 3), "必须先有两份独立原版")
+    original = seed.info["process"]["sha256"]
     ids = set()
-    for copy in copies:
+    for index, copy in enumerate(copies):
         phases = copy["phases"]
-        require(tuple(phases) == PHASES and len(copy["processes"]) == len(PHASES)
+        require(tuple(phases) == names and len(copy["processes"]) == len(names)
                 and [(c["phase"], c["name"], c["method"]) for c in copy["cases"]] == order, "调用、阶段或进程不完整")
+        programs = [process["sha256"] for process in copy["processes"]]
+        count = (3 if names == BEFORE else 2) if index == 2 else 0
+        require((not count or programs[0] != original)
+                and programs == [programs[0]] * count + [original] * (len(names) - count),
+                "续写或接管进程与预定程序不符")
         for phase, details in phases.items():
             require(details["views"].keys() == spec.VIEWS.keys() and details["origins"].keys() == set(spec.ORIGINS),
                     "来源或虚拟库清单不符")
-            require(len(details["commits"]) == (2 if phase == "after_c_handoff" else 0), "接管续写提交不符")
-        for first_phase, second in (PHASES[:2], PHASES[2:]):
+            require(len(details["commits"]) == (2 if phase == names[2] else 0), "续写提交不符")
+        for first_phase, second in (names[:2], names[2:]):
             fields = ("origins", "views", "rows_sha256", "counters_sha256", "other_sha256", "storage")
             require(all(phases[first_phase][key] == phases[second][key] for key in fields), "重启改变业务状态")
         ids.update(v["repo"] for v in phases["steps"]["views"].values())
@@ -189,10 +212,10 @@ def compare(api, backend, seed, profile, copies):
     return cc.compare(api, copies, {"backend": backend, "container": seed.info["process"]["container"]})
 
 
-def run(replay, backend, candidate=None, *, sql_dir=None):
+def run(replay, backend, candidate=None, *, sql_dir=None, write_before_handoff=False):
     require(replay.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "C 基线或后端不符")
     require(replay.file_sha256(fx.SAMPLE) == fx.PAYLOAD, "冻结文件摘要不符")
-    profile, programs = plan(), {}
+    profile, programs = plan(write_before_handoff=write_before_handoff), {}
     with TemporaryDirectory(prefix="encrypted-virtual-source-") as tmp:
         seed = prepare(replay, backend, Path(tmp), programs, profile["c_setup"], sql_dir)
         copies = [run_copy(replay, seed, profile, programs, None) for _ in range(2)]
