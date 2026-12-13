@@ -150,12 +150,12 @@ class Transfer:
         item["python"] = {"ret": {"background": self.mode != "sync", "task_id": self.task}}
         return item
 
-    def status(self, running=False):
-        done, total = self.progress
+    def status(self, running=False, counters=None):
+        done, total = counters if counters is not None else self.progress
         canceled = self.reason == "canceled"
-        reason = self.reason if self.reason and not canceled else None
+        reason = self.reason if self.reason and not canceled and not running else None
         result = {"done": done, "total": total, "canceled": canceled and not running,
-                  "failed": bool(reason), "failed-reason": reason, "successful": not self.reason}
+                  "failed": bool(reason), "failed-reason": reason, "successful": not self.reason and not running}
         item = step(self.name + ("-active" if running else "-terminal"), [GET, self.task], result)
         item["python"] = {"ret": {k.replace("-", "_"): v for k, v in result.items()}}
         return item
@@ -300,6 +300,14 @@ class State(obj.State):
 
 def immediate(before, rows, state, commits, sync):
     """可异步发布目标、来源；任一库的两张统计表只能同时处于发布前或发布后。"""
+    # cross_repo_move 在来源删除成功后才调度目标统计。上一步已收敛，此处没有旧任务可发布新头。
+    if len(commits) == 2:
+        destination, source = commits
+        if target(rows, "RepoSize", destination["repo"])[3] == destination["head"]:
+            rid = source["repo"]
+            require(target(rows, "Branch", rid)[3] == source["head"]
+                    and target(rows, "RepoInfo", rid) == target(state.rows, "RepoInfo", rid),
+                    "目标统计早于来源删除完成")
     pending = deepcopy(state.rows)
     for commit in commits:
         rid = commit["repo"]
@@ -364,6 +372,29 @@ class Session(merge.Session):
             self.record(item, call)
         return events
 
+    def wait_failure(self, tx, deadline):
+        """错误也要等到最后一次写入机会结束。每个过渡帧单列，不重复发送传输请求。"""
+        polls = []
+        item = tx.status()
+        previous = (0, 0)
+        while True:
+            require(time.monotonic() < deadline, f"{tx.name} 未等到失败终态")
+            call, = self.call([item])
+            result = json.loads(call["text"])["ret"]
+            require(isinstance(result, dict), f"{tx.name} 未读到后台任务")
+            if result["failed"]:
+                self.record(item, call)
+                return result, call["window"], polls
+            done, total = result["done"], result["total"]
+            require(type(done) is int and type(total) is int and previous[0] <= done <= total <= tx.progress[1]
+                    and previous[1] <= total and done <= tx.progress[0], f"{tx.name} 过渡进度回退或越界")
+            previous = done, total
+            active = tx.status(running=True, counters=previous)
+            frame = create.record(self.api, self.phase, active, self.state.symbols, {**call, "inspect": {}})
+            polls.append(dict(window=call["window"], done=done, total=total,
+                              raw=frame["raw"], decoded=frame["decoded"]))
+            time.sleep(.05)
+
     def transfer(self, tx):
         state, item = self.state, tx.item()
         lease_break = False
@@ -377,6 +408,10 @@ class Session(merge.Session):
         before = deepcopy(state.rows)
         initial = rows = fx.poll(self.server, self.db)
         deadline = time.monotonic() + 30
+        task, terminal_window, polls = None, None, []
+        if tx.task and tx.reason and tx.reason != "canceled":
+            task, terminal_window, polls = self.wait_failure(tx, deadline)
+            rows = fx.poll(self.server, self.db)
         while any(target(rows, "Branch", state.symbols[a])[3] == state.views[a]["head"] or
                   target(rows, "RepoSize", state.symbols[a])[3] != target(rows, "Branch", state.symbols[a])[3]
                   for a in tx.changed):
@@ -395,22 +430,25 @@ class Session(merge.Session):
         if links:
             require(self.server.run(PROBE, {"links": links}) == [True] * len(links), "跨库同卷块不是硬链接")
         events = self.events(tx, commits, delta["time"])
-        task = None
         if tx.task:
             checks = []
             if not tx.reason:
                 checks.append(step(tx.name + "-already-finished", [CANCEL, tx.task], -1))
             if not tx.leave_unread:
-                checks += [tx.status(), step(tx.name + "-retired", [GET, tx.task], None),
+                if task is None:
+                    checks.append(tx.status())
+                checks += [step(tx.name + "-retired", [GET, tx.task], None),
                            step(tx.name + "-cancel-retired", [CANCEL, tx.task])]
             for check, response in zip(checks, self.call(checks), strict=True):
                 self.record(check, response)
                 if check["name"] == tx.name + "-terminal":
                     task = json.loads(response["text"])["ret"]
+                    terminal_window = response["window"]
         require(fx.poll(self.server, self.db) == state.rows, "取回任务或事件后业务表发生变化")
         self.writes.append(dict(name=tx.name, window=window, end=delta["time"], commits=commits,
                                 views=deepcopy(state.views), events=events, task=task,
-                                lease_break=lease_break, unread=tx.leave_unread, returned=call["window"][1],
+                                terminal_window=terminal_window, polls=polls, lease_break=lease_break,
+                                unread=tx.leave_unread, returned=call["window"][1],
                                 hard_links=links, added=sorted(delta["added"]),
                                 immediate_sha256=self.api.digest(initial), rows_sha256=self.api.digest(rows)))
 
@@ -475,6 +513,8 @@ def run_copy(api, seed, programs, factory):
                 exercise(session)
                 report["phases"][phase] = session.export(after)
             current = after
+        report["actual_calls"] = len(report["cases"]) + sum(
+            len(w["polls"]) for phase in report["phases"].values() for w in phase["writes"])
         return report
 
 

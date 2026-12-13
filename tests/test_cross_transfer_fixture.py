@@ -48,6 +48,31 @@ class TaskTest(unittest.TestCase):
         self.assertEqual(CASES["copy-collision"].changed, ("target",))
         self.assertEqual(fx.WRITES["after_c_handoff"][0].changed, ("source", "target"))
 
+    def test_failure_waits_through_monotonic_progress_and_counts_only_one_terminal(self):
+        tx = CASES["failed-publish"]
+        session = object.__new__(fx.Session)
+        session.api, session.phase, session.cases = API, "steps", []
+        session.state = SimpleNamespace(symbols={tx.task[1:]: TASK})
+
+        def frame(counters=None):
+            item = tx.status(running=counters is not None, counters=counters)
+            return [dict(text=fx.first.compact(item["raw"]), typed=item["python"], window=[100, 100])]
+
+        with patch.object(fx.time, "sleep"):
+            session.call = Mock(side_effect=[frame((0, 0)), frame((0, 1)), frame((1, 1)), frame()])
+            task, window, polls = session.wait_failure(tx, float("inf"))
+            self.assertEqual(session.call.call_count, 4)
+            self.assertEqual(task, tx.status()["raw"]["ret"])
+            self.assertEqual(window, [100, 100])
+            self.assertEqual([(p["done"], p["total"]) for p in polls], [(0, 0), (0, 1), (1, 1)])
+            self.assertEqual(len(session.cases), 1)
+            for bad in ((0, 1), (1, 2), (1, 0)):
+                session.call = Mock(side_effect=[frame((1, 1)), frame(bad)])
+                with self.subTest(counters=bad), self.assertRaisesRegex(ValueError, "进度"):
+                    session.wait_failure(tx, float("inf"))
+            with self.assertRaisesRegex(ValueError, "未等到失败终态"):
+                session.wait_failure(tx, 0)
+
     def test_task_cannot_be_reused_or_malformed(self):
         session = object.__new__(fx.Session)
         session.state = SimpleNamespace(symbols={})
@@ -163,6 +188,16 @@ class SequencingTest(unittest.TestCase):
         for name in ("Branch", "RepoInfo"):
             target_only[name][0] = after[name][0]
         fx.immediate(before, target_only, state, commits, False)
+        premature = deepcopy(target_only)
+        for table in ("RepoSize", "RepoFileCount"):
+            premature[table][0] = after[table][0]
+        for publish in (None, "Branch"):
+            if publish:
+                premature[publish][1] = after[publish][1]
+            with self.subTest(source=publish), self.assertRaisesRegex(ValueError, "目标统计早于来源删除"):
+                fx.immediate(before, premature, state, commits, False)
+        premature["RepoInfo"][1] = after["RepoInfo"][1]
+        fx.immediate(before, premature, state, commits, False)
         with self.assertRaises(ValueError):
             fx.immediate(before, target_only, state, list(reversed(commits)), False)
         for table in ("RepoSize", "RepoFileCount"):
