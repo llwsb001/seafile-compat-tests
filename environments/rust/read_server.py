@@ -53,11 +53,30 @@ def network_options(mysql_id, mysql_env):
     return f"container:{mysql_id}", {key: mysql_env[key] for key in MYSQL_KEYS}
 
 
+def web_config(profile):
+    """与原版适配器共用固定场景名称，禁止传任意配置片段或环境变量。"""
+    if profile is not None and profile not in ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt"):
+        raise ValueError("未知的 Web 回放配置")
+    port = 18082 if profile == "http-alt" else 8082
+    external = profile in ("lifecycle", "leading-zero-ttl")
+    config = (f"[fileserver]\nhost=127.0.0.1\nport={port}\n"
+              f"use_go_fileserver={str(external).lower()}\n")
+    if profile == "leading-zero-ttl":
+        config += "web_token_expire_time=03\n"
+    env = {}
+    if external or profile == "env-enabled":
+        env["ENABLE_GO_FILESERVER"] = "true" if profile == "env-enabled" else "false"
+    return config, env
+
+
 class ReadServer:
     """调用方负责创建、还原和回收 MySQL 实例。SQLite 直接复制现有数据库。"""
 
     def __init__(self, root, binary, image, *, mysql_id=None, mysql_env=None, config_append="",
-                 create_tables=False, template_tar=None):
+                 create_tables=False, template_tar=None, web_profile=None):
+        if web_profile is not None and (config_append or create_tables or template_tar is not None):
+            raise ValueError("Web 回放配置不能与其他场景叠加")
+        self.web_config, self.web_env = web_config(web_profile)
         if type(create_tables) is not bool:
             raise ValueError("create_tables 必须是布尔值")
         if template_tar is not None and (type(template_tar) is not bytes
@@ -95,10 +114,8 @@ class ReadServer:
         ).split()
         if revision != C_REVISION:
             raise ValueError("客户端镜像版本不符")
-        config = (
-            f"[database]\ntype={backend}\ncreate_tables={str(self.create_tables).lower()}\n"
-            "[fileserver]\nhost=127.0.0.1\nport=8082\nuse_go_fileserver=false\n"
-        )
+        config = f"[database]\ntype={backend}\ncreate_tables={str(self.create_tables).lower()}\n" + self.web_config
+        env.update(self.web_env)
         if self.config_append:
             config += "\n" + self.config_append + "\n"
         env.update(JWT_PRIVATE_KEY=secrets.token_hex(32), SITE_ROOT="http://127.0.0.1:8082",

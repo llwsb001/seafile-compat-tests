@@ -80,6 +80,34 @@ class ServerTest(unittest.TestCase):
         export = next(i for i, cmd in enumerate(args) if cmd[0] == "cp" and str(cmd[1]).startswith("test-id:"))
         self.assertLess(next(i for i, cmd in enumerate(args) if cmd[0] == "stop"), export)
 
+    def test_web_profiles_use_exact_config_and_environment(self):
+        for profile, port, enabled, ttl, override in (
+            (None, 8082, "false", "", None),
+            ("http-alt", 18082, "false", "", None),
+            ("lifecycle", 8082, "true", "", "false"),
+            ("leading-zero-ttl", 8082, "true", "web_token_expire_time=03\n", "false"),
+            ("env-enabled", 8082, "false", "", "true"),
+        ):
+            server = adapter.ReadServer(self.root, self.binary, "image", web_profile=profile)
+            with self.subTest(profile=profile), patch.object(adapter, "docker", side_effect=self.docker) as calls:
+                with patch.object(server, "run", return_value=self.identity), server:
+                    self.assertEqual(server.evidence["config"], (
+                        "[database]\ntype=sqlite\ncreate_tables=false\n[fileserver]\nhost=127.0.0.1\n"
+                        f"port={port}\nuse_go_fileserver={enabled}\n{ttl}"))
+                create = next(c for c in calls.call_args_list if c.args[0] == "create")
+                key = "ENABLE_GO_FILESERVER"
+                self.assertEqual(create.args.count(key), int(override is not None))
+                if override is not None:
+                    self.assertEqual(create.kwargs["env"][key], override)
+
+    def test_web_profiles_reject_other_values_and_mixed_scenarios(self):
+        for invalid in ("", False, 1, [], "internal", "lifecycle\nport=1"):
+            with self.subTest(profile=invalid), self.assertRaisesRegex(ValueError, "Web"):
+                adapter.ReadServer(self.root, self.binary, "image", web_profile=invalid)
+        for kwargs in ({"config_append": adapter.WEB_COPY}, {"create_tables": True}, {"template_tar": b""}):
+            with self.assertRaisesRegex(ValueError, "叠加"):
+                adapter.ReadServer(self.root, self.binary, "image", web_profile="env-enabled", **kwargs)
+
     def test_config_only_accepts_frozen_v5_text_and_preserves_whitespace(self):
         path = Path(__file__).resolve().parents[2] / "fixtures/v5/config.json"
         text = json.loads(path.read_text(encoding="utf-8"))["profiles"]["sqlite-config"]["config_append"]
