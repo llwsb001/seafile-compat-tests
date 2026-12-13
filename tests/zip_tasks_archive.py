@@ -25,10 +25,12 @@ def bodies(segments):
             for key, parts in segments.items()}
 
 
-def entries(kind, inputs):
+def entries(kind, inputs, prefix="归档/"):
     a, b = inputs["content_a"], inputs["content_b"]
     return {
-        "folder": [("归档/空/", b""), ("归档/报告.txt", a), ("归档/b/same.txt", b), ("归档/a/same.txt", a)],
+        "folder": [(prefix + "空/", b""), (prefix + "报告.txt", a),
+                   (prefix + "b/same.txt", b), (prefix + "a/same.txt", a)],
+        "empty": [(prefix, b"")],
         "multi": [("空/", b""), ("报告.txt", a), ("same.txt", b), ("same (1).txt", a)],
         "encrypted": [("归档/报告.txt", a)],
         "stream": [("stream.bin", stream_data())],
