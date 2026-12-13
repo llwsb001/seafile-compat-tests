@@ -25,7 +25,7 @@ SQLite 与 MySQL 分别验证。每端从停写输入还原独立副本，先核
 
 ```sh
 MAIN_ROOT=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-uv run --offline --no-cache python -B tests/multipart_fixture.py --rust-root "$MAIN_/Users/roowe/.codex/worktrees/seaf-rs-baseline-rust-http-multipart-fixture/seafile-compat-tests/../seafile-server-rs" --backend both
+uv run --offline --no-cache python -B tests/multipart_fixture.py --rust-root "${MAIN_ROOT}/../seafile-server-rs" --backend both
 ```
 
 每端从 v2 授权快照启动锁定 C，执行 v7 的建库调用。停服后分别还原两份副本。每份首启 35 步、重启 4 步、停服转交另一个原版进程后 7 步。每端用 7 个不同的核心容器，MySQL 造数和两次回放用三个独立实例。全程验证同一核心的套接字与端口。仅在本机隔离副本上写入。
