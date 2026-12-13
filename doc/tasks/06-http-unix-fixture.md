@@ -20,3 +20,11 @@ uv run --offline --no-cache python -B -m unittest discover -s environments/rust
 SQLite 与 MySQL 分别验证。每端从停写输入还原独立副本，先核实两份原版自比。后续用同一批场景对照 Rust 进程。核实服务和客户端身份、实际进程与数据库归属。写入、恢复和清理只能在隔离副本进行，停服后再交接，不能让两个服务端核心同时写一份数据。
 
 报告保留每端输入、产物、步骤和结果的摘要，不写实际令牌、密码、密钥或校验器。将失败、差异、缺项和未验证范围单列，不能凭本项判定阶段 6 通过。
+
+## 实测与未验证项
+
+在提交 `af0f970d7873f01854d5446b490c769a24ed7c8d` 上执行上述两组单测。`tests` 的 363 项和 `environments/rust` 的 12 项均通过，无失败或跳过。
+
+启动适配器测试模拟 Docker 和进程身份探针。核对 `http-unix` 生成的完整配置，确认固定使用 `host=unix:/tmp/seaf/http.sock`、`port=8082`、`use_go_fileserver=false`，环境覆盖为空。直接传入路径、在场景名后追加配置、与追加配置或建表或模板场景混用均被拒绝。默认配置和其余四个 Web 场景的配置及环境断言均通过。
+
+本次单测未启动实际服务。SQLite、MySQL 各自的两份 C 自比和 Rust 对照、两个 Unix socket 的进程归属、无 TCP 监听及真实 HTTP 响应均由 Rust 仓库的配套任务 #69 单独验证并记录。阶段 6 的整体验收仍待完成。
