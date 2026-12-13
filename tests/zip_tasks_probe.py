@@ -269,7 +269,7 @@ class Session:
     def http(self, step):
         spec = step["http"]
         path = spec["path"]
-        alias, = re.findall(r"\{(\w+)\}", path)
+        alias, = re.findall(r"\{([\w-]+)\}", path)
         expected = spec.get("response") == "zip"
         temp = self.files.get(alias)
         before = temp.read_bytes() if temp else None
@@ -287,7 +287,7 @@ class Session:
                     "HTTP ZIP 与已生成的文件不同")
             kind = step.get("kind") or ("multi" if spec.get("response_date_filename") else
                                         "encrypted" if step["name"] == "download-decrypted-archive" else "folder")
-            entries = archive.entries(kind, archive.bodies(self.payload["inputs"]))
+            entries = archive.entries(kind, archive.bodies(self.payload["inputs"]), step.get("entry_prefix", "归档/"))
             issued, op = self.issued[alias]
             record = self.out["archives"][step["name"]] = {
                 "original_sha256": archive.digest(body), "wire_sha256": archive.digest(wire),

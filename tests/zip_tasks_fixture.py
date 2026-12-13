@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from urllib.parse import quote
 from uuid import UUID
 
 HERE = Path(__file__).resolve().parent
@@ -72,6 +73,26 @@ def download(alias, name=None, *, kind=None, path=None, method="GET", headers=No
     return {"name": name or "download-" + alias, "http": http, "kind": kind}
 
 
+def name_steps():
+    # 原版实测的子项前缀。空根没有子项，唯一的目录条目保留原名。
+    for alias, name, prefix in (
+        ("name-many", "foo///", "foo/"),
+        ("name-one", "foo/", "foo/"),
+        ("name-plain", "foo", "foo/"),
+        ("name-only", "////", "////"),
+        ("name-middle", "/foo//bar/", "/foo//bar/"),
+        ("name-empty", "foo///", None),
+    ):
+        selection = {**DIRECTORY, "dir_name": name}
+        if prefix is None:
+            selection["obj_id"] = "0" * 40
+        yield issue(alias, selection=selection)
+        yield {**progress(alias), "file_count": 0 if prefix is None else 3}
+        yield {**download(alias, kind="empty" if prefix is None else "folder"),
+               "dir_name": name, "entry_prefix": name if prefix is None else prefix}
+        yield progress(alias, alias + "-removed", False)
+
+
 def queue_steps(stream):
     # 先后五次打开同一块并等待，每次检查进度后再提交下一项。第六项选用不受租约影响的文件。
     for n in range(5):
@@ -113,6 +134,7 @@ def supplement(profiles):
         download("repeat", "repeat-no-archive"), progress("repeat", "repeat-removed", False),
         issue("stream", "download-multi", stream), progress("stream"), download("stream", kind="stream"),
         progress("stream", "stream-removed", False),
+        *name_steps(),
         *queue_steps(stream),
         issue("restart"), progress("restart"),
     ]
@@ -298,6 +320,13 @@ def run_profile(api, backend, seed, db, uuid, factory, programs, name, spec):
         return result
 
 
+def verify_download_name(case, name):
+    filename = name + ".zip"
+    expected = f"attachment;filename*=utf-8''{quote(filename, safe='')};filename=\"{filename}\""
+    actual = [value for key, value in case["headers"] if key.lower() == "content-disposition"]
+    require(actual == [expected] and case["temp_files"] == 0, "下载文件名未保留原名或归档未清除")
+
+
 def check_trace(api, spec, result):
     """除了同端逐字自比，还要证明没有漏发、漏收或把错误终态当作成功。"""
     steps = [(phase, step) for phase in PHASES for step in spec.get(phase, [])]
@@ -312,6 +341,8 @@ def check_trace(api, spec, result):
             if http.get("response") == "zip":
                 archives.add(name)
                 require(case["status"] == 200 and case["zip"] and case["size"] > 0, "ZIP 未实际下载")
+                if "dir_name" in step:
+                    verify_download_name(case, step["dir_name"])
             elif name == "invalid-url":
                 require(case["status"] == 400 and case["temp_files"] == 1, "无效 URL 消费了任务")
             elif http.get("headers"):
@@ -340,7 +371,9 @@ def verify_progress(step, value):
         require(value == {"zipped": 0, "total": 1, "failed": 1, "failed_reason": reason, "canceled": 0},
                 "失败终态不符")
         return
-    if step.get("partial"):
+    if "file_count" in step:
+        zipped = total = step["file_count"]
+    elif step.get("partial"):
         zipped, total = 1, 3
     elif step.get("queued"):
         zipped, total = 0, 1

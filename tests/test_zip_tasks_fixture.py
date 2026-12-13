@@ -31,10 +31,10 @@ STAMP = 1764000000
 API = SimpleNamespace(digest=lambda value: rpc.sha(rpc.canonical(value)))
 
 
-def sample(timestamp, *, mode=0o100644, comment=b""):
+def sample(timestamp, *, name="file.txt", mode=0o100644, comment=b""):
     result = BytesIO()
     with ZipFile(result, mode="w") as writer:
-        info = ZipInfo("file.txt", time.localtime(timestamp)[:6])
+        info = ZipInfo(name, time.localtime(timestamp)[:6])
         info.external_attr = mode << 16
         info.extra = struct.pack("<HHBI", 0x5455, 5, 1, timestamp)
         writer.writestr(info, b"fixture")
@@ -47,8 +47,8 @@ class FixtureTests(unittest.TestCase):
         profiles = fixture.plan()
         frozen = fixture.cc.frozen("v7/zip.json", fixture.ZIP)["profiles"]
         self.assertEqual(profiles.keys(), fixture.CONFIG.keys())
-        self.assertEqual(len(profiles["internal"]["steps"]), 88)
-        self.assertEqual(sum(len(s.get(p, [])) for s in profiles.values() for p in fixture.PHASES), 150)
+        self.assertEqual(len(profiles["internal"]["steps"]), 118)
+        self.assertEqual(sum(len(s.get(p, [])) for s in profiles.values() for p in fixture.PHASES), 180)
         for key, spec in frozen.items():
             name = "internal" if key == fixture.BROWSER else key
             wanted = spec["steps"][:21] if name == "internal" else spec["steps"]
@@ -60,6 +60,25 @@ class FixtureTests(unittest.TestCase):
         for backend in ("sqlite", "mysql"):
             self.assertEqual(fixture.config(backend, "zip-encrypted"), fixture.config(backend, "internal"))
             self.assertTrue(fixture.config(backend, "zip-windows-encoding").endswith("[zip]\nwindows_encoding=GBK\n"))
+
+    def test_name_cases_preserve_selection_and_check_every_download(self):
+        spec = fixture.plan()["internal"]
+        inputs = archive.bodies(spec["inputs"])
+        steps = [s for s in spec["steps"] if "name-" in s["name"]]
+        self.assertEqual(len(steps), 30)
+        for i, (name, prefix) in enumerate((("foo///", "foo/"), ("foo/", "foo/"), ("foo", "foo/"),
+                                           ("////", "////"), ("/foo//bar/", "/foo//bar/"), ("foo///", None))):
+            issue, ready, download, stats, removed = steps[i * 5:i * 5 + 5]
+            selection = issue["rpc"][2]["json"]
+            self.assertEqual(selection["dir_name"], name)
+            self.assertEqual(selection["obj_id"], "0" * 40 if prefix is None else "$root")
+            self.assertEqual(ready["file_count"], 0 if prefix is None else 3)
+            self.assertEqual(download["dir_name"], name)
+            entries = archive.entries(download["kind"], inputs, download["entry_prefix"])
+            names = [prefix + p for p in ("空/", "报告.txt", "b/same.txt", "a/same.txt")] if prefix else ["foo///"]
+            self.assertEqual([p for p, _ in entries], names)
+            self.assertEqual(stats["rpc"], ["pop_event", "seaf_server.stats"])
+            self.assertEqual(removed["zip_progress"], {"token": "$" + issue["capture"], "readiness": "once"})
 
     def test_progress_requires_observed_lease_and_queue_states(self):
         by_name = {s["name"]: s for s in fixture.plan()["internal"]["steps"]}
@@ -136,6 +155,32 @@ class ArchiveTests(unittest.TestCase):
                                      (sample(STAMP), "file.txt", b"changed")):
             with self.assertRaises(ValueError):
                 self.inspect(body, name, content)
+
+    def test_nonempty_root_rejects_extra_slashes_in_either_header(self):
+        name = "foo/b/same.txt"
+        body = sample(STAMP, name=name)
+        self.inspect(body, name)
+        with self.assertRaisesRegex(ValueError, "名称字节"):
+            self.inspect(sample(STAMP, name="foo///b/same.txt"), name)
+        for pos in (body.index(name.encode()), body.rindex(name.encode())):
+            changed = bytearray(body)
+            changed[pos] = ord("/")
+            with self.assertRaisesRegex(ValueError, "名称字节"):
+                self.inspect(changed, name)
+
+    def test_header_must_keep_slashes_in_both_names(self):
+        header = "attachment;filename*=utf-8''foo%2F%2F%2F.zip;filename=\"foo///.zip\""
+
+        def check(value, remaining=0):
+            case = {"headers": [["Content-Disposition", value]], "temp_files": remaining}
+            fixture.verify_download_name(case, "foo///")
+
+        check(header)
+        for changed in (header.replace("%2F%2F%2F", "%2F"), header.replace("///", "/")):
+            with self.assertRaises(ValueError):
+                check(changed)
+        with self.assertRaises(ValueError):
+            check(header, 1)
 
     def test_order_duplicate_basenames_and_distinct_contents(self):
         inputs = archive.bodies(fixture.plan()["internal"]["inputs"])
