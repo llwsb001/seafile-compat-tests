@@ -20,3 +20,28 @@ uv run --offline --no-cache python -B -m unittest discover -s environments/rust
 SQLite 与 MySQL 分别验证。每端从停写输入还原独立副本，先核实两份原版自比。后续用同一批场景对照 Rust 进程。核实服务和客户端身份、实际进程与数据库归属。写入、恢复和清理只能在隔离副本进行，停服后再交接，不能让两个服务端核心同时写一份数据。
 
 报告保留每端输入、产物、步骤和结果的摘要，不写实际令牌、密码、密钥或校验器。将失败、差异、缺项和未验证范围单列，不能凭本项判定阶段 6 通过。
+
+## 双后端原版自比记录
+
+```sh
+MAIN_ROOT=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+uv run --offline --no-cache python -B tests/multipart_fixture.py --rust-root "$MAIN_/Users/roowe/.codex/worktrees/seaf-rs-baseline-rust-http-multipart-fixture/seafile-compat-tests/../seafile-server-rs" --backend both
+```
+
+每端从 v2 授权快照启动锁定 C，执行 v7 的建库调用。停服后分别还原两份副本。每份首启 35 步、重启 4 步、停服转交另一个原版进程后 7 步。每端用 7 个不同的核心容器，MySQL 造数和两次回放用三个独立实例。全程验证同一核心的套接字与端口。仅在本机隔离副本上写入。
+
+| 实测项 | SQLite | MySQL 8.4.13 |
+| --- | --- | --- |
+| v2 输入 SHA-256 | `6a49cf9db9b7d4c60e5ebbf3e79f24416e650c94f11eb9cf69b4e4be374ec78a` | `984fcc409b5628265c24e777661b87248919db1ae339b88a804e04c05ed278d6` |
+| 本次建库后数据库与存储联合 SHA-256 | `b006829202b718199c2e18c087b363c3170162ceb8ccabc6a73b0f73eb909e3b` | `de17938b9413edfc99a540cf369618638dce9bc431b5b39292d4853dece25aea` |
+| 原版每份 RPC 和 HTTP | 14 和 32 | 14 和 32 |
+| 冻结步骤及历史差异 | 23 步，0 项 | 23 步，0 项 |
+| 每份发布提交、统计检查点 | 9 次、26 处 | 9 次、26 处 |
+| 接管前后文件数及逻辑字节 | 7 个，131198 → 131200 | 7 个，131198 → 131200 |
+
+- 两端的归一化步骤 SHA-256 均为 `dcdd165bb312ef64036b4bab9dd73fb7298565691881c6e5ffb476cc8d1379cf`。每次单独校验本份副本的建库结果、提交父链和原始对象、全部目录属性、库容量和文件计数。停服后逐对象核对额外写入、压缩流和原始字节，检查其它库未变。
+- 每次 HTTP 后用实际 RPC 读 master、列目录、取库事件和传输统计，并核对临时文件清理。额外读回不计入 46 步。每份有 9 次库更新、7 次上传统计和 2 次下载统计。两次成功的 `update-api` 都没有上传统计。重复文件名时，AJAX 即使带 `replace=1` 也生成新名称，API 同参数覆盖原文件。
+- 两次中断均无响应，master 不变。两次分段传输都在发出前 65536 字节后读到了权限为 0600、内容与已发前缀一致的非空临时文件。成功传输保留正文内的 NUL、CRLF 和近似分隔符。
+- 锁定 C 产物 SHA-256 为 `7e32f0baa30af04c92640f1c0fc56860fcc5c728a81899d378ef91431ef87202`，原版 Python 客户端为 `a10954c6d83bd21007d35c067544d37f5243dc5a9bc6cef17efc86a1353c1a52`。本次两端自比报告为 `4e7dad0b0bc636d38a4c080dc8e34358ba448b89fc874c5951487623d4ba9843`。建库 ID、时间、实例及签发值动态生成，联合输入及整份报告摘要会随重跑变化。主测试 444 项和 Rust 运行环境测试 13 项通过。
+
+这里只记录 C 自比，候选验证见 Rust 仓库的任务记录。进度、分块、续传、在线 GC、加密库上传及并发提交仍需另验。
