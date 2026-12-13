@@ -106,12 +106,22 @@ class ServerTest(unittest.TestCase):
                 if override is not None:
                     self.assertEqual(create.kwargs["env"][key], override)
 
+    def test_site_root_is_applied_to_the_running_service_only_for_fixed_profiles(self):
+        for profile, root in ((None, "http://127.0.0.1:8082"), ("hub-root", "/"), ("hub-nested", "/seafile/")):
+            server = adapter.ReadServer(self.root, self.binary, "image", web_profile=profile)
+            with self.subTest(profile=profile), patch.object(adapter, "docker", side_effect=self.docker) as calls:
+                with patch.object(server, "run", return_value=self.identity), server:
+                    self.assertEqual(server.web_config, adapter.web_config(None)[0])
+                create = next(c for c in calls.call_args_list if c.args[0] == "create")
+                self.assertEqual(create.args.count("SITE_ROOT"), 1)
+                self.assertEqual(create.kwargs["env"]["SITE_ROOT"], root)
+
     def test_web_profiles_reject_other_values_and_mixed_scenarios(self):
         for invalid in ("", False, 1, [], "internal", "lifecycle\nport=1",
                         "unix:/tmp/seaf/http.sock", "http-unix\nhost=unix:/tmp/other.sock"):
             with self.subTest(profile=invalid), self.assertRaisesRegex(ValueError, "Web"):
                 adapter.ReadServer(self.root, self.binary, "image", web_profile=invalid)
-        for profile in ("env-enabled", "http-unix", *adapter.WEB_SETTINGS):
+        for profile in ("env-enabled", "http-unix", *adapter.WEB_SETTINGS, *adapter.SITE_ROOTS):
             for kwargs in ({"config_append": adapter.WEB_COPY}, {"create_tables": True}, {"template_tar": b""}):
                 with self.subTest(profile=profile, options=kwargs), self.assertRaisesRegex(ValueError, "叠加"):
                     adapter.ReadServer(self.root, self.binary, "image", web_profile=profile, **kwargs)

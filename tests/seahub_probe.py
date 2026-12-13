@@ -104,6 +104,17 @@ def accounts(database):
         return [row[0] for row in conn.execute("SELECT user FROM api2_token ORDER BY user")]
 
 
+def login(actor, tokens):
+    email = actor + "@example.test"
+    # 仅限 scripts/gen_permission_fixtures.py 生成的 v2 合成用户。
+    status, result, _, _ = request("/api2/auth-token/", fields={
+        "username": email, "password": "fixture-password",
+    })
+    require(status == 200 and set(result) == {"token"} and re.fullmatch("[a-f0-9]{40}", result["token"])
+            and result["token"] not in tokens.values(), "登录结果不符")
+    tokens[actor] = result["token"]
+
+
 def replay(snapshot, database):
     cases = expected_cases(snapshot)
     require(not accounts(database), "Seahub 已有登录记录")
@@ -114,13 +125,7 @@ def replay(snapshot, database):
         email = actor + "@example.test"
         try:
             if method == "login":
-                # 仅限 scripts/gen_permission_fixtures.py 生成的 v2 合成用户。
-                status, result, _, _ = request("/api2/auth-token/", fields={
-                    "username": email, "password": "fixture-password",
-                })
-                require(status == 200 and set(result) == {"token"} and re.fullmatch("[a-f0-9]{40}", result["token"])
-                        and result["token"] not in tokens.values(), "登录结果不符")
-                tokens[actor] = result["token"]
+                login(actor, tokens)
             elif method == "account":
                 status, result, _, _ = request("/api2/account/info/", token=tokens[actor])
                 require(status == 200 and result["email"] == email and result["is_staff"] is case["is_staff"],
@@ -210,7 +215,7 @@ def await_listener(process, port, name):
     raise ProbeError(name + " 未就绪")
 
 
-def run(payload):
+def run(payload, *, live_download=False):
     import redis
 
     pid, backend, snapshot = payload["pid"], payload["backend"], payload["snapshot"]
@@ -223,12 +228,17 @@ def run(payload):
     config.read(Path(CONF) / "seafile.conf")
     require(config["database"]["type"] == backend and not (Path(CONF) / "seahub_settings.py").exists(),
             "业务后端或 Seahub 配置不符")
+    scenario = replay
+    observer = ""
+    if live_download:
+        from seahub_live_download_probe import replay as scenario
+        observer = "from seahub_live_download_probe import observe_callbacks\nobserve_callbacks()\n"
     with TemporaryDirectory(prefix="hub-", dir="/tmp") as tmp:
         workspace = Path(tmp)
         database = workspace / "seahub.db"
         (workspace / "seahub_settings.py").write_text(
             f'DATABASES = {{"default": {{"ENGINE": "django.db.backends.sqlite3", "NAME": {str(database)!r}}}}}\n'
-            f'ALLOWED_HOSTS = ["{HOST}"]\n'
+            f'ALLOWED_HOSTS = ["{HOST}"]\n{observer}'
         )
         env = {**os.environ, "SEAFILE_RPC_PIPE_PATH": DATA, "SEAHUB_LOG_DIR": tmp, "SITE_ROOT": "/",
                "DJANGO_SETTINGS_MODULE": "seahub.settings", "SEAFILE_LOG_TO_STDOUT": "true",
@@ -243,7 +253,7 @@ def run(payload):
                 identity = json.loads((workspace / "identity.json").read_text())
                 require(identity["hub_pid"] == hub.pid and identity["peer_pid"] == pid, "进程不符")
                 require(request("/api2/ping/")[:2] == (200, "pong"), "Seahub 未就绪")
-                result = replay(snapshot, database)
+                result = scenario(snapshot, database)
                 require(hub.poll() is None and cache.poll() is None and r.dbsize() > 0, "Seahub 或独立缓存异常")
                 return {"snapshot": snapshot, "backend": backend, "pid": pid, "redis_pid": cache.pid,
                         **identity, **result}

@@ -21,6 +21,7 @@ build = SimpleNamespace(**runpy.run_path(str(RUNTIME / "build_seahub.py")))
 share = SimpleNamespace(**runpy.run_path(str(HERE / "share_read_fixture.py")))
 data, cc, require = share.data, share.cc, share.require
 BASELINE = "b231336e324a309284af8a3923789e498ae20bb8"
+LIVE_BASELINE = "07ffde572415eddd991df11ed56a505b7859c89f"
 PROBE = HERE / "seahub_probe.py"
 SNAPSHOTS = ("granted", "revoked")
 
@@ -96,11 +97,12 @@ def run(api, backend, image, candidate=None, *, sql_dir=None):
 
 
 @contextmanager
-def baseline(server_repo, root, image):
+def baseline(server_repo, root, image, *, live_download=False):
     """每次运行独立加载锁定启动器，限定测试镜像只对该副本生效。"""
+    revision = LIVE_BASELINE if live_download else BASELINE
     archive = root / "baseline.tar"
     subprocess.run(["git", "-C", server_repo, "--no-replace-objects", "archive", "--format=tar",
-                    "--output", archive, "--prefix=baseline/", BASELINE + ":ci/baseline"], check=True)
+                    "--output", archive, "--prefix=baseline/", revision + ":ci/baseline"], check=True)
     subprocess.run(["tar", "-xf", archive, "-C", root], check=True)
     name = "_seahub_" + root.name.replace("-", "_")
     package = ModuleType(name)
