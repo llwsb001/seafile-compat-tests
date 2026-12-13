@@ -53,7 +53,7 @@ def replay_batch(api, server, db, proc, batch, view, relay, result):
     return report["cases"]
 
 
-def run_copy(api, backend, seed, factory, programs, name, spec):
+def run_copy(api, backend, seed, factory, programs, name, spec, observe=None):
     with TemporaryDirectory(prefix="sync-write-copy-") as tmp, cc.sandbox(api, seed.snapshot) as db:
         current = Path(tmp) / "input"
         shutil.copytree(seed.root, current)
@@ -71,10 +71,14 @@ def run_copy(api, backend, seed, factory, programs, name, spec):
             make = None if phase == "after_c_handoff" else factory
             after = Path(tmp) / phase
             after.mkdir()
-            with (make or api.CServer)(current, db, **options) as server:
+            instance = (make or api.CServer)(current, db, **options)
+            capture = observe(api, instance, name, phase) if observe else None
+            with instance as server:
                 proc = web.identify(api, server, backend, db, make is None, programs, config(backend, name))
                 result["processes"].append(proc)
                 connect(api, server)
+                if capture:
+                    capture.start()
                 for batch in plans.batches(spec[phase]):
                     try:
                         cases = replay_batch(api, server, db, proc, batch, view, relay, result)
@@ -83,6 +87,8 @@ def run_copy(api, backend, seed, factory, programs, name, spec):
                     except (ValueError, TimeoutError) as exc:
                         raise type(exc)(f"{batch[-1]['name']} 所在批次未通过，{exc}") from exc
                     result["cases"].extend({**case, "phase": phase} for case in cases)
+                if capture:
+                    result.setdefault("notifications", {})[phase] = capture.sync(view.repo, result)
                 server.stop_and_export(after)
             result["stopped"][phase] = view.export(api, after, db, result["issued"])
             current = after
@@ -109,7 +115,7 @@ def check_trace(api, spec, run):
             "原版接管读回改变业务行或对象")
 
 
-def run(api, backend, candidate=None, *, sql_dir=None):
+def run(api, backend, candidate=None, *, sql_dir=None, observe=None):
     require(api.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "原版或数据库后端不符")
     profiles, programs, containers, databases, issued = plans.plan(), {}, set(), set(), set()
     runs = {name: [] for name in profiles}
@@ -132,7 +138,7 @@ def run(api, backend, candidate=None, *, sql_dir=None):
                 copies = runs[name]
                 index = len(copies) + 1
                 try:
-                    result = run_copy(api, backend, seed, factory, programs, name, spec)
+                    result = run_copy(api, backend, seed, factory, programs, name, spec, observe)
                     check_trace(api, spec, result)
                     copies.append(result)
                     cc.compare(api, copies, {"backend": backend, "container": None})

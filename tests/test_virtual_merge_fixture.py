@@ -248,7 +248,8 @@ class ProtocolTest(unittest.TestCase):
         copies = []
         candidate = Mock()
 
-        def run_copy(api, seed, programs, factory):
+        def run_copy(api, seed, programs, factory, observe=None):
+            self.assertIsNone(observe)
             copies.append(factory)
             return {"cases": []}
 
