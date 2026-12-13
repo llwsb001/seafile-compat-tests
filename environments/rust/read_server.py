@@ -26,6 +26,12 @@ V5_QUOTA = (
 V8_HISTORY = "ce0ac963d99bbfb736a5323f105744f9b34f54f2f2292736a59e6c6f516e8e82"
 WEB_COPY = "[web_copy]\nmax_files=3\nmax_size=1\n"
 CLOUD_CONFIG = "[general]\ncloud_mode=true\n"
+ZIP_PROFILES = {
+    "zip-expiry": "web_token_expire_time=1\n",
+    "zip-size-limit": "max_download_dir_size=1\n",
+    "zip-windows-encoding": "[zip]\nwindows_encoding=GBK\n",
+}
+WEB_PROFILES = ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix", *ZIP_PROFILES)
 MYSQL_KEYS = (
     "SEAFILE_MYSQL_DB_HOST", "SEAFILE_MYSQL_DB_PORT", "SEAFILE_MYSQL_DB_USER",
     "SEAFILE_MYSQL_DB_PASSWORD", "SEAFILE_MYSQL_DB_CCNET_DB_NAME", "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME",
@@ -55,7 +61,7 @@ def network_options(mysql_id, mysql_env):
 
 def web_config(profile):
     """与原版适配器共用固定场景名称，禁止传任意配置片段或环境变量。"""
-    if profile is not None and profile not in ("lifecycle", "leading-zero-ttl", "env-enabled", "http-alt", "http-unix"):
+    if profile is not None and profile not in WEB_PROFILES:
         raise ValueError("未知的 Web 回放配置")
     host = "unix:/tmp/seaf/http.sock" if profile == "http-unix" else "127.0.0.1"
     port = 18082 if profile == "http-alt" else 8082
@@ -64,6 +70,7 @@ def web_config(profile):
               f"use_go_fileserver={str(external).lower()}\n")
     if profile == "leading-zero-ttl":
         config += "web_token_expire_time=03\n"
+    config += ZIP_PROFILES.get(profile, "")
     env = {}
     if external or profile == "env-enabled":
         env["ENABLE_GO_FILESERVER"] = "true" if profile == "env-enabled" else "false"
