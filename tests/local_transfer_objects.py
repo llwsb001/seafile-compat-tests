@@ -46,6 +46,10 @@ class Change:
         return self.method == MOVE and self.src != self.dst
 
     @property
+    def into_view(self):
+        return self.split_move and self.src == "origin" and self.dst == "doc"
+
+    @property
     def order(self):
         aliases = [self.dst]
         if self.split_move:
@@ -96,7 +100,11 @@ class State(merge.State):
                 return alias + ".RepoSize"
         if change.merge_desc or change.rename:
             base = target(rows, "VirtualRepo", self.ids["doc"])[4]
-            if base != target(rows, "Branch", self.origin)[3]:
+            if change.into_view:
+                # 来源删除可能晚于回写。等到基准确实变化，随后从父链推导唯一正确的值。
+                if base in (self.views["doc"]["base"], self.views["origin"]["head"]):
+                    return "doc.base_commit"
+            elif base != target(rows, "Branch", self.origin)[3]:
                 return "doc.base_commit"
         return None
 
@@ -137,14 +145,24 @@ class State(merge.State):
             desc = title("Deleted" if change.split_move else "Moved", src, files[0])
         return root, desc
 
-    def publish(self, change, alias, head, window, automatic):
+    def publish(self, change, alias, head, window, automatic, *, staged=False, second=None):
         view = self.views[alias]
         rid = view["repo"]
         obj = self.commit(rid, head)
         stamp = sql.in_window(obj["ctime"], window)
         bounds = (window[0], stamp)
         user = change.user
-        if automatic and change.rename:
+        if second is not None:
+            # 两个子提交分别只改动 /plain 和视图所在的 /archive 或 /team。
+            # 两棵树均已从同一个父提交复算，合并保留两侧各自的目录项及时间。
+            first, other = self.entries(view["root"]), self.entries(second["root"])
+            src = change.src_dir.strip("/").split("/")[0]
+            dst = self.views["doc"]["path"].strip("/").split("/")[0]
+            require(src != dst, "竞争写入的目录必须分离")
+            name = dst if automatic else src
+            root = self.directory({**first, name: other[name]})
+            desc = "Auto merge by system"
+        elif automatic and change.rename:
             root, desc, user = view["root"], RENAME, OWNER
             view.update(name=change.dst_names[0], path=change.dst_dir + "/" + change.dst_names[0],
                         desc=paths.model.CHANGED)
@@ -157,10 +175,18 @@ class State(merge.State):
             root, desc = self.transfer(change, alias, obj["root_id"], bounds)
         expected = paths.create.initial_commit(rid, root, view["name"], view["desc"], stamp)
         expected.update(commit_id=head, parent_id=view["head"], description=desc, creator_name=user)
+        if second is not None:
+            expected.update(second_parent_id=second["head"], new_merge=1)
         data = json.dumps(expected, ensure_ascii=False).encode()
         require(obj == expected and self.expect("commits", data, rid) == head,
                 f"{change.name} 的 {alias} 提交、描述、作者或父链不符，实际 {obj!r}，预期 {expected!r}")
         size, count = self.totals(root)
+        result = dict(alias=alias, head=head, parent=expected["parent_id"], root=root, ctime=stamp,
+                      creator=user, description=desc, size=size, file_count=count, automatic=automatic)
+        if staged:
+            return result
+        if second is not None:
+            result.update(second_parent=second, new_merge=1)
         view.update(head=head, root=root, ctime=stamp, size=size, file_count=count)
         target(self.rows, "Branch", rid)[3] = head
         info = target(self.rows, "RepoInfo", rid)
@@ -169,26 +195,48 @@ class State(merge.State):
             target(self.rows, "RepoSize", rid)[2:] = [size, head]
             target(self.rows, "RepoFileCount", rid)[2] = count
             view["size_head"] = head
-        return dict(alias=alias, head=head, parent=expected["parent_id"], root=root, ctime=stamp,
-                    creator=user, description=desc, size=size, file_count=count, automatic=automatic)
+        return result
+
+    def incoming(self, change, heads, window, end):
+        """虚拟库先发布。来源删除和异步回写各发布一次，竞争失败的原提交只作为第二亲本。"""
+        view = self.publish(change, "doc", heads["doc"], window, False)
+        final = self.commit(self.origin, heads["origin"])
+        first_id = final["parent_id"]
+        sync_first = self.commit(self.origin, first_id)["description"] == change.merge_desc
+        returned = window[1]
+        # 先回写时，删除必须在 RPC 返回前完成。先删除时，回写可以在返回之后完成。
+        deadline = returned if sync_first else end
+        second = None
+        if final["second_parent_id"] is not None:
+            # 独立从原基点推导未曾发布的另一条分支，不能改变当前 master、统计、事件或映射。
+            second = self.publish(change, "origin", final["second_parent_id"], (view["ctime"], deadline),
+                                  not sync_first, staged=True)
+        first = self.publish(change, "origin", first_id, (view["ctime"], returned), sync_first)
+        start = max(first["ctime"], second["ctime"]) if second else first["ctime"]
+        last = self.publish(change, "origin", heads["origin"], (start, deadline), not sync_first, second=second)
+        return [view, first, last]
 
     def apply(self, change, rows, window, end):
         heads = {alias: target(rows, "Branch", self.ids[alias])[3] for alias in change.order}
-        # 跨库移动会在来源库产生两次不同提交，先增删文件，再传播虚拟库的变化。
-        first_origin = None
-        if change.split_move:
-            first_origin = self.commit(self.origin, heads["origin"])["parent_id"]
-        commits = []
-        start = window[0]
-        for index, alias in enumerate(change.order):
-            automatic = index >= 1 + int(change.split_move)
-            head = first_origin if change.split_move and not automatic and alias == "origin" else heads[alias]
-            commit = self.publish(change, alias, head, (start, end if automatic else window[1]), automatic)
-            commits.append(commit)
-            start = commit["ctime"]
+        base = heads["origin"]
+        if change.into_view:
+            commits = self.incoming(change, heads, window, end)
+            base, = [c["head"] for c in commits if c["automatic"]]
+            require(target(rows, "VirtualRepo", self.ids["doc"])[4] == base, "基准未指向实际发布的回写提交")
+        else:
+            commits = []
+            start = window[0]
+            for index, alias in enumerate(change.order):
+                automatic = index >= 1 + int(change.split_move)
+                head = heads[alias]
+                if change.split_move and not automatic and alias == "origin":
+                    head = self.commit(self.origin, head)["parent_id"]
+                commit = self.publish(change, alias, head, (start, end if automatic else window[1]), automatic)
+                commits.append(commit)
+                start = commit["ctime"]
         if change.merge_desc or change.rename:
             doc = self.views["doc"]
-            self.set_base("doc", heads["origin"])
+            self.set_base("doc", base)
             target(self.rows, "VirtualRepo", doc["repo"])[3] = doc["path"]
         for alias, v in self.views.items():
             if alias != "origin":

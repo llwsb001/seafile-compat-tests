@@ -38,7 +38,7 @@ def state():
     s.origin = ORIGIN
     s.symbols = s.ids = {"origin": ORIGIN, "doc": DOC}
     s.views = {"origin": dict(repo=ORIGIN, name="source", desc="files", head=PARENT),
-               "doc": dict(repo=DOC, name="item", head=OLD_DOC)}
+               "doc": dict(repo=DOC, name="item", head=OLD_DOC, base=PARENT)}
     return s
 
 
@@ -209,6 +209,149 @@ class LocalTransferTest(unittest.TestCase):
                 fixture.run(api, "sqlite", candidate)
         self.assertEqual([call.args[-1] for call in run.call_args_list], [None, None])
         candidate.assert_not_called()
+
+
+def incoming_objects(change, sync_first, fork, *, wrong_parent=False, wrong_tree=False, tamper_merge=False):
+    """两个发布顺序均构造线性及双亲向量。分叉时第二亲本可比先发布的提交更早创建。"""
+    s = state()
+    added = {}
+    top, leaf = ("archive", "item") if change == INTO else ("team", "relay")
+    size, file_id = (69, fixture.fx.FILE) if change == INTO else (0, v1.ZERO)
+    path = f"/{top}/{leaf}"
+    s.rows["VirtualRepo"][0][3] = path
+    s.rows["RepoSize"][0][2] = size
+    s.rows["RepoInfo"][1][2] = leaf
+    s.views["doc"].update(path=path, root=v1.ZERO, name=leaf, desc="share")
+
+    def tree(*entries, old=False):
+        ordered = sorted(entries, key=lambda e: e["name"], reverse=True)
+        data = v1.fs_bytes(dict(dirents=ordered, type=3, version=1))
+        oid = v1.sha1(data)
+        if old:
+            s.objects[key("fs", ORIGIN, oid)] = data
+        else:
+            added[key("fs", ORIGIN, oid)] = zlib.compress(data).hex()
+        return oid
+
+    def directory(name, oid, stamp):
+        return dict(name=name, mode=0o40000, id=oid, mtime=stamp)
+
+    def commit(repo, root, parent, desc, stamp, other=None):
+        name, info = (leaf, "share") if repo == DOC else ("source", "files")
+        obj = fixture.create.initial_commit(repo, root, name, info, stamp)
+        obj.update(description=desc, parent_id=parent)
+        if other:
+            obj.update(second_parent_id=other, new_merge=1)
+        head = obj["commit_id"] = v1.commit_id(json.dumps(obj).encode())
+        added[key("commits", repo, head)] = json.dumps(obj).encode().hex()
+        return head
+
+    source = dict(name=change.src_names[0], mode=0o100644, modifier=v1.OWNER, id=file_id, size=size, mtime=5)
+    keep = dict(source, name="keep", id=v1.ZERO, size=0)
+    old_plain = directory("plain", tree(source, keep, old=True), 6)
+    old_top = directory(top, tree(directory(leaf, v1.ZERO, 6), old=True), 6)
+    s.views["origin"]["root"] = tree(old_plain, old_top, old=True)
+    view = tree(dict(source, name=change.dst_names[0]))
+    view_id = commit(DOC, view, OLD_DOC, f'Added "{change.dst_names[0]}"', 11)
+
+    first_time, other_time = 14, (12 if fork else 16)
+    sync_time, del_time = (first_time, other_time) if sync_first else (other_time, first_time)
+    new_plain = directory("plain", tree(keep), del_time)
+    new_top = directory(top, tree(directory(leaf, view, sync_time)), sync_time)
+    delete = f'Deleted "{change.src_names[0]}"'
+    first_root = tree(old_plain, new_top) if sync_first else tree(new_plain, old_top)
+    first_id = commit(ORIGIN, first_root, PARENT, change.merge_desc if sync_first else delete, first_time)
+    combined = tree(new_plain, new_top)
+    last_desc = delete if sync_first else change.merge_desc
+    other_id = None
+    if fork:
+        other_root = tree(new_plain, old_top) if sync_first else tree(old_plain, new_top)
+        other_id = commit(ORIGIN, first_root if wrong_tree else other_root, first_id if wrong_parent else PARENT,
+                          last_desc, other_time)
+        last_desc = "Auto merge by system"
+    last_id = commit(ORIGIN, first_root if tamper_merge else combined, first_id, last_desc, 17, other_id)
+    s.receive(added)
+    final = deepcopy(s.rows)
+    for i, (head, stamp, n) in enumerate(((last_id, 17, 2), (view_id, 11, 1))):
+        final["Branch"][i][3] = head
+        final["RepoInfo"][i][3] = stamp
+        final["RepoSize"][i][2:] = [size, head]
+        final["RepoFileCount"][i][2] = n
+    final["VirtualRepo"][0][4] = first_id if sync_first else last_id
+    return s, final, other_id
+
+
+class IncomingRaceTest(unittest.TestCase):
+    def test_each_incoming_move_checks_both_orders_and_optional_second_parent(self):
+        for change in (INTO, fixture.WRITES["after_c_handoff"][1]):
+            for sync_first in (False, True):
+                for fork in (False, True):
+                    with self.subTest(name=change.name, sync_first=sync_first, fork=fork):
+                        s, final, other_id = incoming_objects(change, sync_first, fork)
+                        before = deepcopy(s.rows)
+                        self.assertIsNone(s.pending(change, final))
+                        self.assertEqual(s.pending(change, {**final, "VirtualRepo": before["VirtualRepo"]}),
+                                         "doc.base_commit")
+                        commits = s.apply(change, final, [10, 18 if sync_first else 14], 20)
+                        view, first, last = commits
+                        self.assertEqual([c["automatic"] for c in commits], [False, sync_first, not sync_first])
+                        self.assertEqual((view["parent"], first["parent"], last["parent"]),
+                                         (OLD_DOC, PARENT, first["head"]))
+                        self.assertEqual(s.views["doc"]["base"], first["head"] if sync_first else last["head"])
+                        self.assertEqual((s.rows, s.unchecked), (final, set()))
+                        fixture.immediate(before, final, s, commits)
+                        if fork:
+                            other = last["second_parent"]
+                            self.assertEqual((last["new_merge"], other["head"], other["parent"]), (1, other_id, PARENT))
+                            self.assertEqual(other["automatic"], last["automatic"])
+                            self.assertEqual(other["file_count"], 1 if sync_first else 3)
+                            bad = deepcopy(final)
+                            bad["RepoSize"][0][2:] = [other["size"], other_id]
+                            bad["RepoFileCount"][0][2] = other["file_count"]
+                            with self.assertRaisesRegex(ValueError, "统计"):
+                                fixture.immediate(before, bad, s, commits)
+                        else:
+                            self.assertFalse({"new_merge", "second_parent"} & last.keys())
+
+    def test_rejects_wrong_sibling_parent_or_branch_tree_or_merged_tree(self):
+        for sync_first in (False, True):
+            for fault in ("wrong_parent", "wrong_tree", "tamper_merge"):
+                with self.subTest(sync_first=sync_first, fault=fault), self.assertRaises(ValueError):
+                    s, final, _ = incoming_objects(INTO, sync_first, True, **{fault: True})
+                    s.apply(INTO, final, [10, 18], 20)
+
+    def test_wrong_base_merge_flag_missing_side_object_and_late_delete(self):
+        for sync_first in (False, True):
+            for fault in ("base", "flag", "missing", "time"):
+                s, final, other = incoming_objects(INTO, sync_first, True)
+                if fault == "base":
+                    final["VirtualRepo"][0][4] = other
+                    self.assertIsNone(s.pending(INTO, final))
+                elif fault == "flag":
+                    path = key("commits", ORIGIN, final["Branch"][0][3])
+                    raw = json.loads(s.objects[path])
+                    del raw["new_merge"]
+                    s.objects[path] = json.dumps(raw).encode()
+                elif fault == "missing":
+                    s.unchecked.remove(key("commits", ORIGIN, other))
+                with self.subTest(sync_first=sync_first, fault=fault), self.assertRaises(ValueError):
+                    s.apply(INTO, final, [10, 13 if fault == "time" else 18], 20)
+
+    def test_when_sync_publishes_first_deletion_is_immediate_but_base_may_lag(self):
+        s, final, _ = incoming_objects(INTO, True, True)
+        before = deepcopy(s.rows)
+        commits = s.apply(INTO, final, [10, 17], 20)
+        fixture.immediate(before, {**final, "VirtualRepo": before["VirtualRepo"]}, s, commits)
+        premature = deepcopy(final)
+        premature["Branch"][0][3] = commits[1]["head"]
+        premature["RepoInfo"][0][3] = commits[1]["ctime"]
+        premature["RepoSize"][0] = before["RepoSize"][0]
+        with self.assertRaises(ValueError):
+            fixture.immediate(before, premature, s, commits)
+
+    def test_force_race_is_mysql_only(self):
+        with self.assertRaisesRegex(ValueError, "MySQL"):
+            fixture.run(None, "sqlite", force_race=True)
 
 
 if __name__ == "__main__":

@@ -116,13 +116,19 @@ def immediate(before, actual, state, commits):
             if expected == actual:
                 return
             expected[table] = state.rows[table]
+    elif len(commits) == 3 and commits[1]["automatic"]:
+        # 回写先发布时同步删除也已完成，但回写线程可能还没有更新基准。
+        if expected == actual:
+            return
+        expected["VirtualRepo"] = state.rows["VirtualRepo"]
     require(expected == actual, "即时业务行、主键或异步发布次序不符")
 
 
 class Session(paths.Session):
-    def __init__(self, api, state, server, db, phase, cases):
+    def __init__(self, api, state, server, db, phase, cases, *, force_race=False):
         super().__init__(api, state, server, db, phase, cases)
         self.before = deepcopy(state.views)
+        self.force_race = force_race
         require(fx.poll(server, db) == state.rows, f"{phase} 启动后业务行发生变化")
 
     def check(self, checks):
@@ -145,7 +151,8 @@ class Session(paths.Session):
             msg = dict(msg_type="repo-update", repo_id=self.state.origin, commit_id=c["head"])
             notice = json.loads(call["text"])["ret"]
             require(isinstance(notice, dict) and set(notice) == {"content", "ctime"}, "来源事件缺失或字段不符")
-            stamp = sql.in_window(notice["ctime"], (c["ctime"], end if c["automatic"] else returned))
+            start = max(c["ctime"], events[-1]["ctime"]) if events else c["ctime"]
+            stamp = sql.in_window(notice["ctime"], (start, end if c["automatic"] else returned))
             self.record(f"{change.name}-event-{i}", call, {"content": json.dumps(msg), "ctime": stamp},
                         ("content", "ctime"))
             events.append({**msg, "ctime": stamp})
@@ -155,7 +162,11 @@ class Session(paths.Session):
     def write(self, change):
         state = self.state
         before = deepcopy(state.rows)
-        call, = self.batch([change.request()])
+        force = self.force_race and change.into_view
+        if force:
+            call, = runpy.run_path(str(HERE / "local_transfer_lock.py"))["batch"](self, change)
+        else:
+            call, = self.batch([change.request()])
         expected = {"ret": 0} if change.method == EMPTY else RESULT
         require(call["text"] == first.compact(expected), f"{change.name} 响应原文不符，实际 {call['text']!r}")
         self.record(change.name, call, expected)
@@ -168,6 +179,9 @@ class Session(paths.Session):
         delta = self.server.run(HERE / "virtual_merge_probe.py", state.files)
         state.receive(delta["added"])
         commits = state.apply(change, rows, call["window"], delta["time"])
+        if force:
+            require(commits[-1].get("new_merge") == 1 and "second_parent" in commits[-1],
+                    f"{change.name} 未触发双亲提交")
         immediate(before, initial, state, commits)
         diff = [table for table in rows if rows[table] != state.rows[table]]
         require(not diff, f"{change.name} 收敛后的业务行不符，涉及 {diff}")
@@ -230,7 +244,7 @@ class Session(paths.Session):
                     counters_sha256=self.api.digest(state.counters), frames_sha256=self.api.digest(self.frames))
 
 
-def run_copy(api, seed, programs, factory):
+def run_copy(api, seed, programs, factory, *, force_race=False):
     with TemporaryDirectory(prefix="local-transfer-copy-") as tmp, cc.sandbox(api, seed.snapshot) as db:
         current = Path(tmp) / "input"
         shutil.copytree(seed.root, current)
@@ -250,7 +264,7 @@ def run_copy(api, seed, programs, factory):
             after.mkdir()
             with make(current, db) as server:
                 report["processes"].append(fx.identify(api, server, db, programs, original))
-                session = Session(api, state, server, db, phase, report["cases"])
+                session = Session(api, state, server, db, phase, report["cases"], force_race=force_race)
                 session.run()
                 report["phases"][phase] = session.export(after)
             current = after
@@ -279,17 +293,18 @@ def compare(api, backend, seed, copies):
     return cc.compare(api, copies, {"backend": backend, "container": source["process"]["container"]})
 
 
-def run(replay, backend, candidate=None, *, sql_dir=None):
+def run(replay, backend, candidate=None, *, sql_dir=None, force_race=False):
+    require(not force_race or backend == "mysql", "强制双亲回放仅支持 MySQL")
     require(replay.REVISION == share.REVISION and backend in ("sqlite", "mysql"), "C 基线或后端不符")
     require(replay.file_sha256(fx.SAMPLE) == fx.PAYLOAD, "v6 文件摘要不符")
     programs = {}
     with TemporaryDirectory(prefix="local-transfer-") as tmp:
         seed = paths.prepare(replay, backend, Path(tmp), programs, sql_dir)
         seed.info["views"] = obj.State(seed).views
-        copies = [run_copy(replay, seed, programs, None) for _ in range(2)]
+        copies = [run_copy(replay, seed, programs, None, force_race=force_race) for _ in range(2)]
         digest = compare(replay, backend, seed, copies)
         if candidate is not None:
-            copies.append(run_copy(replay, seed, programs, candidate))
+            copies.append(run_copy(replay, seed, programs, candidate, force_race=force_race))
             compare(replay, backend, seed, copies)
         cases = copies[0]["cases"]
         return {"backend": backend, "candidate_checked": candidate is not None, "c_revision": replay.REVISION,
