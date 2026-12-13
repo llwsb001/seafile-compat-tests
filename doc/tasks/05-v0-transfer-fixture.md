@@ -85,3 +85,12 @@ C 镜像为 `sha256:d0a09ed3854996b258327ad1a6f1a380a4e1a6bc898f4d80f30059637cd0
 首次 SQLite 造数失败，通用上传探针对零字节输入未创建临时文件。v0 改由原版 `seafile_post_empty_file` 创建空文件，v1 仍由上传探针实际写入空文件。修正后两端重新取冻结输入，完成以上自比。兼容仓库 344 项单测和 Rust 启停适配 10 项均通过，包含[本组 9 项负对照及计划检查](../../tests/test_v0_transfer_fixture.py)。
 
 **待确认**　本页记录原版自比和原版接续。Rust 候选结果及原版接管其写入数据的结果由 Rust 仓库记录。此处同存储路径只覆盖同一个 v0 库，未验证同一存储的独立虚拟库。未覆盖生产历史库、跨卷回退、在线 GC 或并发改密。
+
+## 合并共享夹具后复测
+
+同步 [#115](https://github.com/llwsb001/seafile-compat-tests/pull/115) 后，在组合提交 `58287c00fb781a0fc216f38a21882347d1a881dd` 复跑，356 项兼容单测和 10 项 Rust 启停适配单测均通过。每端重新恢复两份原版，均实际执行 595 步，固定步骤摘要未变。
+
+| 后端 | 停服输入 SHA-256 | 原版自比报告 SHA-256 |
+| --- | --- | --- |
+| SQLite | `5e41c34a7e26991bda4ac5c4e2cf15e6373f7ab2337bef1a17b766bd1f0869e0` | `1da2501f0bdf85b5137ede097540ae4737be7e6b79ec37921498f1fc50c07d32` |
+| MySQL | `0ca25a0e4311d0e1701ebb724101521bcdc8eaa24aba925b8ad7dc9ca52d1fa7` | `4e028d1b98bd32aec1affee1b8aa74809e0b722413a23d7c837fc9afe89336ee` |
