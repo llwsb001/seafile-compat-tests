@@ -122,14 +122,14 @@ def baseline(server_repo, root, image, *, live_download=False):
                 del sys.modules[key]
 
 
-def run_live_suite(argv, description, kind, run, launcher):
+def run_live_suite(argv, description, kind, run, launcher, *, image_provider=None):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--backend", choices=("sqlite", "mysql", "both"), default="both")
     parser.add_argument("--server-repo", type=Path, help="Rust 主工作树")
     parser.add_argument("--candidate", type=Path, help="已构建的 Linux seaf-server，省略时仅作 C 自比")
     args = parser.parse_args(argv)
     server_repo = args.server_repo or build.checkout_root().parent / "seafile-server-rs"
-    image = build.checked_image()
+    image = (image_provider or build.checked_image)()
     backends = ("sqlite", "mysql") if args.backend == "both" else (args.backend,)
     with TemporaryDirectory(prefix="hub-launcher-") as tmp, \
             launcher(server_repo, Path(tmp), image, live_download=True) as (api, sql_dir):
