@@ -10,6 +10,7 @@ import shutil
 import sqlite3
 import tarfile
 from tempfile import TemporaryDirectory
+from uuid import UUID
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "fixtures/v2"
@@ -82,11 +83,11 @@ def mysql_data(root):
     return "\n".join(statements), counts
 
 
-def prepare(api, backend, initial, snapshot, sql_dir):
+def prepare(api, backend, initial, snapshot, sql_dir, *, record_uuid=False):
     require(backend in ("sqlite", "mysql"), "未知数据库后端")
     if backend == "sqlite":
         restore_files(initial, snapshot)
-        return None, {}
+        return None, {"mysql_uuid": None} if record_uuid else {}
     require(sql_dir is not None, "缺少原版安装 SQL")
     with TemporaryDirectory(prefix="permission-import-") as tmp:
         stage = Path(tmp)
@@ -103,8 +104,13 @@ def prepare(api, backend, initial, snapshot, sql_dir):
             checks.extend(f"SELECT COUNT(*) FROM {schema}.`{table}`" for table in tables)
         require(list(map(int, db.query(";".join(checks)).splitlines())) == list(counts.values()),
                 "MySQL 业务行数与快照不同")
-        return db.snapshot(), {"mysql_version": info["version"], "sql_sha256": info["sql_sha256"],
-                               "mysql_image": info["image_id"], "counts": counts}
+        source = {"mysql_version": info["version"], "sql_sha256": info["sql_sha256"],
+                  "mysql_image": info["image_id"], "counts": counts}
+        if record_uuid:
+            identity = db.query("SELECT @@server_uuid")
+            require(str(UUID(identity)) == identity, "MySQL 造数实例标识无效")
+            source["mysql_uuid"] = identity
+        return db.snapshot(), source
 
 
 def storage(api, root):
