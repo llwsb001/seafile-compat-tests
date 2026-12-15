@@ -98,6 +98,42 @@ def verify_storage(objects, root, other, report):
     return commits
 
 
+PROTOCOL = ("GET", "protocol-version")
+CLONE = (PROTOCOL, ("GET", "commit/HEAD"), ("GET", "download"), ("GET", "commit"), ("GET", "fs-id-list"))
+RECLONE = CLONE + (("POST", "pack-fs"),) + (("GET", "block"),) * 3
+UPLOAD = CLONE + (PROTOCOL, ("GET", "upload"), ("GET", "quota-check"), ("PUT", "commit"),
+                  ("POST", "check-fs"), ("POST", "recv-fs"), ("POST", "check-blocks"),
+                  ("PUT", "block"), ("PUT", "block"), ("PUT", "commit/HEAD"))
+POLLS = (("GET", "commit/HEAD"), ("POST", "head-commits-multi"))
+
+
+def request_counts(requests):
+    # 诊断只输出固定路由名、方法、状态和计数，不回显端口、路径、查询参数或请求头。
+    labels = {route for _, route in RECLONE + UPLOAD + POLLS}
+    counts = Counter()
+    for _, method, route, status in requests:
+        verb = method if method in ("GET", "PUT", "POST") else "?"
+        label = route if route in labels else "?"
+        code = status if type(status) is int and 100 <= status <= 599 else "?"
+        counts[f"{verb} {label} {code}"] += 1
+    return ", ".join(f"{label} ×{number}" for label, number in counts.items())
+
+
+def check_requests(actor, requests):
+    calls = tuple((method, route) for _, method, route, _ in requests)
+    valid = all(type(port) is int and 0 < port < 65536 and type(status) is int and status == 200
+                for port, _, _, status in requests)
+    if actor == "reader":
+        # 克隆和三次读块必须完整。原桌面后续同步调度可能在退出前再次协商一次。
+        valid = valid and calls in (RECLONE, RECLONE + (PROTOCOL,))
+    else:
+        # 上传设备在克隆后允许轮询，保留业务请求的顺序和数量。
+        rest = tuple(call for call in calls[len(CLONE):] if call not in POLLS)
+        valid = valid and calls[:len(CLONE)] + rest == UPLOAD
+    if not valid:
+        raise ValueError(f"{actor} 桌面请求顺序、数量或状态不符，{request_counts(requests)}")
+
+
 def check_desktops(result, desktop_sha, device):
     original, fresh = result["desktops"]
     require(original["pid"] != fresh["pid"] and original["root"] != fresh["root"]
@@ -110,20 +146,7 @@ def check_desktops(result, desktop_sha, device):
                 and desk["root"] == "/tmp/two-clients/" + actor and desk["port"] == 18081 + index
                 and desk["files"] == (manifests if index else {"sealed.txt": manifests["sealed.txt"]}),
                 "设备进程、身份或克隆内容不符")
-        counts = Counter()
-        for port, method, route, status in desk["requests"]:
-            require(0 < port < 65536 and status == 200, "桌面请求失败")
-            if (method, route) not in (("GET", "commit/HEAD"), ("POST", "head-commits-multi")):
-                counts[method, route] += 1
-        expected = Counter({("GET", op): 1 for op in ("download", "commit", "fs-id-list", "protocol-version")})
-        if index:
-            expected["GET", "block"] = 3
-            expected["POST", "pack-fs"] = 1
-        else:
-            expected.update([("GET", op) for op in ("protocol-version", "upload", "quota-check")])
-            expected.update([("POST", op) for op in ("check-fs", "recv-fs", "check-blocks")])
-            expected.update([("PUT", op) for op in ("commit", "block", "block", "commit/HEAD")])
-        require(counts == expected, "克隆、按块上传或重克隆请求不符")
+        check_requests(actor, desk["requests"])
 
 
 def check_sync(rows, result, repo):

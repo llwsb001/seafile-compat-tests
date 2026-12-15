@@ -107,11 +107,50 @@ class Encryption(unittest.TestCase):
             with self.subTest(table=table), self.assertRaises(ValueError):
                 checks.check_database(initial, (bad, "original", {}), "repo", commits, names)
 
+    def test_reclone_only_allows_one_extra_negotiation_after_all_blocks(self):
+        protocol = [4001, "GET", "protocol-version", 200]
+        initial = [protocol] + [[4002, "GET", op, 200] for op in ("commit/HEAD", "download", "commit", "fs-id-list")]
+        blocks = [[4003, "GET", "block", 200] for _ in range(3)]
+        nine = initial + [[4004, "POST", "pack-fs", 200]] + blocks
+        ten = nine + [protocol]
+        checks.check_requests("reader", nine)
+        checks.check_requests("reader", ten)
+        invalid = {
+            "missing_initial": nine[1:],
+            "only_late": ten[1:],
+            "early": nine[:-1] + [protocol] + nine[-1:],
+            "too_many": ten + [protocol],
+            "failed_initial": [[4010, "GET", "protocol-version", 500]] + nine[1:],
+            "failed_final": nine + [[4010, "GET", "protocol-version", 500]],
+            "changed_block_method": nine[:-1] + [[4011, "PUT", "block", 200]],
+            "extra_block": ten + blocks[:1],
+            "missing_block": nine[:-1] + [protocol],
+            "failed_block": nine[:-1] + [[4012, "GET", "block", 403]],
+            "pack_after_block": initial + nine[6:7] + nine[5:6] + nine[7:],
+            "missing_head": ten[:1] + ten[2:],
+            "extra_head": ten + ten[1:2],
+        }
+        for name, requests in invalid.items():
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                checks.check_requests("reader", requests)
+
+    def test_failed_request_counts_only_show_known_labels(self):
+        rows = [[53002, "GET", "block", 200], [53001, "GET", "block", 200],
+                [53003, "GET", "protocol-version", 403], [53004, "private-method", "block?private-value", 500]]
+        with self.assertRaises(ValueError) as exc:
+            checks.check_requests("reader", rows)
+        message = str(exc.exception)
+        self.assertIn("GET block 200 ×2", message)
+        self.assertIn("GET protocol-version 403 ×1", message)
+        self.assertNotIn("private", message)
+        self.assertNotIn("5300", message)
+
     def test_real_upload_and_new_clone_are_required(self):
-        req = [("GET", name) for name in ("protocol-version", "download", "commit", "fs-id-list")]
+        req = [("GET", name) for name in ("protocol-version", "commit/HEAD", "download", "commit", "fs-id-list")]
         upload = req + [("GET", name) for name in ("protocol-version", "upload", "quota-check")]
+        upload.append(("PUT", "commit"))
         upload += [("POST", name) for name in ("check-fs", "recv-fs", "check-blocks")]
-        upload += [("PUT", name) for name in ("commit", "block", "block", "commit/HEAD")]
+        upload += [("PUT", name) for name in ("block", "block", "commit/HEAD")]
         download = req + [("POST", "pack-fs")] + [("GET", "block")] * 3
         result = dict(heads=[0, 1, 2, 3], desktops=[])
         for i, requests in enumerate((upload, download)):
