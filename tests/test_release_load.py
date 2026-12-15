@@ -29,7 +29,7 @@ def row(label="C1"):
                      sync_sha256=sha256(json.dumps(batch, sort_keys=True).encode()).hexdigest(),
                      file_id=fixture.live.probe.file_id(content), web_upload_ms=25, web_download_ms=50,
                      web_upload_mib_per_s=80, web_download_mib_per_s=40, sync_batch_ms=2000,
-                     sync_batch_mib_per_s=1 / 128, virtual_convergence_ms=12)
+                     sync_batch_mib_per_s=1 / 128, virtual_visible_ms=12, virtual_convergence_ms=64)
         if i == -1:
             load["warmup"] = cycle
         else:
@@ -97,6 +97,18 @@ class ReleaseLoad(unittest.TestCase):
         data["samples"][0]["sync_batch_ms"] = -1
         with self.assertRaises(ValueError):
             fixture.measures(data, fixture.SMOKE)
+
+    def test_mapping_checked_after_stable_publication(self):
+        data = row()["load"]
+        result = fixture.measures(data, fixture.SMOKE)
+        self.assertEqual(result["virtual_visible_ms"]["p95"], 12)
+        self.assertEqual(result["virtual_convergence_ms"]["p95"], 64)
+        for point in (data["warmup"], data["samples"][0]):
+            for too_late in (0, 15, 65):
+                point["virtual_visible_ms"] = too_late
+                with self.assertRaises(ValueError):
+                    fixture.measures(data, fixture.SMOKE)
+            point["virtual_visible_ms"] = 12
 
     def test_metrics(self):
         copies = [row(k) for k in ("C1", "C2", "Rust")]

@@ -240,20 +240,38 @@ def run(payload):
             oid = file_id(content)
             require(rpc.get_file_id_by_path(VIEW, "/" + title) == oid, "虚拟库文件 ID 不符")
             mapped = {}
+            first_seen = stable_since = None
 
             def converged():
+                nonlocal first_seen, stable_since
                 if rpc.get_file_id_by_path(hub.ORIGIN, "/docs/" + title) != oid:
+                    stable_since = None
+                    return False
+                now = time.perf_counter()
+                if first_seen is None:
+                    first_seen = now
+                # 原库分支先于映射基准发布。连续两次在原路径读到新文件后才从
+                # 进程外读表，避免在刚切分支时与 SQLite 的后续写入抢锁。
+                if stable_since is None:
+                    stable_since = now
+                    return False
+                if now - stable_since < .05:
                     return False
                 mapped.update(projection(db))
                 return mapped["origin"] == mapped["base"]
 
-            wait("投影收敛", converged)
+            try:
+                wait("投影收敛", converged)
+            except hub.ProbeError as exc:
+                stage = "映射未对齐" if mapped else "文件未稳定可见"
+                raise hub.ProbeError(f"{exc}，循环 {index}，{stage}") from exc
             delay = time.perf_counter() - start
             transfer(hub.ORIGIN, auth["owner"], "docs/" + title, content, upload=False)
             denied(auth["guest"])
             return dict(web_upload_ms=1000 * up, web_download_ms=1000 * down,
                         web_upload_mib_per_s=profile["mib"] / up, web_download_mib_per_s=profile["mib"] / down,
                         sync_batch_ms=1000 * sync, sync_batch_mib_per_s=count * 4096 / MIB / sync,
+                        virtual_visible_ms=1000 * (first_seen - start),
                         virtual_convergence_ms=1000 * delay, web_sha256=sha256(body).hexdigest(),
                         sync_sha256=sha256(json.dumps(manifest(batch), sort_keys=True).encode()).hexdigest(),
                         head=current, file_id=oid, mapping=mapped)

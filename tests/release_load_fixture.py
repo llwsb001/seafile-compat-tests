@@ -155,7 +155,7 @@ def measures(row, profile):
     samples, observations = row["samples"], row["observations"]
     require(len(samples) >= profile["cycles"] and row["wall_seconds"] >= profile["seconds"]
             and observations and row["warmup"], "缺少预热、负载或采样")
-    keys = ("web_upload_ms", "web_download_ms", "sync_batch_ms", "virtual_convergence_ms",
+    keys = ("web_upload_ms", "web_download_ms", "sync_batch_ms", "virtual_visible_ms", "virtual_convergence_ms",
             "web_upload_mib_per_s", "web_download_mib_per_s", "sync_batch_mib_per_s")
     require(all(isfinite(sample[key]) and sample[key] > 0 for sample in samples for key in keys),
             "传输或同步采样缺失")
@@ -165,6 +165,8 @@ def measures(row, profile):
     times = [s["seconds"] for s in observations]
     require(isfinite(row["wall_seconds"]) and isfinite(times[-1]) and 0 <= times[0] <= times[-1]
             and all(t < u for t, u in zip(times, times[1:])), "采样时间异常")
+    require(all(0 < s["virtual_visible_ms"] <= s["virtual_convergence_ms"] - 50
+                for s in [row["warmup"], *samples]), "投影缺少连续可见的观测间隔")
     result = {key: series(s[key] for s in samples) for key in keys}
     result["core_rss_mib"] = series(s["rss_mib"]["core"] for s in observations)
     result["runtime_rss_mib"] = series(sum(s["rss_mib"].values()) for s in observations)
