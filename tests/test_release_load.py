@@ -15,7 +15,7 @@ def row(label="C1"):
     profile = fixture.SMOKE
     load = dict(system=dict(cpu=4, arch="aarch64", total_bytes=4000), before="before", head="last",
                 files={}, virtual={}, samples=[], wall_seconds=2, process=dict(container="core-" + label),
-                observations=[dict(rss_mib=dict(core=10, reader=8), lock_ms=0.5, busy=False)], locks={})
+                observations=[dict(seconds=0.1, rss_mib=dict(core=10, reader=8), lock_ms=0.5, busy=False)], locks={})
     load["hwm_mib"] = dict(core=20, reader=12)
     for i in (-1, 0):
         data = shake_256(f"sqlite-release-load-web-{i}.bin".encode()).digest(profile["mib"] << 20)
@@ -113,9 +113,45 @@ class ReleaseLoad(unittest.TestCase):
         with self.assertRaises(ValueError):
             fixture.summarize_rounds(rounds, fixture.SMOKE)
 
+    def test_cross_round_identity(self):
+        profile = dict(fixture.SMOKE, rounds=2)
+        first = dict(copies=[row(k) for k in ("C1", "C2", "Rust")], matched=1)
+        second = deepcopy(first)
+        with self.assertRaisesRegex(ValueError, "容器"):
+            fixture.summarize_rounds([first, second], profile)
+        for copy in second["copies"]:
+            for phase in ("load", "handoff"):
+                copy[phase]["process"]["container"] += "-second"
+        fixture.summarize_rounds([first, second], profile)
+        for copy in second["copies"]:
+            copy["input_sha256"] = "different"
+        with self.assertRaisesRegex(ValueError, "input"):
+            fixture.summarize_rounds([first, second], profile)
+        for sample in (first, second):
+            for copy in sample["copies"]:
+                copy["input_sha256"] = "source"
+                copy["mysql_uuid"] = copy["label"]
+                copy["load"]["locks"] = dict(innodb_row_lock_time=0, innodb_row_lock_waits=0)
+        with self.assertRaisesRegex(ValueError, "复用 MySQL"):
+            fixture.summarize_rounds([first, second], profile)
+
+    def test_incomplete_observations(self):
+        data = row()["load"]
+        point, = data["observations"]
+        for change in (dict(seconds=-1), dict(seconds=float("inf")),
+                       dict(rss_mib={"core": 10}), dict(rss_mib={"core": 0, "reader": 10}),
+                       dict(lock_ms=-1), dict(busy=None)):
+            with self.assertRaises(ValueError):
+                fixture.measures({**data, "observations": [{**point, **change}]}, fixture.SMOKE)
+        with self.assertRaisesRegex(ValueError, "采样时间"):
+            fixture.measures({**data, "observations": [point, point]}, fixture.SMOKE)
+
     def test_distinct_lock_observations(self):
         data = row()["load"]
         data["locks"] = dict(innodb_row_lock_time=20, innodb_row_lock_waits=2)
+        with self.assertRaisesRegex(ValueError, "InnoDB"):
+            fixture.measures(data, fixture.SMOKE)
+        del data["observations"][0]["busy"], data["observations"][0]["lock_ms"]
         actual = fixture.measures(data, fixture.SMOKE)
         self.assertEqual(actual["innodb_row_lock_waits"], 2)
         self.assertNotIn("sqlite_busy_rate", actual)

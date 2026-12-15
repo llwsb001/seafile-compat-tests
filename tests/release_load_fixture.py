@@ -92,7 +92,10 @@ def phase(api, image, backend, db, sql_dir, root, dest, factory, programs, consu
             delta = {k: v - initial[k] for k, v in waits(db).items()}
             require(all(v >= 0 for v in delta.values()), "MySQL 统计回退")
             check_listeners(result, process["pid"], server.evidence["socket"])
-            require(result["hub"]["peer_pid"] == result["pids"]["core"] == process["pid"]
+            require(result["hub"]["backend"] == backend
+                    and result["hub"]["pid"] == result["hub"]["peer_pid"] == result["pids"]["core"] == process["pid"]
+                    and result["pids"].keys() == result["hwm_mib"].keys()
+                    == {"core", "hub", "redis", "notify", *two.probe.ACTORS}
                     and result["client_sha256"] == two.web.CLIENT_SHA
                     and result["notification_sha256"] == consumers["notification_sha256"]
                     and set(result["desktops"]) == set(two.probe.ACTORS)
@@ -156,6 +159,12 @@ def measures(row, profile):
             "web_upload_mib_per_s", "web_download_mib_per_s", "sync_batch_mib_per_s")
     require(all(isfinite(sample[key]) and sample[key] > 0 for sample in samples for key in keys),
             "传输或同步采样缺失")
+    require(all(s["rss_mib"].keys() == row["hwm_mib"].keys()
+                and all(isfinite(v) and v > 0 for v in s["rss_mib"].values()) for s in observations),
+            "进程内存采样缺失")
+    times = [s["seconds"] for s in observations]
+    require(isfinite(row["wall_seconds"]) and isfinite(times[-1]) and 0 <= times[0] <= times[-1]
+            and all(t < u for t, u in zip(times, times[1:])), "采样时间异常")
     result = {key: series(s[key] for s in samples) for key in keys}
     result["core_rss_mib"] = series(s["rss_mib"]["core"] for s in observations)
     result["runtime_rss_mib"] = series(sum(s["rss_mib"].values()) for s in observations)
@@ -163,9 +172,14 @@ def measures(row, profile):
             and all(isfinite(x) and x > 0 for x in row["hwm_mib"].values()), "缺少进程峰值")
     result["core_hwm_mib"] = row["hwm_mib"]["core"]
     if row["locks"]:
+        require(row["locks"].keys() == {"innodb_row_lock_time", "innodb_row_lock_waits"}
+                and all(type(v) is int and v >= 0 for v in row["locks"].values())
+                and not any("lock_ms" in s or "busy" in s for s in observations), "InnoDB 等待统计不符")
         result.update(row["locks"])
     else:
         probes = [s for s in observations if "lock_ms" in s]
+        require(probes and all(isfinite(s["lock_ms"]) and s["lock_ms"] >= 0
+                               and type(s["busy"]) is bool for s in probes), "SQLite 锁采样不符")
         result["sqlite_lock_ms"] = series(s["lock_ms"] for s in probes)
         result["sqlite_busy_rate"] = sum(s["busy"] for s in probes) / len(probes)
     return result
@@ -223,6 +237,12 @@ def compare(copies):
 def summarize_rounds(rounds, profile):
     # 同轮两份 C 为一组。三轮的中位数同候选三轮的中位数比较，保留各轮及原始采样。
     require(len(rounds) == profile["rounds"], "轮数不符")
+    # 每轮的样本、机器与进程独立性也要跨轮核对，容量观测仍单独保留。
+    all_copies = [copy for row in rounds for copy in row["copies"]]
+    require(all_copies and len({bool(c["mysql_uuid"]) for c in all_copies}) == 1
+            and all(bool(c["mysql_uuid"]) == bool(c["load"]["locks"]) for c in all_copies),
+            "数据库和锁统计类型不一致")
+    compare(all_copies)
     rows = []
     for row in rounds:
         copies = row["copies"]
