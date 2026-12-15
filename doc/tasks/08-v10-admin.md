@@ -32,7 +32,8 @@ uv run --offline --no-cache python -B -I tests/v10_admin_fixture.py --server-rep
 
 - SQLite 核心配套独立 SQLite Seahub。每次启动重新初始化 Seahub 和 Redis。仅首启的原版通知服务需要一份临时 MySQL ccnet。
 - MySQL 核心与 Seahub 用同一临时实例的不同逻辑库，Seahub 运行迁移和登录使用 `seahub_db`，重启后保留。真实普通搜索还会通过 Django 查询核心的目录权限表，因此核实了三个进程所连接的实例。每次启动都使用空 Redis。
-- [容器内回放](../../tests/v10_admin_probe.py)核实原 Python 客户端和实际 socket 对端，以管理员及普通用户分别登录。用库主的两台桌面分别向真实 Seahub 申请克隆信息，独享设备 ID、进程、目录、socket、回环转发端口和同步授权。只保留合成文件及授权的摘要。订阅后观察一次真实心跳，按克隆、单项导入、批量导入三个检查点逐机校验 local 和 master、目录、字节摘要。只在首次导入期间运行两机。
+- [容器内回放](../../tests/v10_admin_probe.py)在首启、重启和原版接管的业务回放前与 Seahub 退出后各执行一次锁定的 `c_identity.listeners`。根据该进程的文件描述符和网络表，核实它持有私有 `/tmp/seaf/seafile-data/seafile.sock`，并且 TCP 只监听 `127.0.0.1:8082`。另从 `/proc/<pid>/exe` 读取程序路径和 SHA-256。宿主对照启动进程逐项检查报告中的 `listeners.before`、`listeners.after`，还核实原 Python 客户端和 Seahub 实际 RPC 对端。
+- 以管理员及普通用户分别登录。用库主的两台桌面分别向真实 Seahub 申请克隆信息，独享设备 ID、进程、目录、socket、回环转发端口和同步授权。只保留合成文件及授权的摘要。订阅后观察一次真实心跳，按克隆、单项导入、批量导入三个检查点逐机校验 local 和 master、目录、字节摘要。只在首次导入期间运行两机。
 - [独立校验](../../tests/v10_admin_checks.py)按合成输入重建普通库提交、父引用、目录项、文件和内容块，包括创建嵌套目录时产生的中间根。逐项验证转让库和已撤权虚拟库的提交、来源、基准、权限及设备登记。先检查可变时间和引用，再对照各副本的业务行、主键、结构及 MySQL 自增计数。
 
 ### 调试记录与边界
@@ -43,7 +44,9 @@ uv run --offline --no-cache python -B -I tests/v10_admin_fixture.py --server-rep
 
 ### 正式结果
 
-测试提交 `9b8bc222a962dafe03ca9925179b5b49a4293dc5` 的兼容测试 552 项、Rust 环境测试 20 项通过。下列每端两份 C 和一份发行包候选均执行上述全流程，主机上的验证入口均成功退出。
+初次报告 `*-full3.json` 未记录各阶段前后的监听归属，保留作调试记录。以下结果来自修订后的测试提交 `317d4da4e1502979d7ac1f88fae7b514077fc312`。兼容测试 554 项、Rust 环境测试 20 项通过。新增检查覆盖监听归属错误、缺少前后证据、进程与二进制不符、地址或端口错误。
+
+两端各有两份 C 和一份发行包候选，均成功退出且报告 `verified` 为真。共 18 个运行阶段、36 次监听检查全部通过，覆盖每阶段的两个检查点。
 
 | 观察项 | SQLite 核心与 SQLite Seahub | MySQL 8.4.13 核心与 MySQL Seahub |
 | --- | --- | --- |
@@ -54,15 +57,17 @@ uv run --offline --no-cache python -B -I tests/v10_admin_fixture.py --server-rep
 | 库令牌搜索 | 200，命中 `/seed.md` | 200，命中 `/seed.md` |
 | 登录用户冷缓存搜索 | 500，保留锁定原版结果 | 200，命中 `/seed.md` |
 | 保留写锁期间下载 | `seed.md` 原文 17 字节，head 不变 | 不适用 |
-| 两台桌面 | 每台 24 次请求、1 次订阅、2 次更新，3 个检查点分别有 1、2、4 个文件 | 同左 |
+| 两台桌面 | 每台 24 或 25 次请求、1 次订阅、2 次更新，3 个检查点分别有 1、2、4 个文件 | 每台 24 次请求，其余同左 |
 | 重启和原版接管 | 4 文件共 80 字节，head 不变，C 续写后 5 文件共 116 字节 | 同左 |
+
+SQLite 第二份 C 的两台桌面各多发 1 次 `POST head-commits-multi`，均返回 200。第一份 C 和候选均未发出该请求。六份副本中每台桌面均有 3 次下载检查和 4 次内容块读取，三个检查点均收敛。未将请求总数作为固定断言。
 
 全副本的存储在导入后有 24 个提交、17 个 FS 对象和 4 个块。原版检查未报缺损，原版从候选的最新 head 直接续写 `c-continued.txt`，按路径和 Web 下载读回全部内容。续写后有 25 个提交、19 个 FS 对象和 5 个块。
 
 | 候选副本 | 候选重启及 C 接管起点 | C 续写的直接子提交 |
 | --- | --- | --- |
-| SQLite | `0a59f632dba37adaaf1a1afab3bf7d8a50740f13` | `270633966857640dd932be901a2a7271e5a24829` |
-| MySQL | `9fa2c3468978b6a6219c0b65835dd92e9a599e90` | `a02376db3bc36856aa8c6dd0222687351ad44224` |
+| SQLite | `52d833077735a47996fbf81c34f7b251955eecc2` | `631073d78f72ba63055173d44f11da4178e19ab7` |
+| MySQL | `d64c930cecbe720e69120cf3150155cebb4117ca` | `c4feefdbdb8f747a63452017700ceeffd8f5ba28` |
 
 | 项目 | SHA-256 |
 | --- | --- |
@@ -71,7 +76,7 @@ uv run --offline --no-cache python -B -I tests/v10_admin_fixture.py --server-rep
 | 原版核心 | `7e32f0baa30af04c92640f1c0fc56860fcc5c728a81899d378ef91431ef87202` |
 | 同步镜像 | `81d72fc00143afefbeb5394f52233553f84d03f5162df1f63ae0c9449b22341a` |
 | 原版 fsck | `5f32e01fb0f98cdc64d287b206d53e8d0d8c41ebcb794c08bf4e8e1bfbc7ed11` |
-| SQLite 输入 | `3b19d846bb46aa8f3353f6f5f5f8d8b321213d4a0ee0e81a29d130b5803d3c9e` |
-| MySQL 输入 | `fd064e282d004fbac79882f97b9d6a459a9f804541a49a99e26c435c7803c6b1` |
-| SQLite 报告 | `ae1081196dea73aa980e1f987f89c224a4c3d3e6ebd46625b1f6e73788bd6a95` |
-| MySQL 报告 | `7e93c7c4a957d6e5d8e92644763302d4cd36411d82e34d78f95c306d8a259a20` |
+| SQLite 输入 | `ff6d63b369c89b0631767a13fe638e77cb951651f0a82ef1eb7bcdad9d0269ac` |
+| MySQL 输入 | `f18ae5be5f80b87e5b2e2425d0475b66cb40b5d953fb03198556c92dadc17439` |
+| `sqlite-listeners1.json` | `c1cefe2b9c668010606ef9f888ec784022ee18ea51e4c9ce9268c971a780df87` |
+| `mysql-listeners1.json` | `d86cf603086d54f5178687729d2709539a9e735bfc864113ff3c2110046f92a5` |
