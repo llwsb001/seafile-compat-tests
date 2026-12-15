@@ -18,3 +18,55 @@ uv run --offline --no-cache python -B -I tests/v10_encrypted_fixture.py --server
 - 用锁定桌面客户端以原口令克隆并写入多块文件。通过 Seahub 改密，检查新口令重新克隆及读取已有和新增文件。按 v10 的原版流程执行，不要求 Go 专有的旧客户端改密后继续写入。
 - 迁移口令摘要至 PBKDF2-SHA256，核对原始密文块、文件 ID、父链、旧同步记录撤销和统计。格式 1 的已确认保护例外不在本次操作范围。
 - 重启、原版检查和接管后逐项核实实际进程、数据库、提交、文件内容和权限，最终由 C 解锁、续写、读回。比较两份原版与候选结果时保留可核对的动态值关系，报告不得含口令、令牌或原始密钥。分后端列出结果和待确认项，本专项不单独判定阶段通过。
+
+## 回放边界
+
+[启动器](../../tests/v10_encrypted_fixture.py)使用兼容仓库 `7bbb43edbe2dc06a84a7b8d8ec063b890f8d26a9` 已有的同步消费者镜像、v2 `granted` 停写副本和双端连接检查。原版容器启动器从 Rust 提交 `07ffde572415eddd991df11ed56a505b7859c89f` 导出。安装与 fsck 探针从本次发行提交导出。SQLite 还原冻结数据。MySQL 使用锁定原版 SQL 创建同端快照，每份副本独占一个 MySQL 实例。按后端传入 `--backend sqlite`、`--backend mysql` 可单独复验。默认顺序执行两端，每端仅在 C 自比通过后运行候选，标准输出是脱敏 JSON。下列复验从兼容仓库根目录执行，另需设置空证据目录 `OUT`。
+
+```sh
+unset ENABLE_NOTIFICATION_SERVER INNER_NOTIFICATION_SERVER_URL JWT_PRIVATE_KEY PYTHONPATH
+export TMPDIR="$(mktemp -d "$SERVER_REPO/target/enc.XXXXXX")"
+export TMP="$TMPDIR" TEMP="$TMPDIR"
+uv run --offline --no-cache python -B -m unittest discover -s environments/rust
+for backend in sqlite mysql
+do
+    uv run --offline --no-cache python -B -I tests/v10_encrypted_fixture.py \
+      --server-repo "$SERVER_REPO" --candidate "$CANDIDATE" --backend "$backend" \
+      > "$OUT/$backend-2.json" || exit 1
+done
+```
+
+[真实业务探针](../../tests/v10_encrypted_probe.py)每次使用重新启动的 Seahub 和 Redis，Seahub 自身的数据库是独立 SQLite。核心和账号分别使用本轮指定后端。原版 Python 客户端生成合成建库材料，库主经 Seahub 提交材料。两次桌面登录均为同一库主。沿用双客户端夹具的设备名 `owner`、`reader`，两个原版 daemon 使用完全独立的配置、数据库、工作区和 socket。仅在临时回环转发 `/seafhttp/`，代理未配置通知，通知探活返回 404。只调用原进程和公开业务入口。
+
+| 检查点 | 实测结果 |
+| --- | --- |
+| 建库与传输 | 格式 2 建库返回 200，重复库 ID 返回 500，原分支不变。第一台设备以原口令克隆空库，写入 `sealed.txt` 共 11,468,800 字节，实际上传两块密文，分别为 10,485,776 和 983,056 字节 |
+| 改密与重克隆 | 原口令填错返回 403，分支与文件不变。正常改密返回 200，原口令再解锁返回 400。核对三次拒绝的内容类型与正文摘要。新口令可用，网页续写 `after-password.txt` 的 32 字节。第二台设备用新口令重克隆，下载三个块，核对两个文件的明文 SHA-256 |
+| 摘要迁移 | 迁移前 `RepoUserToken` 有 3 条，`RepoTokenPeerInfo` 有 2 条，逐项核对两台桌面的设备和授权归属。原版 Python 调用迁移到 `pbkdf2_sha256`、参数 `2000`，原始响应为 `{"ret":0}`，两表清空。原始密文和文件 ID 保留，`Branch` 改为摘要提交，`RepoSize` 继续指向上一次写入文件的提交 |
+| 重启与检查 | 新进程的库口令缓存为空。重新解锁后经 Seahub 检查目录、下载和权限。停服后对这份加密库运行 `seaf-fsck -s`，核对实际程序、三条诊断、退出码 0、源目录和数据库不变。MySQL 额外核对恰好一次业务连接 |
+| 原版接管 | C 在同一份最新数据上先读回两个文件，再经网页新增 `c-continued.txt` 的 61 字节。再次重启 C，以新口令解锁并下载三个文件，共 11,468,893 字节。库主为 `rw`，未分享用户的 RPC 权限为空，网页返回 403 |
+
+[独立断言](../../tests/v10_encrypted_objects.py)逐个复算原始块、文件、目录和提交 ID，核对六次提交的父链、作者、加密字段和原始字节。每份副本新增 6 个提交、6 个 FS 对象、4 个块。核对旧对象、全表、主键、模式与 MySQL 自增计数，含桌面同步后已消费的 `LastGCID`。一次桌面写入产生的随机密文在不同副本间单独核实，在同一副本的改密、重克隆、摘要升级、重启、接管与续写之间逐块对照。原版浅检查只检查对象存在性，另由夹具复算原始对象，并独立通过网页与重克隆验证解密。
+
+## 2026-12-15 本机结果
+
+兼容测试 554 项、构建环境测试 20 项通过。SQLite 和 MySQL 8.4.13 分别完成两份锁定 C 自比和一份安装后 Rust 核心对照，均未观察到本流程的候选业务差异。
+
+每份的两个设备各有 16、9 次同步请求。每次都按实际连接归属、请求种类和状态核实。重启与接管后重新启动独立 Seahub，通过临时账号登录。原始密钥、口令、同步授权和带授权的 URL 均不进入报告。
+
+| 输入或证据 | SHA-256 |
+| --- | --- |
+| Linux ARM64 消费者镜像 | `81d72fc00143afefbeb5394f52233553f84d03f5162df1f63ae0c9449b22341a` |
+| 原版 C 核心 | `7e32f0baa30af04c92640f1c0fc56860fcc5c728a81899d378ef91431ef87202` |
+| 原版 Python 客户端 | `a10954c6d83bd21007d35c067544d37f5243dc5a9bc6cef17efc86a1353c1a52` |
+| 原版桌面客户端 | `f2845cbe0a947a88edae1663a9550aa84fd18da48f37beaa5803955326fecc5d` |
+| 原版 seaf-fsck | `5f32e01fb0f98cdc64d287b206d53e8d0d8c41ebcb794c08bf4e8e1bfbc7ed11` |
+| 发行包中的 Rust 核心 | `3f76d276dc91c3f3ae395b7a9fa33832adf4eaac30d39e4eb883536dbb2d84f8` |
+| SQLite 输入 | `8240b3db01feaae1601762a699b09c55d920ba29e5e5873559555d8527e6b0be` |
+| MySQL 输入 | `a5c51b7f20fae718b3111ab7ad974d8b1e32abfd678929b8a15ab242b2022ab0` |
+| SQLite 三份副本报告 | `e32663784be020421e842d651eb2d5b8b3f29eda3b5b14ab81f6e04ac3587fc9` |
+| MySQL 三份副本报告 | `46e8a0868ceb5d77ea58bc19e08a9c0ffa5b25ad2da24cac3d4b0f419ebdda45` |
+
+**调试记录**　重复库 ID 的原版响应为 HTML 500，改密失败与旧口令解锁失败均为 JSON。首版探针把三者都限定为 JSON，现已按真实结果分别核对。MySQL 停服导出只含 `storage`，原版 `server/gc/seafile-session.c:51` 要求 `tmpfiles` 存在。初次检查退出 1，现仅在检查副本补齐空目录，随后核对整棵树不变。最终两端按上述命令分别复跑，并从落盘报告重验三份副本和桌面请求。
+
+**待确认**　此项只覆盖加密格式 2、两次独立克隆和当前回环配置。未运行改密前已克隆的设备在改密后继续写入的 Go 专项，未验证其他加密版本、真实生产安装或通知服务联动。
