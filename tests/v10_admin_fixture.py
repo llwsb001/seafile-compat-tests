@@ -112,6 +112,7 @@ def phase(api, backend, db, sql_dir, current, dest, factory, programs, payload):
                 result["notification_db"] = dependency
         else:
             result = server.run(PROBE, request, timeout=180)
+        checks.listeners(process, result.get("listeners"))
         require(result["hub"]["peer_pid"] == process["pid"] and result["client_sha256"] == two.web.CLIENT_SHA
                 and result["hub"]["backend"] == backend and result["hub"]["python"] == "3.12.12"
                 and result["hub"]["client"] == two.dav.share.CLIENT

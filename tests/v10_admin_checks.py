@@ -22,6 +22,12 @@ STEPS = {
 }
 
 
+def listeners(process, observed):
+    expected = {key: process[key] for key in ("pid", "binary", "sha256", "socket")}
+    expected.update(host="127.0.0.1", port=8082)
+    require(observed == {"before": expected, "after": expected}, "阶段前后的核心监听与启动进程不符")
+
+
 def start(root, source):
     repo = source["repo"]
     history = v1.History(repo)

@@ -19,6 +19,7 @@ import two_client_probe as desktop
 import two_client_relay as relay
 from live_notifications_probe import CORE, NOTIFY, executable, file_id, notification_pid
 from read_rpc_matrix import client_for
+from seafdav_probe import PIPE
 from v10_admin_case import AFTER, DESC, DEVICES, FILES, IMPORTS, OWNER, READER, SEED, SINGLE
 
 require = hub.require
@@ -284,9 +285,20 @@ def sync(rpc, repo, heads):
                     notification_sha256=executable(notify, NOTIFY), desktops={n: d.info for n, d in clients.items()})
 
 
+def core_listeners(pid):
+    """核对当前进程持有的 Unix 与 TCP 监听，并从同一进程读取可执行文件。"""
+    from c_identity import listeners
+
+    proc = Path("/proc") / str(pid)
+    require(listeners(proc, PIPE, CORE) and Path(PIPE).is_socket(), "核心监听或 RPC 归属不符")
+    return dict(pid=pid, binary=os.readlink(proc / "exe"), sha256=sha256((proc / "exe").read_bytes()).hexdigest(),
+                socket=PIPE, host=hub.HOST, port=CORE)
+
+
 def run(payload):
     pid, backend, phase = (payload[key] for key in ("pid", "backend", "phase"))
     repo = payload["repo"]
+    before = core_listeners(pid)
     rpc = client_for(pid)
     heads = dict(before=head(rpc, repo))
     require(heads["before"] == payload["head"] and rpc.peer == pid, "启动时远端或 head 不符")
@@ -333,7 +345,8 @@ def run(payload):
         result.update(window=[start, int(time.time())], head=head(rpc, repo))
         require(result["head"] == list(heads.values())[-1] and len(set(heads.values())) == len(heads),
                 "写请求未发布或只读请求改动了分支")
-        return result
+    result["listeners"] = dict(before=before, after=core_listeners(pid))
+    return result
 
 
 if __name__ == "__main__":

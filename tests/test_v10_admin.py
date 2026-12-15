@@ -4,6 +4,9 @@ from contextlib import nullcontext, redirect_stderr
 from copy import deepcopy
 import io
 import json
+from pathlib import Path
+import runpy
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -50,6 +53,35 @@ def sample(index):
 
 
 class V10Admin(unittest.TestCase):
+    def test_probe_rejects_unowned_listener(self):
+        identity = SimpleNamespace(listeners=Mock(return_value=False))
+        with patch.dict(sys.modules, c_identity=identity), patch.object(sys, "path", [str(fixture.HERE), *sys.path]):
+            probe = runpy.run_path(str(fixture.PROBE))
+            with self.assertRaisesRegex(ValueError, "核心监听"):
+                probe["core_listeners"](17)
+        identity.listeners.assert_called_once_with(Path("/proc/17"), "/tmp/seaf/seafile-data/seafile.sock", 8082)
+
+    def test_listener_evidence_matches_launched_core_at_both_boundaries(self):
+        process = dict(pid=17, binary="/tmp/seaf/seaf-server", sha256="a" * 64,
+                       socket="/tmp/seaf/seafile-data/seafile.sock", container="core")
+        endpoint = dict(host="127.0.0.1", port=8082, **{k: v for k, v in process.items() if k != "container"})
+        good = dict(before=endpoint.copy(), after=endpoint.copy())
+        checks.listeners(process, good)
+        with self.assertRaisesRegex(ValueError, "核心监听"):
+            checks.listeners(process, None)
+        for key in good:
+            with self.assertRaisesRegex(ValueError, "核心监听"):
+                checks.listeners(process, {key: endpoint})
+            for change in (dict(pid=18), dict(binary="/opt/c/bin/seaf-server"), dict(sha256="b" * 64),
+                           dict(socket="/tmp/other.sock"), dict(host="0.0.0.0"), dict(port=18082)):
+                wrong = deepcopy(good)
+                wrong[key].update(change)
+                with self.subTest(key=key, change=change), self.assertRaisesRegex(ValueError, "核心监听"):
+                    checks.listeners(process, wrong)
+        other = dict(endpoint, pid=18)
+        with self.assertRaisesRegex(ValueError, "核心监听"):
+            checks.listeners(process, dict(before=other, after=other))
+
     def test_requires_both_devices_and_all_imports(self):
         original = first()
         checks.sync(original, ARTIFACTS, two)
