@@ -2,6 +2,5 @@ fixtures-out/
 results/*/
 *.lock.tmp
 .env
-fixtures/*/storage.tar
 __pycache__/
 *.pyc

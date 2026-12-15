@@ -11,7 +11,7 @@ fixtures/v1/
   db/seafile.db          主库：RepoInfo / Branch / RepoOwner / VirtualRepo / SharedRepo ...
   db/ccnet/*.db          ccnet 四个库：config / groupmgr / orgmgr / usermgr
   expected/objects.jsonl 每个对象的 type/repo_id/id/字节数/是否压缩/sha256
-  storage.tar            seafile-data/storage 原样打包（约 41MB，不进 git，见下）
+  storage.tar            seafile-data/storage 原样打包（约 40MB，已随本目录提交）
 ```
 
 ## 取得冻结归档
@@ -31,10 +31,10 @@ make verify-fixtures
 
 | 库 | repo_id | 内容 |
 |---|---|---|
-| plain-repo | `855e1df7-13f3-40ec-ad99-5b839d2616dc` | 多层目录、空目录、空文件、中文文件名 `中文报告 2026.txt`、8 层×40 字符超长路径、40MB 大文件、rename+move 历史、回收站删除记录、只读分享给 `reader2@local` |
-| enc-repo | `a8640f84-9dd8-4ae2-a686-62b6a9e02613` | 加密库，passwd `123`，enc_version=2，路径 `/secret/secret.txt` |
-| docs（virtual） | `79e1637e-360f-4281-9f8a-2561dd9c2d3a` | 由 plain-repo 的 `/docs` 派生，origin head 见 `VirtualRepo` 表 |
-| My Library Template | `fbed3ae7-...` | 系统库模板，**验收时忽略** |
+| plain-repo | `3d6749b4-e57f-4a1e-a8e7-cffabd7ecd50` | 多层目录、空目录、空文件、中文文件名 `中文报告 2026.txt`、8 层×40 字符超长路径、40MB 大文件、rename+move 历史、回收站删除记录、只读分享给 `reader@local` |
+| enc-repo | `2b357006-8929-477c-a2eb-62c9c10b777b` | 加密库，passwd `123`，enc_version=2，路径 `/secret/secret.txt` |
+| docs（virtual） | `851fcc95-dcb2-4cd9-8c97-a98776883469` | 由 plain-repo 的 `/docs` 派生，origin head 见 `VirtualRepo` 表 |
+| My Library Template | `3d58941b-...` | 系统库模板，**验收时忽略** |
 
 用户：`fixture@local`（普通）、`reader2@local`（只读分享）、`admin@local`（staff），口令统一 `123456`。
 
