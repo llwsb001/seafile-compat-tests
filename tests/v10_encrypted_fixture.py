@@ -102,6 +102,13 @@ def check_fsck(api, image, db, source, repo, probe):
         api.docker("rm", "--force", "--volumes", container)
 
 
+def check_listeners(process, result):
+    identity = {key: process[key] for key in ("pid", "binary", "sha256", "socket")}
+    identity["http"] = dict(host="127.0.0.1", port=8082)
+    require(result.get("listeners") == dict(before=identity, after=identity),
+            "阶段前后核心程序、RPC 或回环 HTTP 监听归属不符")
+
+
 def exercise(server, db, report, phase, consumers):
     process = report["processes"][-1]
     payload = dict(pid=process["pid"], backend=report["backend"], repo=report["repo"], phase=phase)
@@ -109,6 +116,7 @@ def exercise(server, db, report, phase, consumers):
         last = list(report["phases"].values())[-1]
         payload.update(head=last["head"], files=last["files"])
     result = server.run(PROBE, payload, timeout=280)
+    check_listeners(process, result)
     require(result["hub"]["peer_pid"] == process["pid"] and result["hub"]["client"] == two.dav.share.CLIENT
             and result["client_sha256"] == two.web.CLIENT_SHA, "实际消费者或进程身份不符")
     repo = report["repo"]

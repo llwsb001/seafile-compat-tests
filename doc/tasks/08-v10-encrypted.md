@@ -32,11 +32,13 @@ for backend in sqlite mysql
 do
     uv run --offline --no-cache python -B -I tests/v10_encrypted_fixture.py \
       --server-repo "$SERVER_REPO" --candidate "$CANDIDATE" --backend "$backend" \
-      > "$OUT/$backend-2.json" || exit 1
+      > "$OUT/$backend-3.json" || exit 1
 done
 ```
 
 [真实业务探针](../../tests/v10_encrypted_probe.py)每次使用重新启动的 Seahub 和 Redis，Seahub 自身的数据库是独立 SQLite。核心和账号分别使用本轮指定后端。原版 Python 客户端生成合成建库材料，库主经 Seahub 提交材料。两次桌面登录均为同一库主。沿用双客户端夹具的设备名 `owner`、`reader`，两个原版 daemon 使用完全独立的配置、数据库、工作区和 socket。仅在临时回环转发 `/seafhttp/`，代理未配置通知，通知探活返回 404。只调用原进程和公开业务入口。
+
+**核对监听归属**　建库与改密、摘要迁移、同版重启、原版接管和原版再次重启共五个阶段。每阶段在启动消费者前和它们退出后分别运行锁定启动器的 `c_identity.listeners`。逐次用核心进程持有的 socket inode 核对 `/tmp/seaf/seafile-data/seafile.sock` 和 TCP 监听清单，要求 TCP 仅监听 `127.0.0.1:8082`。报告在每阶段的 `listeners.before` 与 `listeners.after` 保存实际 PID、从 `/proc/<pid>/exe` 读取的路径与 SHA-256，以及核验通过的 RPC 路径和 HTTP 地址。宿主逐项对照本次启动的核心身份。缺失任一时点的证据、进程不符、监听地址或端口错误均失败。
 
 | 检查点 | 实测结果 |
 | --- | --- |
@@ -50,7 +52,7 @@ done
 
 ## 2026-12-15 本机结果
 
-兼容测试 554 项、构建环境测试 20 项通过。SQLite 和 MySQL 8.4.13 分别完成两份锁定 C 自比和一份安装后 Rust 核心对照，均未观察到本流程的候选业务差异。
+兼容测试 556 项、构建环境测试 20 项通过。SQLite 和 MySQL 8.4.13 分别完成两份锁定 C 自比和一份安装后 Rust 核心对照，均未观察到本流程的候选业务差异。
 
 每份的两个设备各有 16、9 次同步请求。每次都按实际连接归属、请求种类和状态核实。重启与接管后重新启动独立 Seahub，通过临时账号登录。原始密钥、口令、同步授权和带授权的 URL 均不进入报告。
 
@@ -64,8 +66,12 @@ done
 | 发行包中的 Rust 核心 | `3f76d276dc91c3f3ae395b7a9fa33832adf4eaac30d39e4eb883536dbb2d84f8` |
 | SQLite 输入 | `8240b3db01feaae1601762a699b09c55d920ba29e5e5873559555d8527e6b0be` |
 | MySQL 输入 | `a5c51b7f20fae718b3111ab7ad974d8b1e32abfd678929b8a15ab242b2022ab0` |
-| SQLite 三份副本报告 | `e32663784be020421e842d651eb2d5b8b3f29eda3b5b14ab81f6e04ac3587fc9` |
-| MySQL 三份副本报告 | `46e8a0868ceb5d77ea58bc19e08a9c0ffa5b25ad2da24cac3d4b0f419ebdda45` |
+| 首次验收 SQLite 报告（未逐阶段核对监听） | `e32663784be020421e842d651eb2d5b8b3f29eda3b5b14ab81f6e04ac3587fc9` |
+| 首次验收 MySQL 报告（未逐阶段核对监听） | `46e8a0868ceb5d77ea58bc19e08a9c0ffa5b25ad2da24cac3d4b0f419ebdda45` |
+| SQLite 三份副本报告，含监听归属 | `103cb85f86ba3828e9d1764c839c7ee0951ab0a225599907f5fc8ffed913bb5a` |
+| MySQL 三份副本报告，含监听归属 | `106f1a4b6600dede6a5be4b4bc2e3222645fe773af2cbe8d68edf2bad6dcba97` |
+
+**监听复验**　单独核对配置和程序路径无法确认内置 HTTP 的监听归属。本次保留首次报告后，在两端分别重新运行完整流程。共 24 次核心启动，每端 3 份副本各 5 个阶段，每阶段前后各核对 1 次，共 60 次均符合预期。从新报告复核每条记录与对应启动进程、Seahub RPC 对端及二进制摘要，两个后端的业务比对结果均与各自首次报告相同。
 
 **调试记录**　重复库 ID 的原版响应为 HTML 500，改密失败与旧口令解锁失败均为 JSON。首版探针把三者都限定为 JSON，现已按真实结果分别核对。MySQL 停服导出只含 `storage`，原版 `server/gc/seafile-session.c:51` 要求 `tmpfiles` 存在。初次检查退出 1，现仅在检查副本补齐空目录，随后核对整棵树不变。最终两端按上述命令分别复跑，并从落盘报告重验三份副本和桌面请求。
 

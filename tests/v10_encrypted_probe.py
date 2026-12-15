@@ -187,9 +187,21 @@ def write(rpc, repo, auth, route):
                 codes=dict(create=200, duplicate=duplicate, wrong_change=wrong, change=200, old_unlock=expired))
 
 
+def core_listeners(pid):
+    from c_identity import listeners
+    from seafdav_probe import PIPE
+
+    proc = Path("/proc") / str(pid)
+    require(listeners(proc, PIPE, live.CORE), "同一核心必须持有 RPC 监听且只在 127.0.0.1:8082 监听 TCP")
+    exe = proc / "exe"
+    return dict(pid=pid, binary=os.readlink(exe), sha256=sha256(exe.read_bytes()).hexdigest(),
+                socket=PIPE, http=dict(host=live.HOST, port=live.CORE))
+
+
 def run(payload):
     pid, repo, phase = payload["pid"], payload["repo"], payload["phase"]
     start = int(time.time())
+    initial = core_listeners(pid)
     rpc = client_for(pid)
     observer = f'FILE_SERVER_ROOT = "http://{hub.HOST}:{live.CORE}"\n'
     with hub.session(pid, payload["backend"], observer=observer) as (service, _):
@@ -237,8 +249,10 @@ def run(payload):
         for name in files:
             transfer(repo, token, name)
         require(rpc.peer == service["peer_pid"] == pid, "原版调用方连接到了其他进程")
-        return dict(**result, head=head(rpc, repo), files=files, hub=service, window=[start, int(time.time())],
-                    client_sha256=sha256(Path(hub.CLIENT).read_bytes()).hexdigest())
+        result.update(head=head(rpc, repo), files=files, hub=service, window=[start, int(time.time())],
+                      client_sha256=sha256(Path(hub.CLIENT).read_bytes()).hexdigest())
+    result["listeners"] = dict(before=initial, after=core_listeners(pid))
+    return result
 
 
 if __name__ == "__main__":

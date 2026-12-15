@@ -2,7 +2,10 @@
 
 from copy import deepcopy
 from hashlib import sha1, sha256
+from pathlib import Path
+import sys
 import unittest
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 if __package__:
@@ -15,6 +18,37 @@ v1, data = checks.v1, checks.data
 
 
 class Encryption(unittest.TestCase):
+    def test_core_must_own_both_listeners_before_starting_consumers(self):
+        identity = Mock()
+        identity.listeners.return_value = False
+        with patch.object(sys, "path", [str(fixture.HERE), *sys.path]), patch.dict(sys.modules, c_identity=identity):
+            import v10_encrypted_probe as probe
+
+            with patch.object(probe, "client_for") as connect, self.assertRaisesRegex(ValueError, "RPC"):
+                probe.run(dict(pid=17, repo="test", phase="write"))
+            identity.listeners.assert_called_once_with(Path("/proc/17"), "/tmp/seaf/seafile-data/seafile.sock", 8082)
+            connect.assert_not_called()
+
+    def test_core_identity_and_loopback_required_at_both_ends(self):
+        process = dict(pid=17, binary="/tmp/seaf/seaf-server", sha256="a" * 64,
+                       socket="/tmp/seaf/seafile-data/seafile.sock", container="one")
+        expected = {k: v for k, v in process.items() if k != "container"}
+        expected["http"] = dict(host="127.0.0.1", port=8082)
+        result = dict(listeners=dict(before=expected, after=expected.copy()))
+        fixture.check_listeners(process, result)
+        for edge in ("before", "after"):
+            for field, value in (("pid", 18), ("binary", "/opt/c/bin/seaf-server"), ("sha256", "b" * 64),
+                                 ("socket", "/other.sock"), ("http", dict(host="0.0.0.0", port=8082)),
+                                 ("http", dict(host="127.0.0.1", port=8083))):
+                bad = deepcopy(result)
+                bad["listeners"][edge][field] = value
+                with self.subTest(edge=edge, field=field, value=value), self.assertRaises(ValueError):
+                    fixture.check_listeners(process, bad)
+            missing = deepcopy(result)
+            del missing["listeners"][edge]
+            with self.assertRaises(ValueError):
+                fixture.check_listeners(process, missing)
+
     def test_rotation_rewraps_key_and_migration_preserves_it(self):
         first = dict(key="a" * 96, magic="b" * 64)
         changed = dict(key="c" * 96, magic="d" * 64)
