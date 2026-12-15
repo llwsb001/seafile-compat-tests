@@ -124,7 +124,8 @@ def sync(first, consumers, two):
         require(desk["sha256"] == consumers["desktop_sha256"] and desk["device"] == two.probe.device(label)
                 and desk["root"] == str(two.probe.ROOT / label) and desk["port"] == 18081 + index, "设备身份不符")
         link, = desk["links"]
-        require(link["subscriptions"] == 1 and link["updates"] == [heads["single"], heads["batch"]],
+        require(link["subscriptions"] == 1 and link.get("heartbeat") is True
+                and link["updates"] == [heads["single"], heads["batch"]],
                 "未收到两次导入的订阅更新")
         requests = Counter()
         for port, method, route, status in desk["requests"]:

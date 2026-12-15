@@ -143,6 +143,7 @@ def fsck(api, image, root, db, repo):
         config = two.web.config("mysql" if db else "sqlite", "internal")
         api.docker("exec", "-i", container, "tee", "/tmp/check/seafile.conf", data=config.encode())
         require(api.docker("exec", container, "sha256sum", FSCK).split()[0] == FSCK_SHA, "fsck 二进制不符")
+
         def checksum():
             # 对文件副本原地计算，宿主仅接收汇总摘要。
             script = """from hashlib import sha256

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 import sys
 import time
@@ -201,11 +202,30 @@ def staged_import(rpc, repo, heads, converge):
     return dict(single=single_raw, batch=raw), intermediate
 
 
+def observe_heartbeat():
+    # 代理在转发 subscribe 前已更新计数。等待原通知进程的下一次 ping 及桌面 pong，
+    # 避免刚看到计数就发布。只窥看帧类型，所有字节仍由原转发器处理。
+    forward = relay.forward_frame
+
+    def observed(source, dest, client, server, link):
+        first = source.recv(1, socket.MSG_PEEK)
+        forward(source, dest, client, server, link)
+        if link["subscriptions"] and first:
+            opcode = first[0] & 15
+            if not client and opcode == 9:
+                link["ping"] = True
+            if client and opcode == 10 and link.get("ping"):
+                link["heartbeat"] = True
+
+    relay.forward_frame = observed
+
+
 def sync(rpc, repo, heads):
     notify = notification_pid()
     # 代理按库主邮箱和桌面配置名验证订阅。两机均属库主，用不同 ID、端口和工作目录区分。
     relay.REPO = desktop.REPO = repo
     desktop.ACTORS = DEVICES
+    observe_heartbeat()
     with ExitStack() as stack:
         clients, tokens = {}, set()
         for label in DEVICES:
@@ -238,7 +258,7 @@ def sync(rpc, repo, heads):
                 while True:
                     require(desk.proc.poll() is None and not desk.relay.error,
                             name + " 桌面或回环异常 " + str(desk.relay.error))
-                    if (desk.call("get_repo", repo) and desk.relay.links and desk.relay.links[-1]["subscriptions"]
+                    if (desk.call("get_repo", repo) and desk.relay.links and desk.relay.links[-1].get("heartbeat")
                             and desk.relay.links[-1]["updates"] == updates
                             and desktop.branches(desk.root) == {"master": current, "local": current}):
                         paths = [p for p in desk.checkout.rglob("*")]
@@ -249,7 +269,10 @@ def sync(rpc, repo, heads):
                         if dirs == ["shared", "shared/nested"] and files == desktop.manifest(expected):
                             checks[name] = dict(head=current, dirs=dirs, files=files)
                             break
-                    require(time.monotonic() < end, f"{name} 收敛超时，期望更新次数 {len(updates)}")
+                    if time.monotonic() >= end:
+                        counts = [(link["subscriptions"], bool(link.get("heartbeat")), len(link["updates"]))
+                                  for link in desk.relay.links]
+                        raise hub.ProbeError(f"{name} 收敛超时，期望更新次数 {len(updates)}，实际订阅、心跳和更新 {counts}")
                     time.sleep(.1)
             return checks
 

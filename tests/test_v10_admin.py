@@ -27,7 +27,7 @@ def first():
         imported[device] = dict(common, head=heads["batch"], files=two.probe.manifest(inputs.FILES))
         devices[device] = dict(pid=i + 10, device=two.probe.device(device), root=str(two.probe.ROOT / device),
                                port=18081 + i, sha256=ARTIFACTS["desktop_sha256"],
-                               links=[dict(subscriptions=1, updates=[heads["single"], heads["batch"]])],
+                               links=[dict(subscriptions=1, heartbeat=True, updates=[heads["single"], heads["batch"]])],
                                requests=[[32100 + j, "GET", route, 200]
                                          for j, route in enumerate(["download", "jwt-token", "download", "download"] +
                                                                    ["block"] * 4)])
@@ -58,6 +58,7 @@ class V10Admin(unittest.TestCase):
             lambda r: r["desktops"]["left"].update(pid=11),
             lambda r: r["desktops"]["right"].update(port=18081),
             lambda r: r["desktops"]["left"]["requests"].pop(),
+            lambda r: r["desktops"]["right"]["links"][0].pop("heartbeat"),
             lambda r: r["desktops"]["right"]["links"][0]["updates"].reverse(),
             lambda r: r["clone"]["left"].update(head="3" * 40),
             lambda r: r["single"]["right"]["files"].pop("single.txt"),
