@@ -147,13 +147,16 @@ def stopped_state(api, root, db, aliases):
     return normalized_rows(rows, aliases), other.hexdigest(), data.storage(api, root)
 
 
-def check_step(backend, step, case, before, after):
+def check_step(backend, step, case, before, after, *, single_revoke=False):
     """显式确认签发、列表引用和撤销效果。其余状态一律不变。"""
     method, *args = step["request"]
     name = step["name"]
     status, error = case["status"], case["error"]
     require(case["method"] == method, f"{name} 方法不符")
     remove, sqlite_error = MULTI_DELETE.get(name, (None, None))
+    if single_revoke and remove == "seed":
+        # 候选已删 seed。紧随其后的账号撤销查不到配对记录，按原有语义空操作成功。
+        sqlite_error = None
     expected_error = ERRORS.get(name, sqlite_error if backend == "sqlite" else None)
     require(error == expected_error, f"{name} 错误码不符")
     expected = before
@@ -176,7 +179,7 @@ def check_step(backend, step, case, before, after):
     require(after == expected, f"{name} 即时业务行不符")
 
 
-def execute(api, server, db, steps, aliases, rows):
+def execute(api, server, db, steps, aliases, rows, *, single_revoke=False):
     cc.connect(api, server)
     api.docker("cp", HERE / "ccnet_probe.py", f"{server.container_id}:/tmp/ccnet_probe.py")
     cases = []
@@ -193,14 +196,14 @@ def execute(api, server, db, steps, aliases, rows):
             require(issued not in aliases and step["capture"] not in aliases.values(), f"{name} 重复签发")
             aliases[issued] = step["capture"]
         after = normalized_rows(mysql_rows(db) if db is not None else result["rows"], aliases)
-        check_step("sqlite" if db is None else "mysql", step, case, rows, after)
+        check_step("sqlite" if db is None else "mysql", step, case, rows, after, single_revoke=single_revoke)
         cases.append({"name": name, **case, "inspect": {k: api.digest(v) for k, v in after.items()},
                       "counts": [len(after[USERS]), len(after[DEVICES])]})
         rows = after
     return cases, rows
 
 
-def run_profile(api, backend, root, db, spec, factory, programs, previous):
+def run_profile(api, backend, root, db, spec, factory, programs, previous, *, single_revoke=False):
     with TemporaryDirectory(prefix="sync-token-copy-") as tmp:
         current = Path(tmp) / "input"
         shutil.copytree(root, current)
@@ -218,7 +221,8 @@ def run_profile(api, backend, root, db, spec, factory, programs, previous):
             after.mkdir()
             with make(current, db, config_append="") as server:
                 result["processes"].append(share.identify(api, server, backend, db, original, programs))
-                cases, rows = execute(api, server, db, spec[phase], aliases, rows)
+                cases, rows = execute(api, server, db, spec[phase], aliases, rows,
+                                      single_revoke=single_revoke and not original)
                 result["cases"].extend({**case, "phase": phase} for case in cases)
                 server.stop_and_export(after)
             require(stopped_state(api, after, db, aliases) == (rows, other, storage),
@@ -230,11 +234,119 @@ def run_profile(api, backend, root, db, spec, factory, programs, previous):
         return result
 
 
-def run(api, backend, candidate=None, *, sql_dir=None):
+def single_seed():
+    user, device = profiles()[REVOKE]["seed"][:2]
+    repo, owner = share.ORIGIN, share.OWNER
+    tokens = {k: hashlib.sha256(("single-" + k).encode()).hexdigest()[:40]
+              for k in ("paired", "keep", "rollback", "unpaired", "alternate")}
+    paired = ("paired", "keep", "rollback")
+    peer = device["params"][1]
+    seed = [{**user, "params": [repo, owner, token]} for token in tokens.values()]
+    seed += [{**device, "params": [tokens[name], peer]} for name in paired]
+    rows = {USERS: [[i, k, repo, owner] for i, k in enumerate(tokens, 1)],
+            DEVICES: [[i, k, peer, None, None, None, None] for i, k in enumerate(paired, 1)]}
+    return tokens, seed, rows
+
+
+def run_single(api, backend, root, db, factory, programs):
+    tokens, seed, expected = single_seed()
+    aliases = {probe.fingerprint(v): k for k, v in tokens.items()}
+    with TemporaryDirectory(prefix="single-token-") as tmp:
+        current = Path(tmp) / "input"
+        shutil.copytree(root, current)
+        cc.seed_rows(current, db, {"seed": seed})
+        # 仅在隔离副本阻止一条设备记录的删除，要求用户行也回滚。
+        trigger = "CREATE TRIGGER fail_peer BEFORE DELETE ON RepoTokenPeerInfo FOR EACH ROW"
+        condition = f"OLD.token='{tokens['rollback']}'"
+        if db is None:
+            with closing(sqlite3.connect(current / data.PATHS["seafile.db"])) as conn:
+                conn.execute(f"{trigger} WHEN {condition} BEGIN SELECT RAISE(ABORT, 'test'); END")
+        else:
+            db._admin(f"USE seafile_db;\nDELIMITER //\n{trigger} BEGIN IF {condition} THEN "
+                      "SIGNAL SQLSTATE '45000'; END IF; END//\n".encode())
+        rows, other, storage = stopped_state(api, current, db, aliases)
+        require(rows == expected, "单条吊销起始记录不符")
+        result = {"processes": [], "cases": [], "input_sha256": api.digest([rows, other, storage])}
+        if db is not None:
+            result["mysql_uuid"] = db.query("SELECT @@server_uuid")
+        for phase in ("steps", "after_restart", "after_c_handoff"):
+            original = factory is None or phase == "after_c_handoff"
+            make = api.CServer if original else factory
+            after = Path(tmp) / phase
+            after.mkdir()
+            with make(current, db, config_append="") as server:
+                result["processes"].append(share.identify(api, server, backend, db, original, programs))
+                cc.connect(api, server)
+                api.docker("cp", HERE / "ccnet_probe.py", f"{server.container_id}:/tmp/ccnet_probe.py")
+                case = server.run(HERE / "single_token_probe.py", {
+                    "pid": server.evidence["pid"], "repo": share.ORIGIN, "user": share.OWNER,
+                    "tokens": tokens, "mysql": db is not None, "write": phase == "steps",
+                })
+                server.stop_and_export(after)
+            rows, unchanged, objects = stopped_state(api, after, db, aliases)
+            require((unchanged, objects) == (other, storage), "单条吊销改变了其他业务行或存储对象")
+            result["cases"].append({"name": phase, "rows": rows, **case})
+            current = after
+        return result
+
+
+def expected_single(backend, original):
+    # 锁定原版的三种完整响应帧摘要，错误包含返回值、错误码和消息。
+    ok = "2c2237045b54bb664bd76b7d6f1da237fd50de74712edf261e90c1c0d7f2e822"
+    denied = "11f6c7b84a0618a36a4fd0b1236c516139a822d4c3d2bc6235e4f43be95b9c69"
+    error = "e1f2aa406f653217e91f30bc6b8a24c90cda1a0acca908e788d5a4c483187e15"
+    failed = original and backend == "sqlite"
+    removed = set() if failed else {"paired"} if original else {"paired", "unpaired", "alternate"}
+    tokens, _, before = single_seed()
+    rows = {table: [r for r in values if r[1] not in removed] for table, values in before.items()}
+    http = {name: 403 if name in removed else 200 for name in tokens}
+    if backend == "mysql":
+        http["alias"] = http["alternate"]
+    rpc = {"denied": denied, "rollback": error, "paired": error if failed else ok,
+           "retry": error if failed else denied, "unpaired": error if failed else ok,
+           "alternate": error if failed else ok}
+    return [{"name": "steps", "rows": rows, "http": http, "warm": dict.fromkeys(http, 200), "rpc": rpc},
+            {"name": "after_restart", "rows": rows, "http": http},
+            {"name": "after_c_handoff", "rows": rows, "http": http}]
+
+
+def verify_isolation(backend, copies, phases):
+    require(len(copies) == 3 and len({r["input_sha256"] for r in copies}) == 1, "单条吊销起始副本不符")
+    containers = [p["container"] for copy in copies for p in copy["processes"]]
+    require(all(len(r["processes"]) == phases for r in copies)
+            and len(set(containers)) == 3 * phases, "单条吊销服务进程重复或缺失")
+    if backend == "mysql":
+        require(len({r["mysql_uuid"] for r in copies}) == 3, "单条吊销 MySQL 实例重复")
+
+
+def verify_single(api, report):
+    backend = report["backend"]
+    exception = report["single_revoke"]
+    copies = exception["instances"]
+    require(exception["equivalent"] is False and len(copies) == 3, "单条吊销应单列为兼容例外")
+    verify_isolation(backend, copies, 3)
+    for i, copy in enumerate(copies):
+        require(copy["cases"] == expected_single(backend, i < 2), f"单条吊销副本 {i+1} 不符")
+    profile = report["profiles"][REVOKE]
+    verify_isolation(backend, profile["instances"], 4)
+    if backend == "sqlite":
+        # 冻结的 15 步包含撤销后的账号空操作、重启、C 接管和每步两张表的完整摘要。
+        require(api.digest(profile["c_cases"]) == profile["c_sha256"] ==
+                "2c2a93b208ec5059f9eb0ea5d2eb48f36eac2b1e78f7c38aade50350e85569dd", "SQLite 原版对照不符")
+        require(api.digest(profile["cases"]) == profile["sha256"] ==
+                "58a4a4a91bb97df3e7a42c0c4d091b8b125988bfd5723e587216daea14f4b7b8", "SQLite 候选对照不符")
+    else:
+        require(api.digest(profile["cases"]) == profile["sha256"] ==
+                "4a4c478fad1a91d7d21013769349d9842c16f8154b824712def632eaa22f0ba4", "MySQL 原版与候选对照不符")
+
+
+def run(api, backend, candidate=None, *, sql_dir=None, single_revoke=False):
     require(api.REVISION == REVISION and backend in ("sqlite", "mysql"), "基线提交或后端不符")
+    require(not single_revoke or candidate is not None, "单条吊销例外需要候选")
     plans = profiles()
     programs, previous = {}, set()
     runs = {name: [] for name in plans}
+    singles = []
     with TemporaryDirectory(prefix="sync-token-frozen-") as tmp:
         root = Path(tmp)
         snapshot, source = data.prepare(api, backend, root, "granted", sql_dir)
@@ -246,18 +358,30 @@ def run(api, backend, candidate=None, *, sql_dir=None):
                 for name, spec in plans.items():
                     if db is not None:
                         db.restore(snapshot)
-                    runs[name].append(run_profile(api, backend, root, db, spec, factory, programs, previous))
+                    runs[name].append(run_profile(api, backend, root, db, spec, factory, programs, previous,
+                                                  single_revoke=single_revoke))
+                if single_revoke:
+                    if db is not None:
+                        db.restore(snapshot)
+                    singles.append(run_single(api, backend, root, db, factory, programs))
         reports = {}
         for name, copies in runs.items():
-            digest = cc.compare(api, copies, {"backend": backend, "container": None})
-            cases = copies[0]["cases"]
+            different = single_revoke and name == REVOKE and backend == "sqlite"
+            digest = cc.compare(api, copies[:2] if different else copies, {"backend": backend, "container": None})
+            cases = copies[-1]["cases"]
             reports[name] = {
-                "sha256": digest, "cases": cases, "calls": len(cases),
+                "sha256": api.digest(cases), "cases": cases, "calls": len(cases),
+                **({"c_cases": copies[0]["cases"], "c_sha256": digest} if different else {}),
                 "writes": sum(case["method"] not in (BY_REPO, BY_USER) for case in cases),
                 "instances": [{k: v for k, v in r.items() if k != "cases"} for r in copies],
             }
-        return {
+        report = {
             "backend": backend, "candidate_checked": candidate is not None, "c_revision": REVISION,
             "client": share.CLIENT, "source": source, "programs": programs, "profiles": reports,
             "calls": sum(r["calls"] for r in reports.values()), "writes": sum(r["writes"] for r in reports.values()),
         }
+        if single_revoke:
+            cc.compare(api, singles[:2], {"backend": backend, "container": None})
+            report["single_revoke"] = {"equivalent": False, "instances": singles}
+            verify_single(api, report)
+        return report
