@@ -28,6 +28,36 @@ USERS, DEVICES = fixture.USERS, fixture.DEVICES
 
 
 class SyncTokenTest(unittest.TestCase):
+    def test_single_exception_requires_candidate_and_keeps_original_strict(self):
+        spec = fixture.profiles()[fixture.REVOKE]
+        _, before = fixture.seed_state(spec)
+        after = {k: v[1:] for k, v in before.items()}
+        step, account = spec["steps"][:2]
+        success = {"method": fixture.SINGLE, "status": 0, "error": None, "tokens": []}
+        with self.assertRaisesRegex(ValueError, "需要候选"):
+            fixture.run(SimpleNamespace(REVISION=fixture.REVISION), "sqlite", single_revoke=True)
+        with self.assertRaisesRegex(ValueError, "错误码"):
+            fixture.check_step("sqlite", step, success, before, after)
+        with self.assertRaisesRegex(ValueError, "业务行"):
+            fixture.check_step("sqlite", step, success, before, before, single_revoke=True)
+        fixture.check_step("sqlite", step, success, before, after, single_revoke=True)
+        fixture.check_step("sqlite", account, {**success, "method": fixture.ACCOUNT},
+                           after, after, single_revoke=True)
+
+    def test_exception_rejects_stale_cache_or_shared_instances(self):
+        for backend in ("sqlite", "mysql"):
+            copies = [{"input_sha256": "same", "mysql_uuid": i,
+                       "processes": [{"container": (i, j)} for j in range(3)],
+                       "cases": fixture.expected_single(backend, i < 2)} for i in range(3)]
+            report = {"backend": backend, "single_revoke": {"equivalent": False, "instances": copies}}
+            fixture.verify_isolation(backend, copies, 3)
+            copies[2]["cases"][0]["http"]["unpaired"] = 200
+            with self.assertRaisesRegex(ValueError, "副本 3"):
+                fixture.verify_single(API, report)
+            copies[2]["processes"] = copies[0]["processes"]
+            with self.assertRaisesRegex(ValueError, "进程重复"):
+                fixture.verify_single(API, report)
+
     def test_preserve_both_frozen_profiles_and_all_six_registered_methods(self):
         frozen = fixture.cc.frozen("v5/sync-tokens.json", fixture.V5)["profiles"]
         plans = fixture.profiles()
@@ -202,7 +232,8 @@ class SyncTokenTest(unittest.TestCase):
             yield SimpleNamespace(stop_and_export=lambda dest: (dest / "stage").write_text(str(len(events))))
             active.pop()
 
-        def execute(api, server, db, steps, aliases, before):
+        def execute(api, server, db, steps, aliases, before, *, single_revoke):
+            self.assertFalse(single_revoke)
             for s in steps:
                 if "capture" in s:
                     aliases["synthetic-" + s["capture"]] = s["capture"]
