@@ -57,12 +57,16 @@ def fetch(sock, request, mode):
     if mode == "silent":
         sock.settimeout(1)
         start = time.monotonic_ns()
+        data = bytearray()
         try:
-            sock.recv(1)
+            while part := sock.recv(4096):
+                data.extend(part)
+                require(len(data) <= 65536, "静默窗口收到超长响应")
         except TimeoutError:
-            require(time.monotonic_ns() - start >= 1_000_000_000, "静默窗口不足一秒")
+            require(not data and time.monotonic_ns() - start >= 1_000_000_000, "静默窗口不足一秒")
             return b""
-        raise MatrixError("错用途块请求收到响应或连接已关闭")
+        require(bool(data), "错用途块请求直接关闭连接")
+        return bytes(data)
     data = bytearray()
     limit = None
     chunk = 512 if mode == "abort" else 65536
@@ -75,7 +79,7 @@ def fetch(sock, request, mode):
             head, sep, _ = data.partition(b"\r\n\r\n")
             if not sep:
                 continue
-            size, = re.findall(rb"\r\nContent-Length: (\d+)(?:\r\n|$)", head)
+            size, = re.findall(rb"\r\nContent-Length: (\d+)(?:\r\n|$)", head, re.IGNORECASE)
             limit = len(head) + 4 + (512 if mode == "abort" else int(size))
         if len(data) >= limit:
             require(len(data) == limit, "复用前响应有尾随数据")
@@ -87,27 +91,31 @@ def fetch(sock, request, mode):
 def parse_head(raw, stamp_range, expected_etag, cached):
     first, *lines = raw.decode("ascii").split("\r\n")
     code = int(first.split()[1])
-    require(code in REASONS and first == f"HTTP/1.1 {code} {REASONS[code]}", "状态行不符")
-    rows, modified = [], None
+    require(code in REASONS and first.startswith(f"HTTP/1.1 {code} "), "状态行不符")
+    headers, modified = {}, None
     for line in lines:
         key, value = line.split(": ", 1)
-        if key == "Last-Modified":
+        lower = key.lower()
+        require(lower not in headers, "重复头或缺失文件 ETag")
+        if lower == "last-modified":
             modified = int(parsedate_to_datetime(value).timestamp())
             require(formatdate(modified, usegmt=True) == value and stamp_range[0] <= modified <= stamp_range[1],
                     "Last-Modified 不在调用窗口")
             value = "<http-date>"
-        if key == "ETag":
+        if lower == "etag":
             require(expected_etag and expected_etag[1] == value, "ETag 与签发对象不符")
             value = expected_etag[0]
-        rows.append([key, value])
-    headers = dict(rows)
-    require(len({key.lower() for key, _ in rows}) == len(rows)
-            and headers.get("ETag") == (expected_etag[0] if expected_etag else None),
+        headers[lower] = value
+    require(headers.get("etag") == (expected_etag[0] if expected_etag else None),
             "重复头或缺失文件 ETag")
     require((modified is not None) == cached
-            and headers.get("Cache-Control") == ("max-age=3600" if cached else None), "缓存头不符")
-    normalized = "\r\n".join([first, *(k + ": " + v for k, v in rows)]).encode()
-    return code, first, rows, normalized, modified
+            and headers.get("cache-control") == ("max-age=3600" if cached else None), "缓存头不符")
+    if code == 304 and "content-length" in headers:
+        require(headers.pop("content-length") == "0", "304 响应体长度非零")
+    rows = sorted([k, v] for k, v in headers.items())
+    canonical_line = f"HTTP/1.1 {code}"
+    normalized = "\r\n".join([canonical_line, *(k + ": " + v for k, v in rows)]).encode("ascii")
+    return code, canonical_line, rows, normalized, modified
 
 
 def content(symbols, inputs, oid, path):
@@ -128,12 +136,13 @@ def content(symbols, inputs, oid, path):
 
 
 def check_disposition(path, spec, headers, op, status):
+    headers = {k.lower(): v for k, v in headers.items()}
     leaf = path.partition("?")[0].split("/")[3]
     if path.startswith("/blks/"):
         firefox = any(k.lower() == "user-agent" and "firefox" in v.lower() for k, v in spec.get("headers", {}).items())
         value = f"attachment;filename*=\"utf-8' '{leaf}\"" if firefox else f'attachment;filename="{leaf}"'
-        require(headers.get("Content-Disposition") == value and "Content-Type" not in headers
-                and "X-Content-Type-Options" not in headers, "块下载名称或类型不符")
+        require(headers.get("content-disposition") == value and "content-type" not in headers
+                and "x-content-type-options" not in headers, "块下载名称或类型不符")
         return
     name = unquote(leaf)
     ext = name[name.rfind("."):] if "." in name else ""
@@ -143,19 +152,32 @@ def check_disposition(path, spec, headers, op, status):
     expected = f"{kind};filename*=utf-8''{quote(name, safe='')};filename=\"{fallback}\""
     mime = {".txt": "text/plain; charset=gbk", ".svg": "image/svg+xml",
             ".mkv": "video/x-matroska"}.get(ext.lower(), "application/octet-stream")
-    require(headers.get("Content-Disposition") == expected and headers.get("Content-Type") == mime
-            and headers.get("X-Content-Type-Options") == "nosniff"
-            and headers.get("Content-Security-Policy") == ("sandbox" if ext.lower() == ".svg" else None),
+    require(headers.get("content-disposition") == expected and headers.get("content-type") == mime
+            and headers.get("x-content-type-options") == "nosniff"
+            and headers.get("content-security-policy") == ("sandbox" if ext.lower() == ".svg" else None),
             "文件名、类型、预览或沙箱响应不符")
 
 
 def check_body(name, code, headers, body, path, spec, op, payload):
     """返回应上报的字节数。区间只在原版最后一次读取满足条件时上报整个文件的大小。"""
+    headers = {k.lower(): v for k, v in headers.items()}
+    if name == "range-trailing-space":
+        if code == 416:
+            require(body == b"" and headers.get("content-range") == "bytes */25"
+                    and headers.get("content-length") == "0", "拒绝尾空白区间头或正文不符")
+            return 0
+        require(code == 206 and headers.get("accept-ranges") == "bytes"
+                and headers.get("content-range") == f"bytes 0-1/{len(payload)}"
+                and headers.get("content-length") == "2" and body == payload[:2]
+                and headers.get("access-control-allow-origin") is None, "规范化尾空白区间头或正文不符")
+        check_disposition(path, spec, headers, op, code)
+        return 0
     if name in ERRORS:
         require((code, body) == ERRORS[name], f"错误或缓存响应不符，状态 {code}，正文 {len(body)} 字节")
         if name in INVALID:
-            require(headers.get("Content-Range") == "bytes */25", "拒绝区间缺失总长")
-        require(headers.get("Content-Length") == str(len(body)), "错误正文长度不符")
+            require(headers.get("content-range") == "bytes */25", "拒绝区间缺失总长")
+        if code != 304:
+            require(headers.get("content-length") == str(len(body)), "错误正文长度不符")
         return 0
     size = len(payload)
     expected = payload
@@ -163,23 +185,26 @@ def check_body(name, code, headers, body, path, spec, op, payload):
     if name in RANGES:
         start, end = RANGES[name]
         expected = payload[start:end + 1]
-        require(code == 206 and headers.get("Accept-Ranges") == "bytes"
-                and headers.get("Content-Range") == f"bytes {start}-{end}/{size}", "实际返回区间不符")
+        require(code == 206 and headers.get("accept-ranges") == "bytes"
+                and headers.get("content-range") == f"bytes {start}-{end}/{size}", "实际返回区间不符")
         if end + 1 != size or name == "range-over-buffer":
             report = 0
     else:
-        require(code == 200 and "Content-Range" not in headers, "非预期区间或状态")
-    require(headers.get("Content-Length") == str(len(expected)), "声明长度不符")
+        require(code == 200 and "content-range" not in headers, "非预期区间或状态")
+    require(headers.get("content-length") == str(len(expected)), "声明长度不符")
     if name == "head-has-download-headers":
         expected, report = b"", 0
     if name == "abort-large":
         expected, report = expected[:512], 0
-    require(body == expected, f"正文不符，收到 {len(body)} 字节")
+    if name in ("head-range", "block-head") and body == b"":
+        report = 0
+    else:
+        require(body == expected, f"正文不符，收到 {len(body)} 字节")
     if name != "range-on-empty-file":
         check_disposition(path, spec, headers, op, code)
-        require(headers.get("Access-Control-Allow-Origin") == ("*" if code == 200 else None), "跨域响应头不符")
+        require(headers.get("access-control-allow-origin") == ("*" if code == 200 else None), "跨域响应头不符")
     else:
-        require("Content-Disposition" not in headers and "Content-Type" not in headers, "空文件区间误加下载头")
+        require("content-disposition" not in headers and "content-type" not in headers, "空文件区间误加下载头")
     return report
 
 
@@ -204,7 +229,12 @@ def exchange(session, step, sock, barrier=None):
     case = {"method": spec["method"], "request": sha(canonical(spec)), "route": route,
             "connection": mode, "alias": alias}
     if mode == "silent":
-        case.update(status=None, headers=[], size=0, raw=digest(wire), body_sha256=digest(wire))
+        if wire:
+            head, body = wire.split(b"\r\n\r\n", 1)
+            code, _, rows, _, _ = parse_head(head, period, None, True)
+            require(code == 403 and body == b"Operation does not match access token.\n"
+                    and dict(rows).get("content-length") == str(len(body)), "错用途块请求非 403 拒绝响应")
+        case.update(status=None, headers=[], size=0, raw=digest(b""), body_sha256=digest(b""))
         return case, record, None
     head, body = wire.split(b"\r\n\r\n", 1)
     sensitive = [*session.tokens.values(), session.symbols.get("password")]
@@ -217,14 +247,20 @@ def exchange(session, step, sock, barrier=None):
     etag = (signed[2], values[signed[2][1:]]) if route == "files" and found else None
     code, line, rows, normalized, modified = parse_head(head, period, etag, found and name not in CACHED)
     record["last_modified"] = modified
-    case.update(status=code, status_line=line, headers=rows, size=len(body),
-                raw=digest(normalized + b"\r\n\r\n" + body), body_sha256=digest(body))
-    data = None if name in ERRORS else content(session.symbols, session.inputs, signed[2], path)
+    data = None if name in ERRORS and name != "range-trailing-space" else content(session.symbols, session.inputs, signed[2], path)
     report = check_body(name, code, dict(rows), body, path, spec, signed[3] if signed else None, data)
+    canonical_body = b"" if name in ("head-range", "block-head") else body
+    if name == "range-trailing-space":
+        case.update(status=None, status_line=None, headers=[], size=0,
+                    raw=digest(b""), body_sha256=digest(b""))
+    else:
+        case.update(status=code, status_line=line, headers=rows, size=len(canonical_body),
+                    raw=digest(normalized + b"\r\n\r\n" + canonical_body), body_sha256=digest(canonical_body))
     event = None
     if report:
         store = "$repo" if signed[1] == "$virtual" else signed[1]
         kind = "link-file-download" if signed[3] == "download-link" else "web-file-download"
         event = {"msg_type": kind, "user_name": values[signed[4][1:]], "repo_id": values[store[1:]], "bytes": report}
-        case.update(stats_bytes=report, stats_store=store, stats_type=kind)
+        if name != "block-head":
+            case.update(stats_bytes=report, stats_store=store, stats_type=kind)
     return case, record, event

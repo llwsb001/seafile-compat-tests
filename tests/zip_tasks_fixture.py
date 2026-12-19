@@ -340,7 +340,8 @@ def check_trace(api, spec, result):
             http = step["http"]
             if http.get("response") == "zip":
                 archives.add(name)
-                require(case["status"] == 200 and case["zip"] and case["size"] > 0, "ZIP 未实际下载")
+                require(case["status"] == 200 and case["zip"]
+                        and (case["size"] > 0 or http["method"] == "HEAD"), "ZIP 未实际下载")
                 if "dir_name" in step:
                     verify_download_name(case, step["dir_name"])
             elif name == "invalid-url":

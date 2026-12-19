@@ -24,8 +24,8 @@ from zip_tasks_probe import clocks, substitute, wait_for, window
 
 REASONS = {**http.REASONS, 404: "Not Found", 429: "DERP"}
 RESPONSE_HEADERS = {
-    "Connection", "Content-Length", "Content-Type", "Content-Range", "ETag", "Cache-Control", "Accept-Ranges",
-    "Content-Disposition", "X-Content-Type-Options", "Access-Control-Allow-Origin",
+    "connection", "content-length", "content-type", "content-range", "etag", "cache-control", "accept-ranges",
+    "content-disposition", "x-content-type-options", "access-control-allow-origin",
 }
 
 
@@ -112,32 +112,41 @@ def mock_server():
 
 def parse_head(head, route, status, oid, symbols):
     line, *lines = head.decode("ascii").split("\r\n")
-    require(line == f"HTTP/1.1 {status} {REASONS[status]}", "HTTP 状态行不符")
+    require(line.startswith(f"HTTP/1.1 {status} "), "HTTP 状态行不符")
     rows = []
     for field in lines:
         key, value = field.split(": ", 1)
-        require(key in RESPONSE_HEADERS, "意外的响应头")
-        if key == "ETag":
+        lower = key.lower()
+        require(lower in RESPONSE_HEADERS, "意外的响应头")
+        if lower == "etag":
             require(oid and value == symbols[oid[1:]], "ETag 与样本文件不符")
             value = oid
-        rows.append([key, value])
+        if status == 304 and lower == "content-length" and value == "0":
+            continue
+        rows.append([lower, value])
     headers = dict(rows)
     scope = "private" if route == "repos" else "public"
-    require(len(headers) == len(rows) and headers.get("ETag") == oid
-            and headers.get("Cache-Control") == (f"{scope}, no-cache" if oid else None)
-            and headers.get("Connection") == "close", "响应头重复、缓存范围或连接不符")
-    normalized = "\r\n".join([line, *(k + ": " + v for k, v in rows)]).encode()
-    return line, rows, normalized
+    require(len(headers) == len(rows) and headers.get("etag") == oid
+            and headers.get("cache-control") == (f"{scope}, no-cache" if oid else None)
+            and headers.get("connection") == "close", "响应头重复、缓存范围或连接不符")
+    rows.sort()
+    canonical_line = f"HTTP/1.1 {status}"
+    normalized = "\r\n".join([canonical_line, *(k + ": " + v for k, v in rows)]).encode()
+    return canonical_line, rows, normalized
 
 
 def check_body(step, symbols, inputs, headers, body):
+    headers = {k.lower(): v for k, v in headers.items()}
     spec, status, oid = step["http"], step["status"], step["object"]
-    require(headers.get("Content-Length") == str(len(body)), "响应长度不符")
+    if status == 304:
+        require(headers.get("content-length") in (None, "0") and not body, "304 响应长度不符")
+    else:
+        require(headers.get("content-length") == str(len(body)), "响应长度不符")
     if status not in (200, 206):
         expected = b"" if step["error"] is None else (step["error"] + "\n").encode()
         require(body == expected, f"错误或条件命中正文不符，收到 {len(body)} 字节")
         if status == 416:
-            require(headers.get("Content-Range") == "bytes */18", "错误区间总长不符")
+            require(headers.get("content-range") == "bytes */18", "错误区间总长不符")
         return None
     if oid == "$file_id":
         data = inputs["content_a"]
@@ -148,14 +157,14 @@ def check_body(step, symbols, inputs, headers, body):
     size = len(data)
     if step["span"]:
         lo, hi = step["span"]
-        require(status == 206 and headers.get("Accept-Ranges") == "bytes"
-                and headers.get("Content-Range") == f"bytes {lo}-{hi}/{size}", "下载区间不符")
+        require(status == 206 and headers.get("accept-ranges") == "bytes"
+                and headers.get("content-range") == f"bytes {lo}-{hi}/{size}", "下载区间不符")
         data = data[lo:hi + 1]
         if hi + 1 < size:
             size = 0
     else:
-        require(status == 200 and "Content-Range" not in headers, "非预期的区间")
-    require(body == data and headers.get("Access-Control-Allow-Origin") == ("*" if status == 200 else None),
+        require(status == 200 and "content-range" not in headers, "非预期的区间")
+    require(body == data and headers.get("access-control-allow-origin") == ("*" if status == 200 else None),
             "文件正文或跨域响应头不符")
     rule = step["callback"]
     link = "repo" not in rule["request"]

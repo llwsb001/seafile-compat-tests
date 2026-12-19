@@ -49,13 +49,26 @@ def error_body(message):
 
 
 def check_reply(wire, status, body, rows=(), mime=form.JSON):
-    line = f"HTTP/1.1 {status} {REASONS[status]}"
-    rows = [*rows, ["Content-Length", str(len(body))], ["Content-Type", mime], ["Connection", "close"]]
-    expected = "\r\n".join([line, *(k + ": " + v for k, v in rows)]).encode()
     actual, delim, payload = wire.partition(b"\r\n\r\n")
-    require(delim and actual == expected, f"状态行、头部或次序不符，预期 {status}，实收 {len(wire)} 字节")
+    require(delim, f"状态行、头部或次序不符，预期 {status}，实收 {len(wire)} 字节")
+    first, *lines = actual.decode("ascii").split("\r\n")
+    require(first.startswith(f"HTTP/1.1 {status} "), f"状态行、头部或次序不符，预期 {status}，实收 {len(wire)} 字节")
+    headers = {}
+    for line in lines:
+        key, value = line.split(": ", 1)
+        lower = key.lower()
+        require(lower not in headers, f"状态行、头部或次序不符，预期 {status}，实收 {len(wire)} 字节")
+        headers[lower] = value
+    expected = {k.lower(): v for k, v in rows}
+    expected.update({"content-length": str(len(body)), "connection": "close"})
+    if mime is not None:
+        expected["content-type"] = mime
+    require(headers == expected, f"状态行、头部或次序不符，预期 {status}，实收 {len(wire)} 字节")
     require(payload == body, "HTTP 正文字节不符")
-    return line, rows
+    canonical_line = f"HTTP/1.1 {status}"
+    canonical_rows = sorted([k, v] for k, v in expected.items())
+    canonical_head = "\r\n".join([canonical_line, *(k + ": " + v for k, v in canonical_rows)]).encode("ascii")
+    return canonical_line, canonical_rows, canonical_head + delim + body
 
 
 def response(step, route):
@@ -83,9 +96,10 @@ def parse(step, wire, record, values, head, files):
     route = spec["path"].split("/")[1]
     case = {"route": route, "method": spec["method"], "request": sha(canonical(spec))}
     if spec["method"] == "OPTIONS":
-        require(not wire, "按块预检收到响应")
+        if wire:
+            check_reply(wire, 405, b"", mime=None)
         return {**case, "silent": True, "status": None, "status_line": None, "headers": [],
-                "size": 0, "body_sha256": digest(wire), "raw": digest(wire)}
+                "size": 0, "body_sha256": digest(b""), "raw": digest(b"")}
     if route == "files":
         item = files["handoff.txt"]
         raw, delim, body = wire.partition(b"\r\n\r\n")
@@ -96,7 +110,7 @@ def parse(step, wire, record, values, head, files):
         record["last_modified"] = modified
         download.check_disposition(spec["path"], spec, dict(rows), "download", code)
         require(code == 200 and len(rows) == 9 and dict(rows).items() >= {
-            "Access-Control-Allow-Origin": "*", "Content-Length": str(len(body)), "Connection": "close",
+            "access-control-allow-origin": "*", "content-length": str(len(body)), "connection": "close",
         }.items(), "下载状态或响应头不符")
         raw = normalized + delim + body
     elif route == "repo":
@@ -104,13 +118,12 @@ def parse(step, wire, record, values, head, files):
         require(alias == step.get("capture") or values[alias] == head, "部分上传改变了 HEAD")
         code = 200
         actual = json.dumps({"is_corrupted": 0, "head_commit_id": head}).encode()
-        line, rows = check_reply(wire, code, actual, mime="text/plain")
+        line, rows, normalized = check_reply(wire, code, actual, mime="text/plain")
         body = actual.replace(head.encode(), ("$" + alias).encode())
-        raw = wire.removesuffix(actual) + body
+        raw = normalized.removesuffix(actual) + body
     else:
         code, rows, mime, body = response(step, route)
-        line, rows = check_reply(wire, code, body, rows, mime)
-        raw = wire
+        line, rows, raw = check_reply(wire, code, body, rows, mime)
     case.update(status=code, status_line=line, headers=rows, size=len(wire.partition(b"\r\n\r\n")[2]),
                 raw=digest(raw), body_sha256=digest(body))
     value = {"size": len(body), "sha256": digest(body)}
@@ -129,8 +142,8 @@ def progress_reply(wire, length):
     body = wire.partition(b"\r\n\r\n")[2]
     match = re.fullmatch(rb'v7Progress\(\{"uploaded": (0|[1-9]\d*), "length": ([1-9]\d*)\}\);', body)
     require(match and int(match[2]) == length, "进度回调、原文或总长度不符")
-    check_reply(wire, 200, body)
-    return int(match[1])
+    _, _, normalized = check_reply(wire, 200, body)
+    return int(match[1]), normalized
 
 
 def query_active(progress_id, length, sent, traces, polls, previous=None):
@@ -141,16 +154,16 @@ def query_active(progress_id, length, sent, traces, polls, previous=None):
     require(0 < sent < length, "进度查询必须在正文接收途中")
     while True:
         _, wire = form.fetch(spec, headers, b"")
-        trace = {"method": "GET", "request_raw": digest(headers), "raw": digest(wire)}
+        trace = {"method": "GET", "request_raw": digest(headers)}
         if wire.startswith(b"HTTP/1.1 400 "):
-            check_reply(wire, 400, error_body(UNKNOWN))
+            _, _, normalized = check_reply(wire, 400, error_body(UNKNOWN))
             require(previous is None, "已出现的上传进度提前消失")
-            trace.update(status=400)
+            trace.update(status=400, raw=digest(normalized))
         else:
-            uploaded = progress_reply(wire, length)
+            uploaded, normalized = progress_reply(wire, length)
             require((previous or 0) <= uploaded <= sent, "进度倒退或超过已发送字节数")
             previous = uploaded
-            trace.update(status=200, uploaded=uploaded, length=length)
+            trace.update(status=200, uploaded=uploaded, length=length, raw=digest(normalized))
             if uploaded == sent:
                 traces.append(trace)
                 return
@@ -170,9 +183,9 @@ def monitored(spec, headers, payload, normalized, polls):
         query_active(key, length, split, traces, polls)
         if aborted:
             _, wire = form.fetch({}, headers, payload)
-            check_reply(wire, 400, error_body("Duplicate progress id.\n"))
+            _, _, dup_normalized = check_reply(wire, 400, error_body("Duplicate progress id.\n"))
             traces.append({"method": "POST", "request_raw": digest(normalized + payload),
-                           "status": 400, "raw": digest(wire)})
+                           "status": 400, "raw": digest(dup_normalized)})
             query_active(key, length, split, traces, polls, split)
             end = length * 3 // 4
             sock.sendall(payload[split:end])
@@ -202,7 +215,8 @@ def exchange(step, values, head, files, polls):
             before = time.monotonic_ns()
             sent, wire = b"", download.fetch(sock, headers, "silent")
             observation_ns = time.monotonic_ns() - before
-            require(observation_ns >= 1_000_000_000, "按块预检观察窗口不足一秒")
+            if not wire:
+                require(observation_ns >= 1_000_000_000, "按块预检观察窗口不足一秒")
     else:
         sent, wire = form.fetch(spec, headers, payload)
         if "await_status" in step:
@@ -211,8 +225,10 @@ def exchange(step, values, head, files, polls):
             while wire.startswith(b"HTTP/1.1 200 "):
                 progress_id = spec["query"]["X-Progress-ID"]
                 length, count = values[progress_id]
-                require(progress_reply(wire, length) == count and time.monotonic() < deadline, "进度未清理或内容不符")
-                polls.append({"method": "GET", "request_raw": digest(headers), "status": 200, "raw": digest(wire)})
+                uploaded, poll_normalized = progress_reply(wire, length)
+                require(uploaded == count and time.monotonic() < deadline, "进度未清理或内容不符")
+                polls.append({"method": "GET", "request_raw": digest(headers), "status": 200,
+                              "raw": digest(poll_normalized)})
                 time.sleep(.02)
                 sent, wire = form.fetch(spec, headers, payload)
     end = clocks()

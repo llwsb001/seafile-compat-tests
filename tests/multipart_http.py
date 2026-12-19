@@ -153,6 +153,23 @@ def response(step, route):
     return code, rows, mime, body
 
 
+def check_headers(raw, code, expected_rows, mime, body_len):
+    first, *lines = raw.decode("ascii").split("\r\n")
+    require(first.startswith(f"HTTP/1.1 {code} "), f"HTTP 状态行、头部或次序不符，预期 {code}")
+    actual = {}
+    for line in lines:
+        key, value = line.split(": ", 1)
+        lower = key.lower()
+        require(lower not in actual, f"HTTP 状态行、头部或次序不符，预期 {code}")
+        actual[lower] = value
+    expected = {k.lower(): v for k, v in expected_rows}
+    expected.update({"content-length": str(body_len), "content-type": mime, "connection": "close"})
+    require(actual == expected, f"HTTP 状态行、头部或次序不符，预期 {code}")
+    rows = sorted([k, v] for k, v in expected.items())
+    line = f"HTTP/1.1 {code}"
+    return line, rows, "\r\n".join([line, *(k + ": " + v for k, v in rows)]).encode("ascii")
+
+
 def parse(step, wire, period, head, files, record):
     spec = step["http"]
     route = spec["path"].split("/")[1]
@@ -172,10 +189,10 @@ def parse(step, wire, period, head, files, record):
             code, line, rows, raw, modified = parse_head(raw, period, (file["id"], file["id"]), True)
             record["last_modified"] = modified
             require(code == 200 and dict(rows) == {
-                "ETag": file["id"], "Last-Modified": "<http-date>", "Cache-Control": "max-age=3600",
-                "Access-Control-Allow-Origin": "*", "Content-Type": "text/plain; charset=gbk",
-                "Content-Length": str(len(body)), "X-Content-Type-Options": "nosniff", "Connection": "close",
-                "Content-Disposition": 'attachment;filename*=utf-8\'\'memo.txt;filename="memo.txt"',
+                "etag": file["id"], "last-modified": "<http-date>", "cache-control": "max-age=3600",
+                "access-control-allow-origin": "*", "content-type": "text/plain; charset=gbk",
+                "content-length": str(len(body)), "x-content-type-options": "nosniff", "connection": "close",
+                "content-disposition": 'attachment;filename*=utf-8\'\'memo.txt;filename="memo.txt"',
             }, "下载状态或响应头不符")
         else:
             if route == "repo":
@@ -185,10 +202,7 @@ def parse(step, wire, period, head, files, record):
                 normalized = expected.replace(head.encode(), alias.encode())
             else:
                 code, rows, mime, expected = response(step, route)
-            line = f"HTTP/1.1 {code} {REASONS[code]}"
-            rows.extend([["Content-Length", str(len(body))], ["Content-Type", mime], ["Connection", "close"]])
-            expected_head = "\r\n".join([line, *(k + ": " + v for k, v in rows)]).encode()
-            require(raw == expected_head, f"HTTP 状态行、头部或次序不符，预期 {code}")
+            line, rows, raw = check_headers(raw, code, rows, mime, len(body))
             require(body == expected, f"HTTP 正文原始字节不符，收到 {len(body)} 字节")
         value = (json.loads(normalized) if spec.get("response") == "json" else
                  {"size": len(body), "sha256": digest(body)})

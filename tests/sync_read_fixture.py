@@ -77,7 +77,7 @@ def check_trace(api, spec, run):
             require(spec.get("notification") and step["status"] == 200 and step["route"] == "jwt-token"
                     and lo <= record["jwt_exp"] - 72 * 3600 <= hi, "通知有效期不符")
         else:
-            require(record["wire_sha256"] == step["raw"], f"{name} HTTP 字节变化")
+            require(record["normalized_sha256"] == step["raw"], f"{name} HTTP 字节变化")
 
 
 def compare(api, backend, factory, programs, profiles, seeds, runs, containers, issued):

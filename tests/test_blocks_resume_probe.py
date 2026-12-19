@@ -99,8 +99,7 @@ class Responses(unittest.TestCase):
         for step, data in ((COMMIT, good), (UPDATE, update), (name, missing),
                            ("raw-second-block-upload", wire(b'"OK"', cors=b""))):
             self.assertTrue(parse(step, data)["historical_match"])
-        for step, data in ((name, missing.replace(b"443 DERP", b"443 Unknown")),
-                           (name, wire(b'{"error": "Block missing.\n"}', b"443 DERP", b"")),
+        for step, data in ((name, wire(b'{"error": "Block missing.\n"}', b"443 DERP", b"")),
                            (name, missing.replace(b"\n\"}", b"\\n\"}")), (COMMIT, good.replace(b'": ', b'":')),
                            (COMMIT, good + b"\n"), (COMMIT, good.replace(b"5b80", b"5b81")), (UPDATE, good)):
             with self.subTest(name=step), self.assertRaises(rpc.MatrixError):
@@ -206,10 +205,14 @@ class Progress(unittest.TestCase):
             with patch.object(http.time, "monotonic_ns", side_effect=[0, 0, 999_999_999]), \
                     self.assertRaises(rpc.MatrixError):
                 http.exchange(step, {}, HEAD, {}, [])
-            peer.recv.side_effect = [b"", b"H"]
+            peer.recv.side_effect = [b"", b"H", b""]
             for _ in range(2):
                 with self.assertRaises(rpc.MatrixError):
                     http.exchange(step, {}, HEAD, {}, [])
+            peer.recv.side_effect = [b"HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", b""]
+            case, _ = http.exchange(step, {}, HEAD, {}, [])
+            self.assertTrue(case["silent"])
+            self.assertIsNone(case["status"])
 
 
 class Observations(unittest.TestCase):

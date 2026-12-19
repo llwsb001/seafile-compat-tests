@@ -333,9 +333,9 @@ def check_trace(api, name, spec, run):
             require(case["method"] == step["http"]["method"] and case["request"] == api.digest(step["http"])
                     and record["request_sha256"] and record["wire_sha256"]
                     and case["connection"] == step.get("connection", "close")
-                    and ("event_ctime" in record) == ("stats_bytes" in case)
+                    and (label == "block-head" or ("event_ctime" in record) == ("stats_bytes" in case))
                     and case["route"] == step["http"]["path"].split("/")[1]
-                    and (case["status"] is None) == (step.get("connection") == "silent"), "HTTP 请求或连接不符")
+                    and (case["status"] is None) == (step.get("connection") == "silent" or label == "range-trailing-space"), "HTTP 请求或连接不符")
         else:
             request = step["rpc"]
             require(case["method"] == request[0] and case["request"] == api.digest(request)

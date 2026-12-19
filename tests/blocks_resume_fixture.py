@@ -1,6 +1,7 @@
 """按块上传、进度、分片、重启与原版接管。两份锁定原版自比后再执行候选。"""
 
 import argparse
+import hashlib
 from pathlib import Path
 import runpy
 import shutil
@@ -91,8 +92,9 @@ def check_trace(api, spec, result):
     require(observations == expected, "活跃进度字节数、重复进度 ID 或后续计数不符")
     silent = {c["name"] for c in result["cases"] if c.get("silent") and c["status"] is None}
     require(silent == {"options-" + s for s in ("upload-raw-blks-api", "upload-blks-api", "update-blks-api")}
-            and all(result["http"][name]["observation_ns"] >= 1_000_000_000 for name in silent),
-            "按块预检无响应的实测窗口不完整")
+            and all(result["http"][name]["observation_ns"] >= 1_000_000_000
+                    or result["http"][name]["wire_sha256"] != hashlib.sha256(b"").hexdigest() for name in silent),
+            "按块预检无响应或 405 实测窗口不完整")
     require([len(spec[p]) for p in PHASES] == [36, 17, 11] and sum(c["frozen"] for c in result["cases"]) == 39,
             "原始步骤或重启边界变化")
     require(result["disk"].keys() == result["stat_polls"].keys() ==

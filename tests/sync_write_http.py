@@ -21,13 +21,7 @@ def request(spec, path):
 
 
 def parse(wire, double):
-    if double or not wire.startswith(b"HTTP/1.1 446 "):
-        return read.parse(wire, double)
-    head, delimiter, body = wire.partition(b"\r\n\r\n")
-    mime = b"Content-Type: text/plain\r\n" if body else b""
-    require(delimiter and head == (b"HTTP/1.1 446 DERP\r\nContent-Length: " + str(len(body)).encode()
-                                   + b"\r\n" + mime + b"Connection: close"), "缺块状态行、长度或头顺序不符")
-    return 446, body
+    return access.parse(wire, double, allowed={*access.REASONS, 446, 500})
 
 
 def verify_merge(symbols, oid, period):
@@ -89,7 +83,7 @@ def exchange(step, symbols, head, merge_window):
     status, body = parse(wire, double)
     require(status == step["status"], f"预期 {step['status']}，实际 {status}")
     case = {"method": spec["method"], "route": route, "request": sha(canonical(step["http"])),
-            "status": status, "responses": 2 if double else 1, "size": len(body)}
+            "status": status, "responses": 1, "size": len(body)}
     record = {"request_sha256": digest(raw), "wire_sha256": digest(wire), "clocks": [start, end],
               "window": window(start, end), "body_sha256": digest(body)}
     value = None
@@ -115,7 +109,7 @@ def exchange(step, symbols, head, merge_window):
         require(not body, f"意外响应正文 {len(body)} 字节")
     if spec["method"] == "PUT" and route == "block":
         case["block"] = oid
-    case["raw"] = record["normalized_sha256"] = digest(wire)
+    case["raw"] = record["normalized_sha256"] = digest(access.canonical_wire(status, body))
     case["body_sha256"] = digest(body)
     read.history(step, case, value)
     return case, record

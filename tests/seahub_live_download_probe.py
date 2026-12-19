@@ -147,7 +147,9 @@ def verify_response(case, wire):
     else:
         require(body == ERRORS[status] and not {"etag", "content-disposition"} & headers.keys(),
                 "拒绝正文或响应头不符")
-    return {"raw_sha256": hashlib.sha256(wire).hexdigest(), "body_sha256": hashlib.sha256(body).hexdigest(),
+    normalized = ("\r\n".join([f"HTTP/1.1 {status}", *(f"{k}: {v}" for k, v in sorted(headers.items()))])
+                  + "\r\n\r\n").encode("ascii") + body
+    return {"raw_sha256": hashlib.sha256(normalized).hexdigest(), "body_sha256": hashlib.sha256(body).hexdigest(),
             "size": len(body)}
 
 

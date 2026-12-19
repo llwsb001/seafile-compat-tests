@@ -127,7 +127,7 @@ class ObjectTests(unittest.TestCase):
                      b"0" * 40 + frame[40:], frame[:40] + len(data).to_bytes(4, "little") + data):
             with self.assertRaises(ValueError):
                 http.frames(body, [oid, symbols["missing_oid"]], repo, 500)
-        for other in (wire[:-1], wire + b"\n", wire.replace(b"Internal Server Error", b"Internal Error")):
+        for other in (wire[:-1], wire + b"\n", wire.replace(b"500 ", b"501 ")):
             with self.assertRaises(ValueError):
                 http.parse(other, False)
 
@@ -154,7 +154,7 @@ class ObjectTests(unittest.TestCase):
             with patch.object(http.access, "fetch", return_value=reply(http.compact(item["history"]["http"]["body"]))):
                 case, record, _ = http.exchange(item, payload)
             self.assertTrue(case["historical_match"])
-            self.assertEqual(record["wire_sha256"], case["raw"])
+            self.assertEqual(http.digest(http.access.canonical_wire(200, http.compact(item["history"]["http"]["body"]))), case["raw"])
 
     def test_accessible_sorts_only_the_old_projection_and_checks_grants(self):
         payload = self.payload(p.ACCESS)

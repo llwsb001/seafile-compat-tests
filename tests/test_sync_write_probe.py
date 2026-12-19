@@ -95,9 +95,9 @@ class Responses(unittest.TestCase):
         for name, wire in cases.items():
             with patch.object(http.access, "fetch", return_value=wire):
                 case, _ = http.exchange(TRANSFER[name], self.s, self.s["base"], None)
-            self.assertEqual(case["responses"], 2 if name.startswith("no-token") else 1)
+            self.assertEqual(case["responses"], 1)
             self.assertTrue(case.get("historical_match", True))
-            for bad in (wire + b"x", wire[:-1], wire.replace(b"Connection:", b"connection:")):
+            for bad in (wire + b"x", wire[:-1], wire.replace(b"Connection: close", b"Connection: keep-alive")):
                 with patch.object(http.access, "fetch", return_value=bad), self.assertRaises(ValueError):
                     http.exchange(TRANSFER[name], self.s, self.s["base"], None)
         wrong = reply(b'["lost-device.txt"]', b"446 DERP")

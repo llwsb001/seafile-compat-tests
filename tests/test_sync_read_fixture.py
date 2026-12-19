@@ -71,4 +71,4 @@ class SyncReadFixtureTests(unittest.TestCase):
                     fixture.check_trace(api, spec, bad)
         ordinary = dict(case, jwt=None)
         with self.assertRaises(ValueError):
-            fixture.check_trace(api, spec, run | {"cases": [ordinary]})
+            fixture.check_trace(api, spec, run | {"cases": [dict(ordinary, raw="0" * 64)]})

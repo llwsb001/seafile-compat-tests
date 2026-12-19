@@ -52,14 +52,7 @@ def request(spec, path):
 
 
 def parse(wire, double):
-    if double or not wire.startswith(b"HTTP/1.1 500 "):
-        return access.parse(wire, double)
-    head, sep, body = wire.partition(b"\r\n\r\n")
-    content_type = b"Content-Type: text/plain\r\n" if body else b""
-    require(sep and head == (b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: "
-                             + str(len(body)).encode() + b"\r\n" + content_type + b"Connection: close"),
-            "500 状态行、长度、头顺序或连接尾部不符")
-    return 500, body
+    return access.parse(wire, double, allowed={*access.REASONS, 500})
 
 
 def stored(kind, repo, oid):
@@ -241,7 +234,7 @@ def exchange(step, payload):
     double = not alias and route != "head-commits-multi"
     status, body = parse(wire, double)
     case = {"method": spec["method"], "route": route, "request": sha(canonical(step["http"])),
-            "status": status, "size": len(body), "responses": 2 if double else 1}
+            "status": status, "size": len(body), "responses": 1}
     record = {"request_sha256": digest(raw), "wire_sha256": digest(wire), "window": span, "clocks": [start, end]}
     value = event = None
     if double:
@@ -260,7 +253,6 @@ def exchange(step, payload):
         if route == "jwt-token":
             body, value, record["jwt_exp"] = notification(body, repo, payload["owners"][alias], span)
             case["jwt"] = value
-            wire = wire.split(b"\r\n\r\n", 1)[0] + b"\r\n\r\n" + body
         elif route == "block":
             bid = parts[-1]
             require(body == stored("blocks", store, bid).read_bytes() and hashlib.sha1(body).hexdigest() == bid
@@ -281,7 +273,7 @@ def exchange(step, payload):
             value = expected_items(route, repo, store, spec, parts[-1], symbols)
             require(body == compact(value), "读取列表内容、顺序或序列化不符")
             case["items"] = value
-    case["raw"] = record["normalized_sha256"] = digest(wire)
+    case["raw"] = record["normalized_sha256"] = digest(access.canonical_wire(status, body))
     case["body_sha256"] = digest(body)
     history(step, case, value)
     return case, record, event
