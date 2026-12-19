@@ -151,7 +151,8 @@ class ResponseTests(unittest.TestCase):
         def check(raw):
             return probe.parse_head(raw, "repos", 200, "$small", {"small": oid})
 
-        self.assertEqual(check(head)[2], head.replace(oid.encode(), b"$small"))
+        self.assertEqual(check(head)[2], b"HTTP/1.1 200\r\ncache-control: private, no-cache\r\n"
+                         b"connection: close\r\ncontent-length: 1\r\netag: $small")
         for wrong in (head.replace(oid.encode(), b"b" * 40), head.replace(b"private", b"public"),
                       head + b"\r\nContent-Length: 1", head + b"\r\nSet-Cookie: synthetic"):
             with self.assertRaises(ValueError):

@@ -108,9 +108,10 @@ class WireTests(unittest.TestCase):
 
         code, _, rows, raw, stamp = parse(head)
         self.assertEqual((code, stamp), (200, STAMP))
-        self.assertEqual(rows[0], ["ETag", "$small"])
-        self.assertEqual(raw, head.replace(OID.encode(), b"$small").replace(date.encode(), b"<http-date>"))
-        for wrong in (head.replace(OID.encode(), b"b" * 40), head.replace(b"200 OK", b"200 Ok"),
+        self.assertIn(["etag", "$small"], rows)
+        self.assertEqual(raw, b"HTTP/1.1 200\r\ncache-control: max-age=3600\r\ncontent-length: 25\r\n"
+                         b"etag: $small\r\nlast-modified: <http-date>")
+        for wrong in (head.replace(OID.encode(), b"b" * 40), head.replace(b"200 OK", b"201 OK"),
                       head.replace(date.encode(), formatdate(STAMP + 1, usegmt=True).encode()),
                       head + b"\r\ncontent-length: 25", head.replace(b"max-age=3600", b"max-age=300")):
             with self.assertRaises(ValueError):

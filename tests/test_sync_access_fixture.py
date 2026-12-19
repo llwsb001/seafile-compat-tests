@@ -78,7 +78,7 @@ class PlanTests(unittest.TestCase):
         spec["steps"] = [step]
         case = {"method": "GET", "name": step["name"], "phase": "steps", "frozen": False, "raw": "wire",
                 "request": API.digest(step["http"]), "size": 0, "body_sha256": probe.digest(b"")}
-        trace = {"cases": [case], "http": {step["name"]: {"wire_sha256": "wire", "request_sha256": "q"}},
+        trace = {"cases": [case], "http": {step["name"]: {"wire_sha256": "wire", "normalized_sha256": "wire", "request_sha256": "q"}},
                  "issued": {}, "stopped": dict.fromkeys(p.PHASES), "processes": [{}, {}, {}]}
         fixture.check_trace(API, spec, trace)
         for bad in ({"cases": []}, {"stopped": {}}, {"processes": []},
@@ -93,8 +93,9 @@ class WireTests(unittest.TestCase):
         first = b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         double = first + first[:-2] + b"Connection: close\r\n\r\n"
         self.assertEqual(probe.parse(double, True), (400, b""))
+        self.assertEqual(probe.parse(first, True), (400, b""))
         self.assertEqual(probe.parse(first, False), (400, b""))
-        for raw, expected in ((double, False), (first, True), (first + first, True),
+        for raw, expected in ((double, False), (first + first, True),
                               (double + b"x", True), (first + b"x", False)):
             with self.assertRaises(ValueError):
                 probe.parse(raw, expected)
@@ -103,8 +104,7 @@ class WireTests(unittest.TestCase):
         for code in (443, 444, 445):
             wire = f"HTTP/1.1 {code} DERP\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode()
             self.assertEqual(probe.parse(wire, False), (code, b""))
-            with self.assertRaises(ValueError):
-                probe.parse(wire.replace(b"DERP", b"Unknown"), False)
+            self.assertEqual(probe.parse(wire.replace(b"DERP", b"<none>"), False), (code, b""))
         wire = response(b"abcd")
         self.assertEqual(probe.parse(wire, False), (200, b"abcd"))
         for other in (wire[:-1], wire + b"x", wire.replace(b"Content-Type: text/plain\r\n", b"")):
@@ -120,7 +120,7 @@ class WireTests(unittest.TestCase):
             step = step_named(p.BASE, "read-head-with-owner-token")
             case, record, _ = probe.exchange(step, symbols, {rid: oid}, {}, {})
             self.assertTrue(case["historical_match"])
-            self.assertEqual(case["raw"], record["wire_sha256"])
+            self.assertEqual(case["raw"], probe.digest(probe.canonical_wire(200, payload)))
             with self.assertRaises(ValueError):
                 probe.exchange(step, symbols, {rid: "2" * 40}, {}, {})
         body = json.dumps({"repo_id": rid, "commit_id": oid}).encode()

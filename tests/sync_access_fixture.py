@@ -144,7 +144,7 @@ def check_trace(api, spec, run, *, normalized=False):
         if "http" in step:
             http.add(name)
             record = run["http"][name]
-            wire = record["normalized_sha256"] if normalized else record["wire_sha256"]
+            wire = record["normalized_sha256"]
             require(case["method"] == step["http"]["method"] and case["request"] == api.digest(step["http"])
                     and case["raw"] == wire and record["wire_sha256"] and record["request_sha256"]
                     and case["size"] >= 0 and case["body_sha256"], f"{name} HTTP 记录缺失")

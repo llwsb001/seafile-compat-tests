@@ -133,7 +133,7 @@ class Responses(unittest.TestCase):
             parse("expired-on-restart", wire(early, b"403 Forbidden"))
         body = b'{"error": "File does not exist.\n"}'
         self.assertEqual(parse("absent-update-api", wire(body, b"441 DERP"))["status"], 441)
-        for wrong in (wire(body, b"441 Unknown"), wire(body.replace(b"\n", b"\\n"), b"441 DERP")):
+        for wrong in (wire(body, b"442 DERP"), wire(body.replace(b"\n", b"\\n"), b"441 DERP")):
             with self.assertRaises(rpc.MatrixError):
                 parse("absent-update-api", wrong)
         short = CORS.replace(b"content-range, content-disposition, ", b"")

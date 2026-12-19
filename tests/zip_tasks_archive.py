@@ -104,20 +104,25 @@ def exchange(request):
 def headers(raw, window, multi):
     first, *lines = raw.decode("ascii").split("\r\n")
     code = int(first.split()[1])
+    require(first.startswith(f"HTTP/1.1 {code} "), "状态行不符")
     result, modified = [], None
     for line in lines:
         key, value = line.split(": ", 1)
-        if key == "Last-Modified":
+        lower = key.lower()
+        if lower == "last-modified":
             modified = int(parsedate_to_datetime(value).timestamp())
             require(value == time.strftime("%a, %d %b %Y %T GMT", time.gmtime(modified))
                     and window[0] <= modified <= window[1], f"HTTP 时间 {modified} 不在请求窗口 {window}")
             value = "<http-date>"
-        if key == "Content-Disposition" and multi:
+        if lower == "content-disposition" and multi:
             dates = re.findall(r"documents-export-(\d{4}-\d{2}-\d{2})\.zip", value)
             require(len(dates) == 2 and dates[0] == dates[1] and dates[0] in
                     {time.strftime("%Y-%m-%d", time.localtime(t)) for t in window}, "多选下载日期不符")
             value = value.replace(dates[0], "<date>")
-        result.append([key, value])
-    normalized = "\r\n".join([first, *(k + ": " + v for k, v in result)]).encode("ascii")
+        if code == 304 and lower == "content-length" and value == "0":
+            continue
+        result.append([lower, value])
+    result.sort()
+    normalized = "\r\n".join([f"HTTP/1.1 {code}", *(k + ": " + v for k, v in result)]).encode("ascii")
     require((modified is not None) == (code == 200), "Last-Modified 有无不符")
     return code, result, normalized, modified

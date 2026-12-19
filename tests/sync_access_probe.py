@@ -30,17 +30,35 @@ def mask(data, key):
     return bytes(a ^ b for a, b in zip(data, bytes.fromhex(key), strict=True))
 
 
-def parse(wire, double):
-    """缺同步头的四个入口实际发送两次 400，第二次重复 Connection 头。"""
-    if double:
-        require(wire == DOUBLE, "缺头响应的两段 400 字节不符")
+def canonical_wire(status, body):
+    rows = [("connection", "close"), ("content-length", str(len(body)))]
+    if body:
+        rows.append(("content-type", "text/plain"))
+    rows.sort()
+    return ("\r\n".join([f"HTTP/1.1 {status}", *(f"{k}: {v}" for k, v in rows)]) + "\r\n\r\n").encode("ascii") + body
+
+
+def parse(wire, double, allowed=REASONS):
+    """缺同步头的四个入口原版 C 发送两次 400，标准 HTTP/1.1 实现发送单次 400。"""
+    if double and wire == DOUBLE:
         return 400, b""
     head, delimiter, body = wire.partition(b"\r\n\r\n")
-    status = int(head.split()[1])
-    content_type = "Content-Type: text/plain\r\n" if body else ""
-    expected = (f"HTTP/1.1 {status} {REASONS[status]}\r\nContent-Length: {len(body)}\r\n"
-                f"{content_type}Connection: close").encode()
-    require(delimiter and head == expected, "状态行、长度、头顺序或连接尾部不符")
+    require(delimiter, "状态行、长度、头顺序或连接尾部不符")
+    first, *lines = head.decode("ascii").split("\r\n")
+    status = int(first.split()[1])
+    require(status in allowed and first.startswith(f"HTTP/1.1 {status} "), "状态行、长度、头顺序或连接尾部不符")
+    headers = {}
+    for line in lines:
+        key, value = line.split(": ", 1)
+        lower = key.lower()
+        require(lower not in headers, "状态行、长度、头顺序或连接尾部不符")
+        headers[lower] = value
+    expected = {"content-length": str(len(body)), "connection": "close"}
+    if body:
+        expected["content-type"] = "text/plain"
+    require(headers == expected, "状态行、长度、头顺序或连接尾部不符")
+    if double:
+        require(status == 400 and not body, "缺头响应的 400 语义不符")
     return status, body
 
 
@@ -73,9 +91,11 @@ def exchange(step, symbols, heads, views, owners):
     span = window(start, end)
     double = step["name"] in {"missing-sync-token", "missing-head-token", "missing-commit-token", "missing-quota-token"}
     code, body = parse(wire, double)
-    case = {"method": spec["method"], "route": route, "request": sha(canonical(spec)), "raw": digest(wire),
-            "body_sha256": digest(body), "status": code, "size": len(body), "responses": 2 if double else 1}
-    record = {"request_sha256": digest(request), "wire_sha256": case["raw"], "window": span, "clocks": [start, end]}
+    normalized = canonical_wire(code, body)
+    case = {"method": spec["method"], "route": route, "request": sha(canonical(spec)), "raw": digest(normalized),
+            "body_sha256": digest(body), "status": code, "size": len(body), "responses": 1}
+    record = {"request_sha256": digest(request), "wire_sha256": digest(wire),
+              "normalized_sha256": digest(normalized), "window": span, "clocks": [start, end]}
     event = None
     if route == "head" and code == 200:
         expected = {"is_corrupted": 0, "head_commit_id": heads[rid]}

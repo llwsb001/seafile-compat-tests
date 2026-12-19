@@ -205,7 +205,7 @@ class ArchiveTests(unittest.TestCase):
         status, rows, normalized, modified = archive.headers(head, (STAMP, STAMP), True)
         self.assertEqual(modified, STAMP)
         self.assertEqual(status, 200)
-        self.assertEqual(rows[0], ["Last-Modified", "<http-date>"])
+        self.assertIn(["last-modified", "<http-date>"], rows)
         self.assertEqual(normalized.count(b"<date>"), 2)
         with self.assertRaises(ValueError):
             archive.headers(head.replace(date.encode(), b"1999-01-01", 1), (STAMP, STAMP), True)

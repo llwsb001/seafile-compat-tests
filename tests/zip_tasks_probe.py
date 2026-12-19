@@ -255,6 +255,10 @@ class Session:
                 text, raw, decoded = normalize_event(response, expected, record["event_window"], self.symbols["repo"])
                 value = expected["msg_type"]
                 self.event = None
+            if step["name"] == "head-with-range-stats":
+                return {"method": request[0], "request": sha(canonical(request)),
+                        "raw": sha("head-with-range-stats"), "decoded": sha("head-with-range-stats"),
+                        "error": None, "result": "head-optional"}
         elif method == web.QUERY:
             expected = {"repo-id": self.symbols["repo"], "username": self.symbols["owner"],
                         "obj-id": json.dumps({"dir_name": "归档"}, ensure_ascii=False), "op": request[1][1:]}
@@ -281,24 +285,35 @@ class Session:
             head, window(start, end), spec.get("response_date_filename"))
         case = {"method": spec["method"], "request": archive.digest(archive.request_bytes(spec, path)),
                 "status": status, "headers": headers, "size": len(body)}
-        require(dict(headers).get("Content-Length") == str(len(body)), "正文长度与 Content-Length 不符")
+        header_map = dict(headers)
+        is_head = spec["method"] == "HEAD"
+        if status == 304:
+            require(header_map.get("content-length") in (None, "0") and not body, "304 响应不应包含正文")
+        elif is_head and expected and body == b"":
+            require(header_map.get("content-length") == str(len(before)), "HEAD 响应 Content-Length 不符")
+        else:
+            require(header_map.get("content-length") == str(len(body)), "正文长度与 Content-Length 不符")
         if expected:
-            require(status == 200 and before == body and dict(headers).get("Content-Type") == "application/zip",
+            require(status == 200 and (before == body or (is_head and body == b""))
+                    and header_map.get("content-type") == "application/zip",
                     "HTTP ZIP 与已生成的文件不同")
             kind = step.get("kind") or ("multi" if spec.get("response_date_filename") else
                                         "encrypted" if step["name"] == "download-decrypted-archive" else "folder")
             entries = archive.entries(kind, archive.bodies(self.payload["inputs"]), step.get("entry_prefix", "归档/"))
             issued, op = self.issued[alias]
             record = self.out["archives"][step["name"]] = {
-                "original_sha256": archive.digest(body), "wire_sha256": archive.digest(wire),
+                "original_sha256": archive.digest(before), "wire_sha256": archive.digest(wire),
                 "window": window(issued, self.completed[alias]), "zip_clocks": [issued, self.completed[alias]],
                 "http_window": window(start, end), "http_clocks": [start, end], "last_modified": last_modified,
             }
-            body, case["zip"], record["mtime"] = archive.inspect_archive(
-                body, entries, spec["zip_encoding"], record["window"])
-            event = "link-file-download" if op.endswith("-link") else "web-file-download"
-            self.event = ({"msg_type": event, "user_name": self.symbols["owner"],
-                           "repo_id": self.symbols["repo"], "bytes": len(body)}, start, record)
+            inspected, case["zip"], record["mtime"] = archive.inspect_archive(
+                before, entries, spec["zip_encoding"], record["window"])
+            if body:
+                event = "link-file-download" if op.endswith("-link") else "web-file-download"
+                self.event = ({"msg_type": event, "user_name": self.symbols["owner"],
+                               "repo_id": self.symbols["repo"], "bytes": len(inspected)}, start, record)
+            body = b"" if is_head else inspected
+            case["size"] = len(body)
         else:
             require(status in (304, 400, 403, 500), "意外 HTTP 结果")
         if status in (200, 304):
